@@ -587,9 +587,7 @@ function buildPlanetTextures() {
   }
   cctx.putImageData(cImg, 0, 0);
 
-  return {
-    dayCanvas, nightCanvas, lightsCanvas, cloudCanvas
-  };
+  return { dayCanvas, nightCanvas, lightsCanvas, cloudCanvas };
 }
 
 /* ============================================================
@@ -612,7 +610,7 @@ const sunDirView = new THREE.Vector3(0.72, 0.46, 0.52).normalize();
 
 let baseRocketScale = 0.5;
 
-let mode = 'idle';       // idle | launch | explode | done
+let mode = 'idle';
 let launchTime = 0;
 let time = 0;
 let lastTime = 0;
@@ -712,11 +710,7 @@ function initScene() {
   ringTex = makeRingTexture();
 
   buildStars();
-
-  /* ---------- Планета ---------- */
   buildPlanet();
-
-  /* ---------- Ракета ---------- */
   buildRocket();
 
   /* ---------- События ---------- */
@@ -850,7 +844,6 @@ function buildPlanet() {
   const lightsTex = mkTex(tex.lightsCanvas);
   const cloudTex  = mkTex(tex.cloudCanvas);
 
-  /* ---------- Поверхность ---------- */
   planetMat = new THREE.ShaderMaterial({
     uniforms: {
       tDay: { value: dayTex },
@@ -917,7 +910,6 @@ function buildPlanet() {
   planet = new THREE.Mesh(new THREE.SphereGeometry(PLANET_R, 128, 80), planetMat);
   scene.add(planet);
 
-  /* ---------- Облака ---------- */
   cloudsMat = new THREE.ShaderMaterial({
     uniforms: {
       tClouds: { value: cloudTex },
@@ -956,7 +948,6 @@ function buildPlanet() {
   clouds = new THREE.Mesh(new THREE.SphereGeometry(PLANET_R * 1.022, 96, 64), cloudsMat);
   scene.add(clouds);
 
-  /* ---------- Атмосфера ---------- */
   atmoMat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(0x62bcff) },
@@ -1008,7 +999,6 @@ function buildRocket() {
   });
   const matDark  = new THREE.MeshStandardMaterial({ color: 0x33405c, roughness: 0.65, metalness: 0.35 });
 
-  /* --- корпус --- */
   const bodyPts = [
     new THREE.Vector2(0.000, 0.000),
     new THREE.Vector2(0.115, 0.000),
@@ -1019,7 +1009,6 @@ function buildRocket() {
   const body = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 40), matWhite);
   rocket.add(body);
 
-  /* --- нос --- */
   const nosePts = [
     new THREE.Vector2(0.168, 0.580),
     new THREE.Vector2(0.152, 0.715),
@@ -1030,7 +1019,6 @@ function buildRocket() {
   const nose = new THREE.Mesh(new THREE.LatheGeometry(nosePts, 40), matRed);
   rocket.add(nose);
 
-  /* --- иллюминатор --- */
   const frame = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.019, 12, 28), matRed);
   frame.position.set(0, 0.425, 0.162);
   rocket.add(frame);
@@ -1040,7 +1028,6 @@ function buildRocket() {
   glass.position.set(0, 0.425, 0.158);
   rocket.add(glass);
 
-  /* --- крылья --- */
   const finShape = new THREE.Shape();
   finShape.moveTo(0.0, 0.00);
   finShape.lineTo(0.265, 0.00);
@@ -1060,7 +1047,6 @@ function buildRocket() {
     rocket.add(fin);
   }
 
-  /* --- двигатель --- */
   const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.100, 0.138, 0.105, 28), matDark);
   engine.position.y = -0.052;
   rocket.add(engine);
@@ -1070,7 +1056,6 @@ function buildRocket() {
   collar.position.y = 0.005;
   rocket.add(collar);
 
-  /* --- пламя --- */
   const flameGeo = new THREE.ConeGeometry(0.135, 0.60, 20, 1, true);
   flameGeo.rotateX(Math.PI);
   flameGeo.translate(0, -0.30, 0);
@@ -1107,7 +1092,6 @@ function buildRocket() {
   flame.scale.set(1, 0.55, 1);
   rocket.add(flame);
 
-  /* --- свечение под ракетой --- */
   const glowMat = new THREE.SpriteMaterial({
     map: glowTex, color: 0x66c4ff, transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55
@@ -1117,7 +1101,6 @@ function buildRocket() {
   rocketGlow.position.set(0, 0.35, -0.4);
   rocket.add(rocketGlow);
 
-  /* --- хитбокс --- */
   hitBox = new THREE.Mesh(
     new THREE.BoxGeometry(0.85, 1.35, 0.85),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -1227,7 +1210,6 @@ function createExplosion(impact) {
 
   const ex = { group, t: 0, items: [] };
 
-  /* --- вспышка --- */
   const flashMat = new THREE.SpriteMaterial({
     map: glowTex, color: 0xfff4d0, transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false, opacity: 1
@@ -1238,7 +1220,6 @@ function createExplosion(impact) {
   group.add(flash);
   ex.flash = flash;
 
-  /* --- ударная волна --- */
   const ringMat = new THREE.SpriteMaterial({
     map: ringTex, color: 0xbfe6ff, transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false, opacity: 1
@@ -1249,7 +1230,6 @@ function createExplosion(impact) {
   group.add(ring);
   ex.ring = ring;
 
-  /* --- свет --- */
   const pl = new THREE.PointLight(0xffd9a0, 0, 30, 2);
   pl.position.copy(impact);
   group.add(pl);
@@ -1318,7 +1298,6 @@ function createExplosion(impact) {
     vel.y += (Math.random() - 0.5) * 1.1;
     vel.z += (Math.random() - 0.5) * 1.1;
 
-    /* цвет осколка — из текстуры планеты */
     let cr = 160, cg = 160, cb = 160;
     if (dayImageData) {
       const vv = Math.acos(clamp(-dy, -1, 1)) / Math.PI;
@@ -1408,7 +1387,6 @@ function createExplosion(impact) {
 
   explosion = ex;
 
-  /* --- экранный флеш --- */
   const flashEl = document.getElementById('flash');
   flashEl.style.transition = 'none';
   flashEl.style.opacity = '0.95';
@@ -1426,22 +1404,18 @@ function updateExplosion(dt) {
   ex.t += dt;
   const t = ex.t;
 
-  /* вспышка */
   const fT = clamp(t / 0.5, 0, 1);
   ex.flash.scale.setScalar(0.5 + fT * 9.0);
   ex.flash.material.opacity = Math.pow(1 - fT, 2.2);
   if (fT >= 1) ex.flash.visible = false;
 
-  /* ударная волна */
   const sT = clamp(t / 1.25, 0, 1);
   ex.ring.scale.setScalar(0.8 + sT * 11.0);
   ex.ring.material.opacity = (1 - sT) * (1 - sT) * 0.95;
   if (sT >= 1) ex.ring.visible = false;
 
-  /* свет */
   ex.light.intensity = Math.max(0, 22 * Math.pow(1 - clamp(t / 0.9, 0, 1), 2));
 
-  /* осколки */
   const fade = 1 - smoothstep(1.7, 3.3, t);
   ex.debMat.uniforms.uFade.value = fade;
 
@@ -1460,7 +1434,6 @@ function updateExplosion(dt) {
   }
   ex.debris.instanceMatrix.needsUpdate = true;
 
-  /* частицы */
   const pPosAttr = ex.points.geometry.attributes.position;
   const arr = pPosAttr.array;
   const pDrag = 1 - Math.min(dt * 0.55, 0.5);
@@ -1477,7 +1450,6 @@ function updateExplosion(dt) {
   ex.pMat.opacity = Math.pow(fade, 1.4);
   ex.pMat.size = 0.085 * (0.45 + 0.55 * fade);
 
-  /* завершение */
   if (t > 3.6) {
     scene.remove(ex.group);
     ex.group.traverse((o) => {
@@ -1515,7 +1487,6 @@ function tick(now) {
   lastTime = now;
   time += dt;
 
-  /* --- день / ночь --- */
   nightLerp += (nightTarget - nightLerp) * Math.min(1, dt * 2.6);
   if (Math.abs(nightTarget - nightLerp) < 0.0015) nightLerp = nightTarget;
 
@@ -1538,13 +1509,11 @@ function tick(now) {
     starMat.uniforms.uIntensity.value = lerp(0.62, 1.0, nightLerp);
   }
 
-  /* --- вращение планеты --- */
   if (planet && planet.visible) {
     planet.rotation.y += dt * 0.055;
     clouds.rotation.y += dt * 0.083;
   }
 
-  /* --- наведение на ракету --- */
   if (mode === 'idle') {
     raycaster.setFromCamera(pointerNDC, camera);
     const hits = raycaster.intersectObject(hitBox, false);
@@ -1554,7 +1523,6 @@ function tick(now) {
   }
   hoverAmt += ((hovered ? 1 : 0) - hoverAmt) * Math.min(1, dt * 12);
 
-  /* --- ракета --- */
   if (rocket.visible) {
     if (mode === 'idle') {
       const bob = Math.sin(time * 1.55) * 0.055;
@@ -1595,7 +1563,6 @@ function tick(now) {
         rocket.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
       }
 
-      /* пламя усиливается */
       if (flameMat) {
         flameMat.uniforms.uTime.value = time;
         flameMat.uniforms.uIntensity.value = 2.4;
@@ -1605,7 +1572,6 @@ function tick(now) {
       rocketGlow.material.opacity = 0.55;
       rocketGlow.scale.setScalar(3.4);
 
-      /* проверка столкновения (по носу ракеты) */
       tmpV2.set(0, 0.98, 0);
       rocket.localToWorld(tmpV2);
       const dist = tmpV2.length();
@@ -1619,10 +1585,8 @@ function tick(now) {
     }
   }
 
-  /* --- взрыв --- */
   if (explosion) updateExplosion(dt);
 
-  /* --- тряска камеры --- */
   if (shake > 0.0002) {
     camera.position.x = camBaseX + (Math.random() - 0.5) * shake;
     camera.position.y = camBaseY + (Math.random() - 0.5) * shake;
