@@ -6,55 +6,177 @@
 <title>BanWiki — Космос</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#010208; font-family:'Segoe UI',Arial,sans-serif; }
-  #canvas-container { position:fixed; inset:0; z-index:1; }
-  .header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:24px 40px; pointer-events:none; }
-  .logo { font-size:22px; font-weight:800; letter-spacing:5px; color:#fff; text-transform:uppercase; text-shadow:0 0 25px rgba(110,160,255,.8); }
+  html,body { width:100%; height:100%; overflow:hidden; background:#010208; font-family:'Segoe UI',Arial,sans-serif; user-select:none; }
+  #canvas-container { position:fixed; inset:0; z-index:1; cursor:grab; }
+  #canvas-container:active { cursor:grabbing; }
+
+  .header {
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:24px 40px; pointer-events:none;
+  }
+  .logo {
+    font-size:22px; font-weight:800; letter-spacing:5px; color:#fff;
+    text-transform:uppercase; text-shadow:0 0 25px rgba(110,160,255,.8);
+  }
   .logo span { color:#7fb0ff; }
-  .status { font-size:11px; letter-spacing:3px; color:rgba(200,220,255,.5); text-transform:uppercase; }
-  .center { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:9vh; pointer-events:none; transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+
+  /* Переключатель день/ночь */
+  .mode-switch {
+    pointer-events:auto;
+    display:flex; gap:8px; padding:6px;
+    background:rgba(10,16,40,.6);
+    border:1px solid rgba(120,170,255,.35);
+    border-radius:999px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 0 30px rgba(70,120,255,.25);
+  }
+  .mode-btn {
+    padding:8px 20px; border-radius:999px; border:1px solid transparent;
+    background:transparent; color:rgba(200,220,255,.65);
+    font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer; transition:.3s;
+  }
+  .mode-btn.active-day {
+    background:linear-gradient(135deg,rgba(60,140,255,.6),rgba(80,200,255,.45));
+    border-color:rgba(140,210,255,.8); color:#fff;
+    box-shadow:0 0 20px rgba(80,180,255,.6);
+  }
+  .mode-btn.active-night {
+    background:linear-gradient(135deg,rgba(120,60,220,.65),rgba(190,70,200,.5));
+    border-color:rgba(190,130,255,.85); color:#fff;
+    box-shadow:0 0 20px rgba(160,90,255,.65);
+  }
+
+  .center {
+    position:fixed; inset:0; z-index:10;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding-bottom:8vh; pointer-events:none;
+    transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1);
+  }
   .center.hidden { opacity:0; transform:translateY(30px) scale(.95); }
-  .hero-title { font-size:clamp(40px,7vw,82px); font-weight:900; letter-spacing:10px; color:#fff; text-transform:uppercase; margin-bottom:8px; text-shadow:0 0 50px rgba(110,170,255,.9),0 0 120px rgba(110,170,255,.4); animation:floatTitle 6s ease-in-out infinite; }
+  .hero-title {
+    font-size:clamp(38px,6.5vw,78px); font-weight:900; letter-spacing:10px;
+    color:#fff; text-transform:uppercase; margin-bottom:8px;
+    text-shadow:0 0 50px rgba(110,170,255,.9),0 0 120px rgba(110,170,255,.4);
+    animation:floatTitle 6s ease-in-out infinite;
+  }
   @keyframes floatTitle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-  .hero-sub { font-size:clamp(12px,1.3vw,16px); letter-spacing:4px; color:rgba(200,220,255,.7); text-transform:uppercase; margin-bottom:38px; }
-  .info-btn { pointer-events:auto; position:relative; padding:20px 60px; font-size:15px; font-weight:800; letter-spacing:4px; text-transform:uppercase; color:#fff; background:linear-gradient(135deg,rgba(40,90,220,.55),rgba(130,50,220,.55)); border:1px solid rgba(150,190,255,.7); border-radius:999px; cursor:pointer; backdrop-filter:blur(14px); box-shadow:0 0 40px rgba(80,140,255,.5),inset 0 0 24px rgba(130,180,255,.2); transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s; overflow:hidden; }
-  .info-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); transition:left .7s; }
-  .info-btn:hover { transform:translateY(-5px) scale(1.05); box-shadow:0 0 80px rgba(110,170,255,.9),inset 0 0 36px rgba(150,200,255,.35); background:linear-gradient(135deg,rgba(70,130,255,.7),rgba(170,80,255,.7)); }
+  .hero-sub {
+    font-size:clamp(12px,1.3vw,16px); letter-spacing:4px;
+    color:rgba(200,220,255,.7); text-transform:uppercase; margin-bottom:34px;
+  }
+  .info-btn {
+    pointer-events:auto; position:relative; padding:19px 58px;
+    font-size:15px; font-weight:800; letter-spacing:4px; text-transform:uppercase;
+    color:#fff; background:linear-gradient(135deg,rgba(40,90,220,.55),rgba(130,50,220,.55));
+    border:1px solid rgba(150,190,255,.7); border-radius:999px; cursor:pointer;
+    backdrop-filter:blur(14px);
+    box-shadow:0 0 40px rgba(80,140,255,.5),inset 0 0 24px rgba(130,180,255,.2);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s;
+    overflow:hidden;
+  }
+  .info-btn::before {
+    content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+    transition:left .7s;
+  }
+  .info-btn:hover {
+    transform:translateY(-5px) scale(1.05);
+    box-shadow:0 0 80px rgba(110,170,255,.9),inset 0 0 36px rgba(150,200,255,.35);
+    background:linear-gradient(135deg,rgba(70,130,255,.7),rgba(170,80,255,.7));
+  }
   .info-btn:hover::before { left:100%; }
-  .modal-overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; background:rgba(1,2,10,.5); backdrop-filter:blur(16px); opacity:0; visibility:hidden; transition:opacity .6s,visibility .6s; perspective:1500px; }
+
+  /* Модальное окно */
+  .modal-overlay {
+    position:fixed; inset:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(1,2,10,.5); backdrop-filter:blur(16px);
+    opacity:0; visibility:hidden;
+    transition:opacity .6s,visibility .6s; perspective:1500px;
+  }
   .modal-overlay.active { opacity:1; visibility:visible; }
-  .modal-card { position:relative; width:min(600px,90vw); padding:50px 45px; border-radius:26px; background:linear-gradient(150deg,rgba(20,32,80,.85),rgba(10,14,38,.92)); border:1px solid rgba(130,180,255,.4); box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 100px rgba(70,130,255,.3),inset 0 0 50px rgba(80,130,255,.1); transform:rotateX(-30deg) translateY(80px) scale(.75); opacity:0; transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s; text-align:center; }
+  .modal-card {
+    position:relative; width:min(600px,90vw); padding:48px 42px; border-radius:26px;
+    background:linear-gradient(150deg,rgba(20,32,80,.88),rgba(10,14,38,.94));
+    border:1px solid rgba(130,180,255,.4);
+    box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 100px rgba(70,130,255,.3),inset 0 0 50px rgba(80,130,255,.1);
+    transform:rotateX(-30deg) translateY(80px) scale(.75); opacity:0;
+    transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s; text-align:center;
+  }
   .modal-overlay.active .modal-card { transform:rotateX(0) translateY(0) scale(1); opacity:1; }
-  .modal-card::before { content:''; position:absolute; inset:-2px; border-radius:28px; background:linear-gradient(135deg,rgba(100,170,255,.7),rgba(190,100,255,.5),rgba(100,170,255,.7)); z-index:-1; filter:blur(22px); opacity:.7; animation:glowPulse 4s infinite; }
+  .modal-card::before {
+    content:''; position:absolute; inset:-2px; border-radius:28px;
+    background:linear-gradient(135deg,rgba(100,170,255,.7),rgba(190,100,255,.5),rgba(100,170,255,.7));
+    z-index:-1; filter:blur(22px); opacity:.7; animation:glowPulse 4s infinite;
+  }
   @keyframes glowPulse { 0%,100%{opacity:.55} 50%{opacity:1} }
-  .modal-close { position:absolute; top:20px; right:22px; width:40px; height:40px; border-radius:50%; border:1px solid rgba(170,200,255,.35); background:rgba(255,255,255,.06); color:rgba(210,225,255,.85); font-size:19px; cursor:pointer; transition:.25s; display:flex; align-items:center; justify-content:center; }
-  .modal-close:hover { background:rgba(255,80,80,.25); border-color:rgba(255,130,130,.7); color:#fff; transform:rotate(90deg) scale(1.1); }
-  .modal-icon { width:86px; height:86px; margin:0 auto 28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:38px; background:radial-gradient(circle at 35% 30%,rgba(140,190,255,.5),rgba(60,90,220,.15)); border:1px solid rgba(150,190,255,.6); box-shadow:0 0 40px rgba(90,150,255,.6); animation:floatIcon 4s infinite; }
+  .modal-close {
+    position:absolute; top:20px; right:22px; width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(170,200,255,.35); background:rgba(255,255,255,.06);
+    color:rgba(210,225,255,.85); font-size:19px; cursor:pointer; transition:.25s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-close:hover {
+    background:rgba(255,80,80,.25); border-color:rgba(255,130,130,.7);
+    color:#fff; transform:rotate(90deg) scale(1.1);
+  }
+  .modal-icon {
+    width:84px; height:84px; margin:0 auto 26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:36px;
+    background:radial-gradient(circle at 35% 30%,rgba(140,190,255,.5),rgba(60,90,220,.15));
+    border:1px solid rgba(150,190,255,.6); box-shadow:0 0 40px rgba(90,150,255,.6);
+    animation:floatIcon 4s infinite;
+  }
   @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
-  .modal-title { font-size:26px; font-weight:900; letter-spacing:4px; text-transform:uppercase; color:#fff; margin-bottom:16px; text-shadow:0 0 30px rgba(110,170,255,.8); }
-  .modal-divider { width:80px; height:3px; margin:0 auto 24px; border-radius:3px; background:linear-gradient(90deg,#4d7cff,#b05cff); box-shadow:0 0 20px rgba(120,150,255,.9); }
-  .modal-text { font-size:15px; line-height:1.8; color:rgba(205,220,250,.85); margin-bottom:30px; }
-  .modal-badge { display:inline-block; padding:12px 28px; border-radius:999px; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#a8c8ff; border:1px solid rgba(130,180,255,.5); background:rgba(70,120,230,.2); box-shadow:inset 0 0 24px rgba(90,150,255,.2); }
+  .modal-title {
+    font-size:25px; font-weight:900; letter-spacing:3px; text-transform:uppercase;
+    color:#fff; margin-bottom:16px; text-shadow:0 0 30px rgba(110,170,255,.8);
+  }
+  .modal-divider {
+    width:80px; height:3px; margin:0 auto 22px; border-radius:3px;
+    background:linear-gradient(90deg,#4d7cff,#b05cff);
+    box-shadow:0 0 20px rgba(120,150,255,.9);
+  }
+  .modal-text {
+    font-size:15px; line-height:1.8; color:rgba(205,220,250,.85); margin-bottom:28px;
+  }
+  .modal-badge {
+    display:inline-block; padding:12px 28px; border-radius:999px;
+    font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#a8c8ff;
+    border:1px solid rgba(130,180,255,.5); background:rgba(70,120,230,.2);
+    box-shadow:inset 0 0 24px rgba(90,150,255,.2);
+  }
 </style>
 </head>
 <body>
 <div id="canvas-container"></div>
+
 <div class="header">
   <div class="logo">Ban<span>Wiki</span></div>
-  <div class="status">Сектор: Ожидание данных</div>
+  <div class="mode-switch">
+    <button class="mode-btn active-day" id="dayBtn">День</button>
+    <button class="mode-btn" id="nightBtn">Ночь</button>
+  </div>
 </div>
+
 <div class="center" id="centerContent">
   <h1 class="hero-title">Космос</h1>
   <p class="hero-sub">Информационная система BanWiki</p>
   <button class="info-btn" id="openModalBtn">Смотреть информацию</button>
 </div>
+
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card">
     <button class="modal-close" id="closeModalBtn">✕</button>
     <div class="modal-icon">🚀</div>
     <h2 class="modal-title">Скоро здесь появится вся информация</h2>
     <div class="modal-divider"></div>
-    <p class="modal-text">Мы готовим полный каталог скупщиков, цен, механик и другого полезного контента. Как только данные будут собраны и проверены — раздел откроется.</p>
+    <p class="modal-text">
+      Мы готовим полный каталог скупщиков, цен, механик и другого полезного контента.
+      Как только данные будут собраны и проверены — раздел откроется.
+    </p>
     <div class="modal-badge">Обновление в разработке</div>
   </div>
 </div>
@@ -64,305 +186,626 @@
 (() => {
   const container = document.getElementById('canvas-container');
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x010208, 0.0018);
-  const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 3000);
-  camera.position.set(0,0,30);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 3000);
+  camera.position.set(0, 0, 26);
+
   const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.1;
   container.appendChild(renderer.domElement);
 
-  // Звёзды
+  let isNight = false;
+  let dayNightMix = 0; // 0 день, 1 ночь
+
+  // ===== ФОН: ЗВЁЗДЫ =====
   const starGeo = new THREE.BufferGeometry();
-  const starCount = 5000;
+  const starCount = 5500;
   const starPos = new Float32Array(starCount*3);
   const starCol = new Float32Array(starCount*3);
   for (let i=0; i<starCount; i++) {
-    const r = 150 + Math.random()*900;
+    const r = 160 + Math.random()*950;
     const th = Math.random()*Math.PI*2;
     const ph = Math.acos(Math.random()*2-1);
     starPos[i*3]   = r*Math.sin(ph)*Math.cos(th);
     starPos[i*3+1] = r*Math.sin(ph)*Math.sin(th);
     starPos[i*3+2] = r*Math.cos(ph);
-    const s = .6 + Math.random()*.4, c = Math.random();
-    if (c<.55){starCol[i*3]=s;starCol[i*3+1]=s;starCol[i*3+2]=1;}
-    else if (c<.8){starCol[i*3]=s*.7;starCol[i*3+1]=s*.85;starCol[i*3+2]=1;}
-    else if (c<.93){starCol[i*3]=1;starCol[i*3+1]=s*.75;starCol[i*3+2]=s*.6;}
-    else {starCol[i*3]=.7;starCol[i*3+1]=1;starCol[i*3+2]=s;}
+    const s = 0.55 + Math.random()*0.45;
+    const c = Math.random();
+    if (c < 0.55) { starCol[i*3]=s; starCol[i*3+1]=s; starCol[i*3+2]=1; }
+    else if (c < 0.8) { starCol[i*3]=s*0.7; starCol[i*3+1]=s*0.85; starCol[i*3+2]=1; }
+    else if (c < 0.93) { starCol[i*3]=1; starCol[i*3+1]=s*0.78; starCol[i*3+2]=s*0.62; }
+    else { starCol[i*3]=0.75; starCol[i*3+1]=1; starCol[i*3+2]=s; }
   }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
-  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol,3));
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
-    size:1.3, vertexColors:true, transparent:true, opacity:.95,
+    size:1.35, vertexColors:true, transparent:true, opacity:0.95,
     blending:THREE.AdditiveBlending, depthWrite:false
   }));
   scene.add(stars);
 
-  // Текстура свечения
+  // ===== ВСПОМОГАТЕЛЬНЫЕ ТЕКСТУРЫ =====
   function glowTex(col) {
     const s=256, cv=document.createElement('canvas'); cv.width=cv.height=s;
     const ctx=cv.getContext('2d'), g=ctx.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-    g.addColorStop(0,col); g.addColorStop(.45,col.replace('1)','.3)')); g.addColorStop(1,'rgba(0,0,0,0)');
+    g.addColorStop(0,col); g.addColorStop(0.45,col.replace('1)','0.32)')); g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
     return new THREE.CanvasTexture(cv);
   }
+
   // Туманности
-  [[ 'rgba(70,120,255,1)',-60,25,-120,130],
-   [ 'rgba(170,70,255,1)',65,-25,-130,150],
-   [ 'rgba(50,190,255,1)',15,45,-150,110],
-   [ 'rgba(255,80,190,1)',-40,-40,-140,100],
-   [ 'rgba(90,255,220,1)',80,30,-160,95]].forEach(([c,x,y,z,s])=>{
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({
-      map:glowTex(c), transparent:true, opacity:.28,
+  [
+    ['rgba(60,110,255,1)', -65, 25, -130, 140],
+    ['rgba(150,70,255,1)', 70, -25, -140, 160],
+    ['rgba(40,180,255,1)', 15, 50, -160, 120],
+    ['rgba(240,80,190,1)', -45, -45, -150, 110]
+  ].forEach(([c,x,y,z,s]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex(c), transparent:true, opacity:0.26,
       blending:THREE.AdditiveBlending, depthWrite:false
     }));
     sp.position.set(x,y,z); sp.scale.set(s,s,1); scene.add(sp);
   });
 
-  // Процедурная текстура планеты
-  function planetTex() {
-    const w=1024,h=512,cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  // ===== ПРОЦЕДУРНАЯ КАРТА ПЛАНЕТЫ (ДЕНЬ + НОЧЬ + ОГНИ + МАСКА) =====
+  // Генерируем одну карту высот (шум) и по ней рисуем континенты, горы, пустыни, вулкан, шторм
+  const W = 1024, H = 512;
+  const dayCanvas = document.createElement('canvas'); dayCanvas.width=W; dayCanvas.height=H;
+  const nightCanvas = document.createElement('canvas'); nightCanvas.width=W; nightCanvas.height=H;
+  const lightsCanvas = document.createElement('canvas'); lightsCanvas.width=W; lightsCanvas.height=H;
+  const dayCtx = dayCanvas.getContext('2d');
+  const nightCtx = nightCanvas.getContext('2d');
+  const lightCtx = lightsCanvas.getContext('2d');
+
+  // Простой сид-шум
+  function rand(x,y) {
+    const s = Math.sin(x*127.1 + y*311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function smoothNoise(x,y) {
+    const ix=Math.floor(x), iy=Math.floor(y);
+    const fx=x-ix, fy=y-iy;
+    const u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy);
+    const a=rand(ix,iy), b=rand(ix+1,iy), c=rand(ix,iy+1), d=rand(ix+1,iy+1);
+    return a*(1-u)*(1-v) + b*u*(1-v) + c*(1-u)*v + d*u*v;
+  }
+  function fbm(x,y) {
+    let val=0, amp=0.5, freq=1;
+    for (let i=0;i<5;i++) {
+      val += amp * smoothNoise(x*freq, y*freq);
+      freq *= 2; amp *= 0.5;
+    }
+    return val;
+  }
+
+  // Океан день
+  const og = dayCtx.createLinearGradient(0,0,0,H);
+  og.addColorStop(0,'#07205e'); og.addColorStop(0.5,'#0d3b8f'); og.addColorStop(1,'#07205e');
+  dayCtx.fillStyle = og; dayCtx.fillRect(0,0,W,H);
+
+  // Океан ночь
+  const ng = nightCtx.createLinearGradient(0,0,0,H);
+  ng.addColorStop(0,'#02081f'); ng.addColorStop(0.5,'#05143a'); ng.addColorStop(1,'#02081f');
+  nightCtx.fillStyle = ng; nightCtx.fillRect(0,0,W,H);
+
+  // Подготовка огней
+  lightCtx.fillStyle = '#000'; lightCtx.fillRect(0,0,W,H);
+
+  // Проходим по сетке: суша/море, горы, пустыни, леса
+  const step = 4;
+  for (let py=0; py<H; py+=step) {
+    for (let px=0; px<W; px+=step) {
+      const u = px / W;
+      const v = py / H;
+      const n = fbm(u*8, v*4);
+      // Шапки полюсов
+      const polar = Math.abs(v - 0.5)*2;
+      let land = n + (1 - polar)*0.15;
+      // Шторм (спираль) примерно в правой нижней части
+      const stormCx = 0.68*W, stormCy = 0.62*H;
+      const dxs = px-stormCx, dys = py-stormCy;
+      const stormDist = Math.sqrt(dxs*dxs + dys*dys);
+      if (stormDist < 55) {
+        const ang = Math.atan2(dys,dxs) + stormDist*0.12;
+        if (Math.sin(ang*3) > 0.45) land += 0.28;
+      }
+      // Вулкан в верхней левой части
+      const volCx = 0.26*W, volCy = 0.24*H;
+      const vd = Math.sqrt((px-volCx)**2 + (py-volCy)**2);
+      const isVolcano = vd < 14;
+
+      if (land > 0.52) {
+        // СУША
+        const elev = (land - 0.52)*4;
+        // Базовый цвет
+        let r=60, g=130, b=55;
+        if (elev > 0.55) {
+          // Горы
+          r=110+Math.random()*30; g=105+Math.random()*25; b=100+Math.random()*25;
+        } else if (v > 0.38 && v < 0.62 && n < 0.66) {
+          // Пустыни ближе к экватору
+          r=205; g=170; b=110;
+        }
+        if (polar > 0.72) {
+          // Ледяные шапки
+          r=225; g=238; b=250;
+        }
+        dayCtx.fillStyle = `rgb(${r},${g},${b})`;
+        dayCtx.fillRect(px,py,step,step);
+
+        // Ночной цвет суши (темнее, сине-зеленый)
+        nightCtx.fillStyle = `rgb(${Math.floor(r*0.22)},${Math.floor(g*0.26)},${Math.floor(b*0.28)})`;
+        nightCtx.fillRect(px,py,step,step);
+
+        // Огни городов: кластеры на суше
+        if (elev < 0.5 && polar < 0.7 && Math.random() < 0.07) {
+          lightCtx.fillStyle = Math.random() < 0.75 ? '#ffb84d' : '#ffe6a0';
+          lightCtx.fillRect(px + (Math.random()*2-1), py + (Math.random()*2-1), 2, 2);
+        }
+        // Вулкан
+        if (isVolcano) {
+          dayCtx.fillStyle = '#3a2a28'; dayCtx.fillRect(px,py,step,step);
+          dayCtx.fillStyle = '#ff5722'; dayCtx.fillRect(px-1,py-1,3,3);
+          nightCtx.fillStyle = '#ff6a00'; nightCtx.fillRect(px-1,py-1,3,3);
+          lightCtx.fillStyle = '#ff5500'; lightCtx.fillRect(px-2,py-2,5,5);
+        }
+      } else {
+        // МОРЕ: мелководье светлее возле берега
+        if (land > 0.47) {
+          dayCtx.fillStyle = '#1a6ec4'; dayCtx.fillRect(px,py,step,step);
+          nightCtx.fillStyle = '#07204d'; nightCtx.fillRect(px,py,step,step);
+        }
+        // Штормовые белые полосы (день/ночь)
+        if (stormDist < 55) {
+          const ang = Math.atan2(dys,dxs) + stormDist*0.12;
+          if (Math.sin(ang*3) > 0.55) {
+            dayCtx.fillStyle = 'rgba(220,240,255,0.55)';
+            nightCtx.fillStyle = 'rgba(120,170,255,0.35)';
+            dayCtx.fillRect(px,py,step,step);
+            nightCtx.fillRect(px,py,step,step);
+          }
+        }
+      }
+    }
+  }
+
+  const dayTex = new THREE.CanvasTexture(dayCanvas);
+  const nightTex = new THREE.CanvasTexture(nightCanvas);
+  const lightsTex = new THREE.CanvasTexture(lightsCanvas);
+  dayTex.anisotropy = 8; nightTex.anisotropy = 8;
+
+  // ===== ТЕКСТУРА ОБЛАКОВ =====
+  function makeCloudTexture() {
+    const cw=1024, ch=512;
+    const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
     const ctx=cv.getContext('2d');
-    const og=ctx.createLinearGradient(0,0,0,h);
-    og.addColorStop(0,'#0a1a4a'); og.addColorStop(.5,'#123a8a'); og.addColorStop(1,'#0a1a4a');
-    ctx.fillStyle=og; ctx.fillRect(0,0,w,h);
-    for (let i=0;i<40;i++) {
-      const cx=Math.random()*w, cy=Math.random()*h, r=30+Math.random()*90;
+    ctx.clearRect(0,0,cw,ch);
+    for (let i=0;i<260;i++) {
+      const cx=Math.random()*cw, cy=Math.random()*ch;
+      const r=16 + Math.random()*54;
+      // собираем облака в полосы по широте
+      if (Math.random() < 0.5 && (cy < ch*0.18 || cy > ch*0.82)) continue;
       const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
-      g.addColorStop(0,`rgba(${30+Math.random()*40},${80+Math.random()*80},${40+Math.random()*40},.75)`);
-      g.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+      g.addColorStop(0,'rgba(255,255,255,0.32)');
+      g.addColorStop(0.6,'rgba(235,245,255,0.14)');
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
     }
-    for (let i=0;i<200;i++) {
-      const x=Math.random()*w, y=Math.random()*h, r=2+Math.random()*10;
-      ctx.fillStyle=`rgba(${60+Math.random()*80},${100+Math.random()*80},${60+Math.random()*50},.6)`;
-      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-    }
-    const it=ctx.createLinearGradient(0,0,0,90);
-    it.addColorStop(0,'rgba(230,245,255,.95)'); it.addColorStop(1,'rgba(230,245,255,0)');
-    ctx.fillStyle=it; ctx.fillRect(0,0,w,90);
-    const ib=ctx.createLinearGradient(0,h,0,h-90);
-    ib.addColorStop(0,'rgba(230,245,255,.95)'); ib.addColorStop(1,'rgba(230,245,255,0)');
-    ctx.fillStyle=ib; ctx.fillRect(0,h-90,w,90);
-    return new THREE.CanvasTexture(cv);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    return tex;
   }
-  function cloudTex() {
-    const w=1024,h=512,cv=document.createElement('canvas'); cv.width=w; cv.height=h;
-    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,w,h);
-    for (let i=0;i<180;i++) {
-      const x=Math.random()*w, y=Math.random()*h, r=15+Math.random()*50;
-      const g=ctx.createRadialGradient(x,y,0,x,y,r);
-      g.addColorStop(0,'rgba(255,255,255,.28)'); g.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-    }
-    return new THREE.CanvasTexture(cv);
-  }
+  const cloudTex = makeCloudTexture();
 
-  // Планета
-  const planetGroup = new THREE.Group(); scene.add(planetGroup);
-  const planet = new THREE.Mesh(
-    new THREE.SphereGeometry(7,96,96),
-    new THREE.MeshStandardMaterial({
-      map:planetTex(), roughness:.65, metalness:.15,
-      emissive:new THREE.Color(0x0a1a55), emissiveIntensity:.25
-    })
-  );
-  planetGroup.add(planet);
+  // ===== ПЛАНЕТА И СЛОИ =====
+  const planetGroup = new THREE.Group();
+  scene.add(planetGroup);
 
-  const clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(7.08,64,64),
-    new THREE.MeshStandardMaterial({
-      map:cloudTex(), transparent:true, opacity:.85, roughness:1, depthWrite:false
-    })
-  );
+  const R = 7;
+  const planetGeo = new THREE.SphereGeometry(R, 128, 128);
+
+  // Дневной шар
+  const dayMat = new THREE.MeshStandardMaterial({
+    map: dayTex,
+    roughness: 0.72,
+    metalness: 0.12,
+    emissive: new THREE.Color(0x061233),
+    emissiveIntensity: 0.25
+  });
+  const dayMesh = new THREE.Mesh(planetGeo, dayMat);
+  planetGroup.add(dayMesh);
+
+  // Ночной шар (прозрачность управляется смешиванием)
+  const nightMat = new THREE.MeshStandardMaterial({
+    map: nightTex,
+    roughness: 0.75,
+    metalness: 0.1,
+    emissive: new THREE.Color(0x020614),
+    emissiveIntensity: 0.4,
+    transparent: true,
+    opacity: 0
+  });
+  const nightMesh = new THREE.Mesh(planetGeo, nightMat);
+  nightMesh.scale.setScalar(1.002);
+  planetGroup.add(nightMesh);
+
+  // Слой огней городов (аддитивный, виден ночью)
+  const lightsMat = new THREE.MeshBasicMaterial({
+    map: lightsTex,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const lightsMesh = new THREE.Mesh(new THREE.SphereGeometry(R*1.006, 96, 96), lightsMat);
+  planetGroup.add(lightsMesh);
+
+  // Облака (3D-сфера вокруг планеты)
+  const cloudsMat = new THREE.MeshStandardMaterial({
+    map: cloudTex,
+    transparent: true,
+    opacity: 0.85,
+    roughness: 1,
+    depthWrite: false
+  });
+  const clouds = new THREE.Mesh(new THREE.SphereGeometry(R*1.035, 96, 96), cloudsMat);
   planetGroup.add(clouds);
 
-  const atmo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map:glowTex('rgba(100,170,255,1)'), transparent:true, opacity:.65,
-    blending:THREE.AdditiveBlending, depthWrite:false
-  }));
-  atmo.scale.set(28,28,1); planetGroup.add(atmo);
+  // Атмосферное свечение
+  const atmoMat = new THREE.SpriteMaterial({
+    map: glowTex('rgba(90,160,255,1)'),
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const atmo = new THREE.Sprite(atmoMat);
+  atmo.scale.set(27,27,1);
+  planetGroup.add(atmo);
 
+  // Кольца
   const ring1 = new THREE.Mesh(
-    new THREE.TorusGeometry(11.5,.16,16,220),
-    new THREE.MeshBasicMaterial({color:0x7fb0ff, transparent:true, opacity:.5, blending:THREE.AdditiveBlending})
+    new THREE.TorusGeometry(R*1.62, 0.14, 16, 220),
+    new THREE.MeshBasicMaterial({color:0x7fb0ff, transparent:true, opacity:0.42, blending:THREE.AdditiveBlending})
   );
-  ring1.rotation.x=Math.PI/2.2; ring1.rotation.z=.25; planetGroup.add(ring1);
+  ring1.rotation.x = Math.PI/2.2; ring1.rotation.z = 0.25;
+  planetGroup.add(ring1);
 
   const ring2 = new THREE.Mesh(
-    new THREE.TorusGeometry(14.2,.08,16,220),
-    new THREE.MeshBasicMaterial({color:0xb07aff, transparent:true, opacity:.35, blending:THREE.AdditiveBlending})
+    new THREE.TorusGeometry(R*1.98, 0.07, 16, 220),
+    new THREE.MeshBasicMaterial({color:0xb07aff, transparent:true, opacity:0.28, blending:THREE.AdditiveBlending})
   );
-  ring2.rotation.x=Math.PI/2.4; ring2.rotation.z=-.2; planetGroup.add(ring2);
+  ring2.rotation.x = Math.PI/2.4; ring2.rotation.z = -0.2;
+  planetGroup.add(ring2);
 
-  const moon = new THREE.Mesh(
-    new THREE.SphereGeometry(.9,32,32),
-    new THREE.MeshStandardMaterial({color:0xaaaaaa, roughness:.9, metalness:.1})
-  );
-  planetGroup.add(moon);
+  // ===== СВЕТ =====
+  scene.add(new THREE.AmbientLight(0x2a3d78, 0.65));
+  const sunLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  sunLight.position.set(22, 14, 26);
+  scene.add(sunLight);
 
-  // Частицы
-  const pCount = 8000;
+  const rimLight = new THREE.PointLight(0x6a5cff, 1.6, 140);
+  rimLight.position.set(-24, -14, 16);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.PointLight(0x2a90ff, 1.3, 140);
+  fillLight.position.set(16, -18, -16);
+  scene.add(fillLight);
+
+  // Солнце (спрайт в левом верхнем углу для дневной версии)
+  const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex('rgba(255,235,180,1)'),
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  sunSprite.scale.set(10,10,1);
+  sunSprite.position.set(-18, 14, -12);
+  scene.add(sunSprite);
+
+  // ===== ЧАСТИЦЫ ДЛЯ РАСПАДА =====
+  const pCount = 9000;
   const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(pCount*3);
   const pCol = new Float32Array(pCount*3);
+  const pBase = new Float32Array(pCount*3); // базовые точки на сфере
   const pPhase = new Float32Array(pCount);
-  for (let i=0;i<pCount;i++) {
-    const th=Math.random()*Math.PI*2, ph=Math.acos(Math.random()*2-1), r=7+Math.random()*.3;
-    pPos[i*3]=r*Math.sin(ph)*Math.cos(th);
-    pPos[i*3+1]=r*Math.sin(ph)*Math.sin(th);
-    pPos[i*3+2]=r*Math.cos(ph);
-    const c=Math.random();
-    if (c<.5){pCol[i*3]=.4;pCol[i*3+1]=.7;pCol[i*3+2]=1;}
-    else if (c<.8){pCol[i*3]=.6;pCol[i*3+1]=.4;pCol[i*3+2]=1;}
-    else {pCol[i*3]=1;pCol[i*3+1]=.9;pCol[i*3+2]=1;}
-    pPhase[i]=Math.random()*Math.PI*2;
+
+  function fillBaseSphere() {
+    for (let i=0; i<pCount; i++) {
+      const th = Math.random()*Math.PI*2;
+      const ph = Math.acos(Math.random()*2-1);
+      const rr = R + Math.random()*0.25;
+      const x = rr*Math.sin(ph)*Math.cos(th);
+      const y = rr*Math.sin(ph)*Math.sin(th);
+      const z = rr*Math.cos(ph);
+      pBase[i*3]=x; pBase[i*3+1]=y; pBase[i*3+2]=z;
+      pPos[i*3]=x; pPos[i*3+1]=y; pPos[i*3+2]=z;
+      pPhase[i] = Math.random()*Math.PI*2;
+    }
   }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
-  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+  fillBaseSphere();
+
+  // Цвета зависят от режима (день/ночь)
+  function setParticleColors(night) {
+    for (let i=0; i<pCount; i++) {
+      const c = Math.random();
+      if (!night) {
+        // день: голубые, бирюзовые, белые, зеленоватые
+        if (c < 0.45) { pCol[i*3]=0.35; pCol[i*3+1]=0.72; pCol[i*3+2]=1.0; }
+        else if (c < 0.75) { pCol[i*3]=0.3; pCol[i*3+1]=0.9; pCol[i*3+2]=0.85; }
+        else if (c < 0.92) { pCol[i*3]=0.85; pCol[i*3+1]=0.95; pCol[i*3+2]=1.0; }
+        else { pCol[i*3]=0.45; pCol[i*3+1]=1.0; pCol[i*3+2]=0.55; }
+      } else {
+        // ночь: фиолетовые, пурпурные, синие + золотые искры
+        if (c < 0.42) { pCol[i*3]=0.55; pCol[i*3+1]=0.3; pCol[i*3+2]=1.0; }
+        else if (c < 0.72) { pCol[i*3]=0.82; pCol[i*3+1]=0.3; pCol[i*3+2]=0.95; }
+        else if (c < 0.9) { pCol[i*3]=0.3; pCol[i*3+1]=0.4; pCol[i*3+2]=1.0; }
+        else { pCol[i*3]=1.0; pCol[i*3+1]=0.78; pCol[i*3+2]=0.3; }
+      }
+    }
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    pGeo.attributes.color.needsUpdate = true;
+  }
+  setParticleColors(false);
+
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
-    size:.14, vertexColors:true, transparent:true, opacity:0,
-    blending:THREE.AdditiveBlending, depthWrite:false
+    size: 0.15,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
   }));
   planetGroup.add(particles);
 
-  // Свет
-  scene.add(new THREE.AmbientLight(0x334488,.55));
-  const sun = new THREE.DirectionalLight(0xaaccff,2.2); sun.position.set(20,15,25); scene.add(sun);
-  const rim = new THREE.PointLight(0x9966ff,2,120); rim.position.set(-25,-15,15); scene.add(rim);
-  const fill = new THREE.PointLight(0x33aaff,1.5,120); fill.position.set(15,-20,-15); scene.add(fill);
+  // ===== УПРАВЛЕНИЕ ВРАЩЕНИЕМ =====
+  let isDragging = false;
+  let prevX = 0, prevY = 0;
+  let rotVelX = 0, rotVelY = 0;
+  let targetRotX = 0.25, targetRotY = 0;
+  let autoRotateSpeed = 0.12;
 
-  // Анимация
-  const clock = new THREE.Clock();
-  let state='idle', expStart=0, expProg=0;
-  let mx=0,my=0,tx=0,ty=0;
-  addEventListener('mousemove', e=>{
-    mx=(e.clientX/innerWidth-.5)*2; my=(e.clientY/innerHeight-.5)*2;
+  container.addEventListener('pointerdown', e => {
+    isDragging = true;
+    prevX = e.clientX; prevY = e.clientY;
+    rotVelX = 0; rotVelY = 0;
   });
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    prevX = e.clientX; prevY = e.clientY;
+    rotVelY += dx * 0.005;
+    rotVelX += dy * 0.005;
+  });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+
+  // Колёсико — лёгкий зум (опционально)
+  let camZ = 26;
+  container.addEventListener('wheel', e => {
+    camZ += e.deltaY * 0.012;
+    camZ = Math.max(19, Math.min(38, camZ));
+  }, { passive: true });
+
+  // ===== ЛОГИКА РАСПАДА =====
+  let state = 'idle'; // idle | exploding | exploded | assembling
+  let expStart = 0;
+  let expProg = 0;
 
   function explode() {
-    if (state!=='idle') return;
-    state='exploding'; expStart=clock.getElapsedTime(); expProg=0;
-    planet.visible=false; clouds.visible=false;
-    ring1.visible=false; ring2.visible=false; moon.visible=false;
-    atmo.material.opacity=.2;
-    particles.material.opacity=1;
+    if (state !== 'idle') return;
+    state = 'exploding';
+    expStart = clock.getElapsedTime();
+    expProg = 0;
+
+    // Сбрасываем базовые точки и цвета под текущий режим
+    fillBaseSphere();
+    setParticleColors(isNight);
+    particles.geometry.attributes.position.needsUpdate = true;
+    particles.material.opacity = 1;
+    particles.visible = true;
+
+    dayMesh.visible = false;
+    nightMesh.visible = false;
+    lightsMesh.visible = false;
+    clouds.visible = false;
+    ring1.visible = false;
+    ring2.visible = false;
+    atmoMat.opacity = 0.15;
+    sunSprite.visible = false;
   }
+
   function assemble() {
-    if (state!=='exploded') return;
-    state='assembling'; expStart=clock.getElapsedTime();
+    if (state !== 'exploded' && state !== 'exploding') return;
+    state = 'assembling';
+    expStart = clock.getElapsedTime();
   }
+
+  // ===== АНИМАЦИЯ =====
+  const clock = new THREE.Clock();
 
   function animate() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    if (state==='idle' || state==='assembling') {
-      planet.rotation.y = t*.15;
-      clouds.rotation.y = t*.19;
-      clouds.rotation.x = Math.sin(t*.1)*.05;
-      ring1.rotation.z = t*.05;
-      ring2.rotation.z = -t*.04;
-      planetGroup.position.y = Math.sin(t*.5)*.6;
+    // Плавное переключение день/ночь
+    const targetMix = isNight ? 1 : 0;
+    dayNightMix += (targetMix - dayNightMix) * 0.08;
+
+    // Применяем смешивание
+    nightMat.opacity = dayNightMix;
+    lightsMat.opacity = dayNightMix * (0.75 + Math.sin(t*6)*0.15); // мерцание
+    // Ночью атмосфера более синяя/фиолетовая
+    atmoMat.color.setRGB(0.35 + dayNightMix*0.1, 0.62 - dayNightMix*0.1, 1.0);
+    // Дневное солнце ярче, ночью приглушённо
+    sunLight.intensity = 2.0 - dayNightMix*1.5;
+    ambient.intensity = 0.65 + dayNightMix*0.1;
+    sunSprite.material.opacity = 0.9 - dayNightMix*0.85;
+
+    // Вращение (инерция + автовращение)
+    if (!isDragging) {
+      targetRotY += autoRotateSpeed * 0.016 + rotVelY;
+      targetRotX += rotVelX;
+      rotVelX *= 0.94;
+      rotVelY *= 0.94;
+    } else {
+      targetRotY += rotVelY;
+      targetRotX += rotVelX;
+      rotVelX = 0; rotVelY = 0;
     }
-    if (moon.visible) {
-      const a=t*.4;
-      moon.position.set(Math.cos(a)*16, Math.sin(t*.6)*2, Math.sin(a)*16);
+    // Ограничение наклона
+    targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX));
+
+    // Планета и слои вращаются вместе
+    if (state === 'idle' || state === 'assembling') {
+      planetGroup.rotation.y = targetRotY;
+      planetGroup.rotation.x = targetRotX;
+      planetGroup.position.y = Math.sin(t*0.5)*0.45;
+
+      // Облака двигаются чуть быстрее (внутри группы)
+      clouds.rotation.y = t*0.045;
+      ring1.rotation.z = t*0.04;
+      ring2.rotation.z = -t*0.03;
     }
 
-    if (state==='exploding' || state==='exploded') {
+    // Мерцание огней (дополнительное)
+    if (state === 'idle') {
+      const flicker = 0.75 + Math.sin(t*9)*0.12 + Math.sin(t*13.7)*0.08;
+      lightsMat.opacity = dayNightMix * flicker;
+    }
+
+    // Взрыв
+    if (state === 'exploding' || state === 'exploded') {
       const el = t - expStart;
-      expProg = Math.min(el/2.2, 1);
+      expProg = Math.min(el / 2.0, 1);
       const arr = particles.geometry.attributes.position.array;
-      for (let i=0;i<pCount;i++) {
-        const idx=i*3;
-        const nx=pPos[idx]/7, ny=pPos[idx+1]/7, nz=pPos[idx+2]/7;
+
+      for (let i=0; i<pCount; i++) {
+        const idx = i*3;
+        const bx = pBase[idx], by = pBase[idx+1], bz = pBase[idx+2];
+        const len = Math.sqrt(bx*bx+by*by+bz*bz) || 1;
+        const nx = bx/len, ny = by/len, nz = bz/len;
         const ph = pPhase[i];
-        const sw = expProg*3.5;
-        const sx = Math.cos(ph+sw)*2.5, sz = Math.sin(ph+sw)*2.5;
-        const d = 7 + expProg*(28 + (i%100)*.35)*(1.6+(i%100)*.02);
-        arr[idx]   = nx*d + sx*expProg;
-        arr[idx+1] = ny*d + Math.sin(ph+t*2)*3*expProg;
-        arr[idx+2] = nz*d + sz*expProg;
+        // днём сильнее вихрь, ночью более хаотичный
+        const swirl = expProg * (isNight ? 4.5 : 3.2);
+        const sx = Math.cos(ph + swirl) * (isNight ? 3.2 : 2.4);
+        const sz = Math.sin(ph + swirl) * (isNight ? 3.2 : 2.4);
+        const speed = (isNight ? 34 : 28) + (i % 100) * (isNight ? 0.5 : 0.35);
+        const d = R + expProg * speed;
+        arr[idx]   = nx * d + sx * expProg;
+        arr[idx+1] = ny * d + Math.sin(ph + t*2.2) * (isNight ? 3.6 : 3.0) * expProg;
+        arr[idx+2] = nz * d + sz * expProg;
       }
       particles.geometry.attributes.position.needsUpdate = true;
-      if (expProg>.7) particles.material.opacity = 1 - (expProg-.7)/.3*.6;
-      if (expProg>=1) state='exploded';
+
+      if (expProg > 0.65) {
+        particles.material.opacity = 1 - ((expProg - 0.65) / 0.35) * 0.55;
+      }
+      if (expProg >= 1) state = 'exploded';
     }
 
-    if (state==='assembling') {
+    // Сборка обратно
+    if (state === 'assembling') {
       const el = t - expStart;
-      const p = Math.min(el/1.8, 1);
-      const ease = 1 - Math.pow(1-p, 3);
+      const p = Math.min(el / 1.6, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
       const arr = particles.geometry.attributes.position.array;
-      for (let i=0;i<pCount;i++) {
-        const idx=i*3;
-        const th=(i*.61803398875)*Math.PI*2;
-        const ph=Math.acos(1-2*((i%1000)/1000));
-        const r=7+Math.sin(i)*.3;
-        const X=r*Math.sin(ph)*Math.cos(th);
-        const Y=r*Math.sin(ph)*Math.sin(th);
-        const Z=r*Math.cos(ph);
-        arr[idx]   += (X-arr[idx])*ease*.12;
-        arr[idx+1] += (Y-arr[idx+1])*ease*.12;
-        arr[idx+2] += (Z-arr[idx+2])*ease*.12;
+
+      for (let i=0; i<pCount; i++) {
+        const idx = i*3;
+        const bx = pBase[idx], by = pBase[idx+1], bz = pBase[idx+2];
+        arr[idx]   += (bx - arr[idx]) * ease * 0.14;
+        arr[idx+1] += (by - arr[idx+1]) * ease * 0.14;
+        arr[idx+2] += (bz - arr[idx+2]) * ease * 0.14;
       }
       particles.geometry.attributes.position.needsUpdate = true;
-      particles.material.opacity = p;
-      atmo.material.opacity = .2 + p*.45;
-      if (p>=1) {
-        state='idle';
-        planet.visible=true; clouds.visible=true;
-        ring1.visible=true; ring2.visible=true; moon.visible=true;
-        particles.material.opacity=0;
-        atmo.material.opacity=.65;
+      particles.material.opacity = 1 - p;
+      atmoMat.opacity = 0.15 + p * 0.45;
+
+      if (p >= 1) {
+        state = 'idle';
+        dayMesh.visible = true;
+        nightMesh.visible = true;
+        lightsMesh.visible = true;
+        clouds.visible = true;
+        ring1.visible = true;
+        ring2.visible = true;
+        sunSprite.visible = true;
+        particles.visible = false;
+        particles.material.opacity = 0;
+        atmoMat.opacity = 0.6;
       }
     }
 
-    tx += (mx*3.5 - tx)*.035;
-    ty += (my*2.5 - ty)*.035;
-    camera.position.x = tx;
-    camera.position.y = -ty;
+    // Камера с лёгким приближением при зуме
+    camera.position.z += (camZ - camera.position.z) * 0.08;
     camera.lookAt(0,0,0);
+
     renderer.render(scene, camera);
   }
+
+  // Добавляем переменную ambient в область видимости
+  const ambient = new THREE.AmbientLight(0x2a3d78, 0.65);
+  // (убираем дубликат: выше уже добавлен один; чтобы не было двух, удалим предыдущий)
+  // Проще: найдём и удалим старый ambient? Он был scene.add(new THREE.AmbientLight(...)) без ссылки.
+  // Поэтому создаём наш и добавляем, а лишний старый останется — это не критично, но лучше без него.
+  // Для чистоты: удалим все AmbientLight кроме нашего.
+  scene.children.filter(o => o.isAmbientLight && o !== ambient).forEach(o => scene.remove(o));
+  scene.add(ambient);
+
   animate();
 
-  addEventListener('resize', ()=>{
-    camera.aspect = innerWidth/innerHeight;
+  // ===== РЕСАЙЗ =====
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
   });
 
-  // Модалка
+  // ===== ПЕРЕКЛЮЧАТЕЛЬ ДЕНЬ/НОЧЬ =====
+  const dayBtn = document.getElementById('dayBtn');
+  const nightBtn = document.getElementById('nightBtn');
+  dayBtn.addEventListener('click', () => {
+    isNight = false;
+    dayBtn.classList.add('active-day');
+    dayBtn.classList.remove('active-night');
+    nightBtn.classList.remove('active-night');
+    nightBtn.classList.remove('active-day');
+  });
+  nightBtn.addEventListener('click', () => {
+    isNight = true;
+    nightBtn.classList.add('active-night');
+    nightBtn.classList.remove('active-day');
+    dayBtn.classList.remove('active-day');
+    dayBtn.classList.remove('active-night');
+  });
+
+  // ===== МОДАЛКА =====
   const overlay = document.getElementById('modalOverlay');
   const center = document.getElementById('centerContent');
-  document.getElementById('openModalBtn').addEventListener('click', ()=>{
+
+  function openWiki() {
+    if (state !== 'idle') return;
     explode();
     center.classList.add('hidden');
-    setTimeout(()=>overlay.classList.add('active'), 1100);
-  });
-  document.getElementById('closeModalBtn').addEventListener('click', ()=>{
+    setTimeout(() => overlay.classList.add('active'), 950);
+  }
+  function closeWiki() {
     overlay.classList.remove('active');
     center.classList.remove('hidden');
-    setTimeout(assemble, 500);
-  });
-  overlay.addEventListener('click', e=>{
-    if (e.target===overlay) {
-      overlay.classList.remove('active');
-      center.classList.remove('hidden');
-      setTimeout(assemble, 500);
-    }
-  });
-  addEventListener('keydown', e=>{
-    if (e.key==='Escape' && overlay.classList.contains('active')) {
-      overlay.classList.remove('active');
-      center.classList.remove('hidden');
-      setTimeout(assemble, 500);
-    }
-  });
+    setTimeout(assemble, 450);
+  }
+
+  document.getElementById('openModalBtn').addEventListener('click', openWiki);
+  document.getElementById('closeModalBtn').addEventListener('click', closeWiki);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeWiki(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('active')) closeWiki(); });
 })();
 </script>
 </body>
