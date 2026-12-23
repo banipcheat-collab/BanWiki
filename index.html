@@ -643,6 +643,15 @@ function launchRocket() {
 
 function closeModal() {
     document.getElementById('modal').classList.remove('show');
+
+    setTimeout(() => {
+        document.body.classList.remove('exploding');
+
+        const button = document.getElementById('launchButton');
+        button.style.cssText = '';
+
+        launched = false;
+    }, 500);
 }
 
 // ЗАКРЫТИЕ ПО ESC
