@@ -5,280 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BanWiki — Космос</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #010208; font-family: 'Segoe UI', Arial, sans-serif; }
-
-  #canvas-container { position: fixed; inset: 0; z-index: 1; }
-
-  /* Верхняя панель */
-  .header {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 40px;
-    pointer-events: none;
-  }
-  .logo {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 5px;
-    color: #fff;
-    text-transform: uppercase;
-    pointer-events: auto;
-    text-shadow: 0 0 25px rgba(110, 160, 255, 0.8);
-  }
-  .logo span { color: #7fb0ff; }
-  .status {
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: rgba(200, 220, 255, 0.5);
-    text-transform: uppercase;
-    pointer-events: auto;
-  }
-
-  /* Центральный блок */
-  .center-content {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding-bottom: 9vh;
-    text-align: center;
-    pointer-events: none;
-    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .center-content.hidden {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-
-  .hero-title {
-    font-size: clamp(40px, 7vw, 82px);
-    font-weight: 900;
-    letter-spacing: 10px;
-    color: #fff;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-    text-shadow: 0 0 50px rgba(110, 170, 255, 0.9), 0 0 120px rgba(110, 170, 255, 0.4);
-    animation: floatTitle 6s ease-in-out infinite;
-  }
-  @keyframes floatTitle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
-  .hero-sub {
-    font-size: clamp(12px, 1.3vw, 16px);
-    letter-spacing: 4px;
-    color: rgba(200, 220, 255, 0.7);
-    text-transform: uppercase;
-    margin-bottom: 38px;
-  }
-
-  /* Кнопка */
-  .info-btn {
-    pointer-events: auto;
-    position: relative;
-    padding: 20px 60px;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: #fff;
-    background: linear-gradient(135deg, rgba(40, 90, 220, 0.55), rgba(130, 50, 220, 0.55));
-    border: 1px solid rgba(150, 190, 255, 0.7);
-    border-radius: 999px;
-    cursor: pointer;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 0 40px rgba(80, 140, 255, 0.5), inset 0 0 24px rgba(130, 180, 255, 0.2);
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, background 0.35s ease;
-    overflow: hidden;
-  }
-  .info-btn::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
-    transition: left 0.7s ease;
-  }
-  .info-btn:hover {
-    transform: translateY(-5px) scale(1.05);
-    box-shadow: 0 0 80px rgba(110, 170, 255, 0.9), inset 0 0 36px rgba(150, 200, 255, 0.35);
-    background: linear-gradient(135deg, rgba(70, 130, 255, 0.7), rgba(170, 80, 255, 0.7));
-  }
-  .info-btn:hover::before { left: 100%; }
-  .info-btn:active { transform: scale(0.97); }
-
-  /* Модальное окно */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(1, 2, 10, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-    perspective: 1500px;
-  }
-  .modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .modal-card {
-    position: relative;
-    width: min(600px, 90vw);
-    padding: 50px 45px;
-    border-radius: 26px;
-    background: linear-gradient(150deg, rgba(20, 32, 80, 0.85), rgba(10, 14, 38, 0.92));
-    border: 1px solid rgba(130, 180, 255, 0.4);
-    box-shadow:
-      0 40px 100px rgba(0, 0, 0, 0.8),
-      0 0 100px rgba(70, 130, 255, 0.3),
-      inset 0 0 50px rgba(80, 130, 255, 0.1);
-    transform: rotateX(-30deg) translateY(80px) scale(0.75);
-    opacity: 0;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
-    text-align: center;
-  }
-  .modal-overlay.active .modal-card {
-    transform: rotateX(0deg) translateY(0) scale(1);
-    opacity: 1;
-  }
-
-  .modal-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: 28px;
-    background: linear-gradient(135deg, rgba(100, 170, 255, 0.7), rgba(190, 100, 255, 0.5), rgba(100, 170, 255, 0.7));
-    z-index: -1;
-    filter: blur(22px);
-    opacity: 0.7;
-    animation: glowPulse 4s ease-in-out infinite;
-  }
-  @keyframes glowPulse {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-  }
-
-  .modal-close {
-    position: absolute;
-    top: 20px; right: 22px;
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgba(170, 200, 255, 0.35);
-    background: rgba(255,255,255,0.06);
-    color: rgba(210, 225, 255, 0.85);
-    font-size: 19px;
-    cursor: pointer;
-    transition: 0.25s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .modal-close:hover {
-    background: rgba(255, 80, 80, 0.25);
-    border-color: rgba(255, 130, 130, 0.7);
-    color: #fff;
-    transform: rotate(90deg) scale(1.1);
-  }
-
-  .modal-icon {
-    width: 86px; height: 86px;
-    margin: 0 auto 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 38px;
-    background: radial-gradient(circle at 35% 30%, rgba(140, 190, 255, 0.5), rgba(60, 90, 220, 0.15));
-    border: 1px solid rgba(150, 190, 255, 0.6);
-    box-shadow: 0 0 40px rgba(90, 150, 255, 0.6);
-    animation: floatIcon 4s ease-in-out infinite;
-  }
-  @keyframes floatIcon {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-9px); }
-  }
-
-  .modal-title {
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: #fff;
-    margin-bottom: 16px;
-    text-shadow: 0 0 30px rgba(110, 170, 255, 0.8);
-  }
-
-  .modal-divider {
-    width: 80px;
-    height: 3px;
-    margin: 0 auto 24px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #4d7cff, #b05cff);
-    box-shadow: 0 0 20px rgba(120, 150, 255, 0.9);
-  }
-
-  .modal-text {
-    font-size: 15px;
-    line-height: 1.8;
-    color: rgba(205, 220, 250, 0.85);
-    margin-bottom: 30px;
-  }
-
-  .modal-badge {
-    display: inline-block;
-    padding: 12px 28px;
-    border-radius: 999px;
-    font-size: 12px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: #a8c8ff;
-    border: 1px solid rgba(130, 180, 255, 0.5);
-    background: rgba(70, 120, 230, 0.2);
-    box-shadow: inset 0 0 24px rgba(90, 150, 255, 0.2);
-  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#010208; font-family:'Segoe UI',Arial,sans-serif; }
+  #canvas-container { position:fixed; inset:0; z-index:1; }
+  .header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:24px 40px; pointer-events:none; }
+  .logo { font-size:22px; font-weight:800; letter-spacing:5px; color:#fff; text-transform:uppercase; text-shadow:0 0 25px rgba(110,160,255,.8); }
+  .logo span { color:#7fb0ff; }
+  .status { font-size:11px; letter-spacing:3px; color:rgba(200,220,255,.5); text-transform:uppercase; }
+  .center { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:9vh; pointer-events:none; transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+  .center.hidden { opacity:0; transform:translateY(30px) scale(.95); }
+  .hero-title { font-size:clamp(40px,7vw,82px); font-weight:900; letter-spacing:10px; color:#fff; text-transform:uppercase; margin-bottom:8px; text-shadow:0 0 50px rgba(110,170,255,.9),0 0 120px rgba(110,170,255,.4); animation:floatTitle 6s ease-in-out infinite; }
+  @keyframes floatTitle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .hero-sub { font-size:clamp(12px,1.3vw,16px); letter-spacing:4px; color:rgba(200,220,255,.7); text-transform:uppercase; margin-bottom:38px; }
+  .info-btn { pointer-events:auto; position:relative; padding:20px 60px; font-size:15px; font-weight:800; letter-spacing:4px; text-transform:uppercase; color:#fff; background:linear-gradient(135deg,rgba(40,90,220,.55),rgba(130,50,220,.55)); border:1px solid rgba(150,190,255,.7); border-radius:999px; cursor:pointer; backdrop-filter:blur(14px); box-shadow:0 0 40px rgba(80,140,255,.5),inset 0 0 24px rgba(130,180,255,.2); transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s; overflow:hidden; }
+  .info-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); transition:left .7s; }
+  .info-btn:hover { transform:translateY(-5px) scale(1.05); box-shadow:0 0 80px rgba(110,170,255,.9),inset 0 0 36px rgba(150,200,255,.35); background:linear-gradient(135deg,rgba(70,130,255,.7),rgba(170,80,255,.7)); }
+  .info-btn:hover::before { left:100%; }
+  .modal-overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; background:rgba(1,2,10,.5); backdrop-filter:blur(16px); opacity:0; visibility:hidden; transition:opacity .6s,visibility .6s; perspective:1500px; }
+  .modal-overlay.active { opacity:1; visibility:visible; }
+  .modal-card { position:relative; width:min(600px,90vw); padding:50px 45px; border-radius:26px; background:linear-gradient(150deg,rgba(20,32,80,.85),rgba(10,14,38,.92)); border:1px solid rgba(130,180,255,.4); box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 100px rgba(70,130,255,.3),inset 0 0 50px rgba(80,130,255,.1); transform:rotateX(-30deg) translateY(80px) scale(.75); opacity:0; transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s; text-align:center; }
+  .modal-overlay.active .modal-card { transform:rotateX(0) translateY(0) scale(1); opacity:1; }
+  .modal-card::before { content:''; position:absolute; inset:-2px; border-radius:28px; background:linear-gradient(135deg,rgba(100,170,255,.7),rgba(190,100,255,.5),rgba(100,170,255,.7)); z-index:-1; filter:blur(22px); opacity:.7; animation:glowPulse 4s infinite; }
+  @keyframes glowPulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+  .modal-close { position:absolute; top:20px; right:22px; width:40px; height:40px; border-radius:50%; border:1px solid rgba(170,200,255,.35); background:rgba(255,255,255,.06); color:rgba(210,225,255,.85); font-size:19px; cursor:pointer; transition:.25s; display:flex; align-items:center; justify-content:center; }
+  .modal-close:hover { background:rgba(255,80,80,.25); border-color:rgba(255,130,130,.7); color:#fff; transform:rotate(90deg) scale(1.1); }
+  .modal-icon { width:86px; height:86px; margin:0 auto 28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:38px; background:radial-gradient(circle at 35% 30%,rgba(140,190,255,.5),rgba(60,90,220,.15)); border:1px solid rgba(150,190,255,.6); box-shadow:0 0 40px rgba(90,150,255,.6); animation:floatIcon 4s infinite; }
+  @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  .modal-title { font-size:26px; font-weight:900; letter-spacing:4px; text-transform:uppercase; color:#fff; margin-bottom:16px; text-shadow:0 0 30px rgba(110,170,255,.8); }
+  .modal-divider { width:80px; height:3px; margin:0 auto 24px; border-radius:3px; background:linear-gradient(90deg,#4d7cff,#b05cff); box-shadow:0 0 20px rgba(120,150,255,.9); }
+  .modal-text { font-size:15px; line-height:1.8; color:rgba(205,220,250,.85); margin-bottom:30px; }
+  .modal-badge { display:inline-block; padding:12px 28px; border-radius:999px; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#a8c8ff; border:1px solid rgba(130,180,255,.5); background:rgba(70,120,230,.2); box-shadow:inset 0 0 24px rgba(90,150,255,.2); }
 </style>
 </head>
 <body>
-
 <div id="canvas-container"></div>
-
 <div class="header">
   <div class="logo">Ban<span>Wiki</span></div>
   <div class="status">Сектор: Ожидание данных</div>
 </div>
-
-<div class="center-content" id="centerContent">
+<div class="center" id="centerContent">
   <h1 class="hero-title">Космос</h1>
   <p class="hero-sub">Информационная система BanWiki</p>
   <button class="info-btn" id="openModalBtn">Смотреть информацию</button>
 </div>
-
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card">
     <button class="modal-close" id="closeModalBtn">✕</button>
     <div class="modal-icon">🚀</div>
     <h2 class="modal-title">Скоро здесь появится вся информация</h2>
     <div class="modal-divider"></div>
-    <p class="modal-text">
-      Мы готовим полный каталог скупщиков, цен, механик и другого полезного контента.
-      Как только данные будут собраны и проверены — раздел откроется.
-    </p>
+    <p class="modal-text">Мы готовим полный каталог скупщиков, цен, механик и другого полезного контента. Как только данные будут собраны и проверены — раздел откроется.</p>
     <div class="modal-badge">Обновление в разработке</div>
   </div>
 </div>
@@ -287,424 +63,307 @@
 <script>
 (() => {
   const container = document.getElementById('canvas-container');
-
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x010208, 0.0018);
-
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 3000);
-  camera.position.set(0, 0, 30);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 3000);
+  camera.position.set(0,0,30);
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   container.appendChild(renderer.domElement);
 
-  // ============ ЗВЁЗДЫ ============
+  // Звёзды
   const starGeo = new THREE.BufferGeometry();
-  const starCount = 6000;
-  const starPos = new Float32Array(starCount * 3);
-  const starCol = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const r = 150 + Math.random() * 900;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(Math.random() * 2 - 1);
-    starPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-    starPos[i*3+2] = r * Math.cos(phi);
-    const shade = 0.6 + Math.random() * 0.4;
-    const c = Math.random();
-    if (c < 0.55) { starCol[i*3]=shade; starCol[i*3+1]=shade; starCol[i*3+2]=1; }
-    else if (c < 0.8) { starCol[i*3]=shade*0.7; starCol[i*3+1]=shade*0.85; starCol[i*3+2]=1; }
-    else if (c < 0.93) { starCol[i*3]=1; starCol[i*3+1]=shade*0.75; starCol[i*3+2]=shade*0.6; }
-    else { starCol[i*3]=0.7; starCol[i*3+1]=1; starCol[i*3+2]=shade; }
+  const starCount = 5000;
+  const starPos = new Float32Array(starCount*3);
+  const starCol = new Float32Array(starCount*3);
+  for (let i=0; i<starCount; i++) {
+    const r = 150 + Math.random()*900;
+    const th = Math.random()*Math.PI*2;
+    const ph = Math.acos(Math.random()*2-1);
+    starPos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+    starPos[i*3+1] = r*Math.sin(ph)*Math.sin(th);
+    starPos[i*3+2] = r*Math.cos(ph);
+    const s = .6 + Math.random()*.4, c = Math.random();
+    if (c<.55){starCol[i*3]=s;starCol[i*3+1]=s;starCol[i*3+2]=1;}
+    else if (c<.8){starCol[i*3]=s*.7;starCol[i*3+1]=s*.85;starCol[i*3+2]=1;}
+    else if (c<.93){starCol[i*3]=1;starCol[i*3+1]=s*.75;starCol[i*3+2]=s*.6;}
+    else {starCol[i*3]=.7;starCol[i*3+1]=1;starCol[i*3+2]=s;}
   }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-  const starMat = new THREE.PointsMaterial({
-    size: 1.3, vertexColors: true, transparent: true, opacity: 0.95,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  });
-  const stars = new THREE.Points(starGeo, starMat);
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol,3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    size:1.3, vertexColors:true, transparent:true, opacity:.95,
+    blending:THREE.AdditiveBlending, depthWrite:false
+  }));
   scene.add(stars);
 
-  // ============ ТУМАННОСТИ ============
-  function glowTexture(color) {
-    const s = 256;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = s;
-    const ctx = cv.getContext('2d');
-    const g = ctx.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
-    g.addColorStop(0, color);
-    g.addColorStop(0.45, color.replace('1)', '0.3)'));
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, s, s);
+  // Текстура свечения
+  function glowTex(col) {
+    const s=256, cv=document.createElement('canvas'); cv.width=cv.height=s;
+    const ctx=cv.getContext('2d'), g=ctx.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+    g.addColorStop(0,col); g.addColorStop(.45,col.replace('1)','.3)')); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
     return new THREE.CanvasTexture(cv);
   }
-  const nebulas = [
-    { c:'rgba(70,120,255,1)', x:-60, y:25, z:-120, s:130 },
-    { c:'rgba(170,70,255,1)', x:65, y:-25, z:-130, s:150 },
-    { c:'rgba(50,190,255,1)', x:15, y:45, z:-150, s:110 },
-    { c:'rgba(255,80,190,1)', x:-40, y:-40, z:-140, s:100 },
-    { c:'rgba(90,255,220,1)', x:80, y:30, z:-160, s:95 }
-  ];
-  nebulas.forEach(n => {
-    const mat = new THREE.SpriteMaterial({
-      map: glowTexture(n.c), transparent: true, opacity: 0.28,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    });
-    const sp = new THREE.Sprite(mat);
-    sp.position.set(n.x, n.y, n.z);
-    sp.scale.set(n.s, n.s, 1);
-    scene.add(sp);
+  // Туманности
+  [[ 'rgba(70,120,255,1)',-60,25,-120,130],
+   [ 'rgba(170,70,255,1)',65,-25,-130,150],
+   [ 'rgba(50,190,255,1)',15,45,-150,110],
+   [ 'rgba(255,80,190,1)',-40,-40,-140,100],
+   [ 'rgba(90,255,220,1)',80,30,-160,95]].forEach(([c,x,y,z,s])=>{
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:glowTex(c), transparent:true, opacity:.28,
+      blending:THREE.AdditiveBlending, depthWrite:false
+    }));
+    sp.position.set(x,y,z); sp.scale.set(s,s,1); scene.add(sp);
   });
 
-  // ============ ПРОЦЕДУРНАЯ ТЕКСТУРА ПЛАНЕТЫ ============
-  function createPlanetTexture() {
-    const w = 1024, h = 512;
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const ctx = cv.getContext('2d');
-
-    // Океан
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
-    oceanGrad.addColorStop(0, '#0a1a4a');
-    oceanGrad.addColorStop(0.5, '#123a8a');
-    oceanGrad.addColorStop(1, '#0a1a4a');
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Континенты (шум)
-    for (let i = 0; i < 40; i++) {
-      const cx = Math.random() * w;
-      const cy = Math.random() * h;
-      const r = 30 + Math.random() * 90;
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      const green = 80 + Math.random() * 80;
-      g.addColorStop(0, `rgba(${30 + Math.random()*40}, ${green}, ${40 + Math.random()*40}, 0.75)`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
+  // Процедурная текстура планеты
+  function planetTex() {
+    const w=1024,h=512,cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const ctx=cv.getContext('2d');
+    const og=ctx.createLinearGradient(0,0,0,h);
+    og.addColorStop(0,'#0a1a4a'); og.addColorStop(.5,'#123a8a'); og.addColorStop(1,'#0a1a4a');
+    ctx.fillStyle=og; ctx.fillRect(0,0,w,h);
+    for (let i=0;i<40;i++) {
+      const cx=Math.random()*w, cy=Math.random()*h, r=30+Math.random()*90;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0,`rgba(${30+Math.random()*40},${80+Math.random()*80},${40+Math.random()*40},.75)`);
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
     }
-
-    // Мелкие острова и горы
-    for (let i = 0; i < 200; i++) {
-      const x = Math.random() * w;
-      const y = Math.random() * h;
-      const r = 2 + Math.random() * 10;
-      ctx.fillStyle = `rgba(${60 + Math.random()*80}, ${100 + Math.random()*80}, ${60 + Math.random()*50}, 0.6)`;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
+    for (let i=0;i<200;i++) {
+      const x=Math.random()*w, y=Math.random()*h, r=2+Math.random()*10;
+      ctx.fillStyle=`rgba(${60+Math.random()*80},${100+Math.random()*80},${60+Math.random()*50},.6)`;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
     }
-
-    // Ледяные шапки
-    const iceGradTop = ctx.createLinearGradient(0, 0, 0, 90);
-    iceGradTop.addColorStop(0, 'rgba(230, 245, 255, 0.95)');
-    iceGradTop.addColorStop(1, 'rgba(230, 245, 255, 0)');
-    ctx.fillStyle = iceGradTop;
-    ctx.fillRect(0, 0, w, 90);
-
-    const iceGradBot = ctx.createLinearGradient(0, h, 0, h - 90);
-    iceGradBot.addColorStop(0, 'rgba(230, 245, 255, 0.95)');
-    iceGradBot.addColorStop(1, 'rgba(230, 245, 255, 0)');
-    ctx.fillStyle = iceGradBot;
-    ctx.fillRect(0, h - 90, w, 90);
-
+    const it=ctx.createLinearGradient(0,0,0,90);
+    it.addColorStop(0,'rgba(230,245,255,.95)'); it.addColorStop(1,'rgba(230,245,255,0)');
+    ctx.fillStyle=it; ctx.fillRect(0,0,w,90);
+    const ib=ctx.createLinearGradient(0,h,0,h-90);
+    ib.addColorStop(0,'rgba(230,245,255,.95)'); ib.addColorStop(1,'rgba(230,245,255,0)');
+    ctx.fillStyle=ib; ctx.fillRect(0,h-90,w,90);
     return new THREE.CanvasTexture(cv);
   }
-
-  // Текстура облаков
-  function createCloudTexture() {
-    const w = 1024, h = 512;
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < 180; i++) {
-      const x = Math.random() * w;
-      const y = Math.random() * h;
-      const r = 15 + Math.random() * 50;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,0.28)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
+  function cloudTex() {
+    const w=1024,h=512,cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,w,h);
+    for (let i=0;i<180;i++) {
+      const x=Math.random()*w, y=Math.random()*h, r=15+Math.random()*50;
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'rgba(255,255,255,.28)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
     }
     return new THREE.CanvasTexture(cv);
   }
 
-  // ============ ПЛАНЕТА ============
-  const planetGroup = new THREE.Group();
-  scene.add(planetGroup);
-
-  const planetGeo = new THREE.SphereGeometry(7, 96, 96);
-  const planetMat = new THREE.MeshStandardMaterial({
-    map: createPlanetTexture(),
-    roughness: 0.65,
-    metalness: 0.15,
-    emissive: new THREE.Color(0x0a1a55),
-    emissiveIntensity: 0.25
-  });
-  const planet = new THREE.Mesh(planetGeo, planetMat);
+  // Планета
+  const planetGroup = new THREE.Group(); scene.add(planetGroup);
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(7,96,96),
+    new THREE.MeshStandardMaterial({
+      map:planetTex(), roughness:.65, metalness:.15,
+      emissive:new THREE.Color(0x0a1a55), emissiveIntensity:.25
+    })
+  );
   planetGroup.add(planet);
 
-  // Облака
-  const cloudGeo = new THREE.SphereGeometry(7.08, 64, 64);
-  const cloudMat = new THREE.MeshStandardMaterial({
-    map: createCloudTexture(),
-    transparent: true,
-    opacity: 0.85,
-    roughness: 1,
-    depthWrite: false
-  });
-  const clouds = new THREE.Mesh(cloudGeo, cloudMat);
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(7.08,64,64),
+    new THREE.MeshStandardMaterial({
+      map:cloudTex(), transparent:true, opacity:.85, roughness:1, depthWrite:false
+    })
+  );
   planetGroup.add(clouds);
 
-  // Атмосфера
-  const atmoMat = new THREE.SpriteMaterial({
-    map: glowTexture('rgba(100,170,255,1)'),
-    transparent: true, opacity: 0.65,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  });
-  const atmo = new THREE.Sprite(atmoMat);
-  atmo.scale.set(28, 28, 1);
-  planetGroup.add(atmo);
+  const atmo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTex('rgba(100,170,255,1)'), transparent:true, opacity:.65,
+    blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  atmo.scale.set(28,28,1); planetGroup.add(atmo);
 
-  // Кольца
-  const ring1Geo = new THREE.TorusGeometry(11.5, 0.16, 16, 220);
-  const ring1Mat = new THREE.MeshBasicMaterial({
-    color: 0x7fb0ff, transparent: true, opacity: 0.5,
-    blending: THREE.AdditiveBlending
-  });
-  const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-  ring1.rotation.x = Math.PI / 2.2;
-  ring1.rotation.z = 0.25;
-  planetGroup.add(ring1);
+  const ring1 = new THREE.Mesh(
+    new THREE.TorusGeometry(11.5,.16,16,220),
+    new THREE.MeshBasicMaterial({color:0x7fb0ff, transparent:true, opacity:.5, blending:THREE.AdditiveBlending})
+  );
+  ring1.rotation.x=Math.PI/2.2; ring1.rotation.z=.25; planetGroup.add(ring1);
 
-  const ring2Geo = new THREE.TorusGeometry(14.2, 0.08, 16, 220);
-  const ring2Mat = new THREE.MeshBasicMaterial({
-    color: 0xb07aff, transparent: true, opacity: 0.35,
-    blending: THREE.AdditiveBlending
-  });
-  const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-  ring2.rotation.x = Math.PI / 2.4;
-  ring2.rotation.z = -0.2;
-  planetGroup.add(ring2);
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(14.2,.08,16,220),
+    new THREE.MeshBasicMaterial({color:0xb07aff, transparent:true, opacity:.35, blending:THREE.AdditiveBlending})
+  );
+  ring2.rotation.x=Math.PI/2.4; ring2.rotation.z=-.2; planetGroup.add(ring2);
 
-  // Спутник
-  const moonGeo = new THREE.SphereGeometry(0.9, 32, 32);
-  const moonMat = new THREE.MeshStandardMaterial({
-    color: 0xaaaaaa, roughness: 0.9, metalness: 0.1
-  });
-  const moon = new THREE.Mesh(moonGeo, moonMat);
-  moon.position.set(16, 3, 4);
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(.9,32,32),
+    new THREE.MeshStandardMaterial({color:0xaaaaaa, roughness:.9, metalness:.1})
+  );
   planetGroup.add(moon);
 
-  // ============ СИСТЕМА ЧАСТИЦ ДЛЯ РАСПАДА ============
-  const particleCount = 12000;
-  const particleGeo = new THREE.BufferGeometry();
-  const pPositions = new Float32Array(particleCount * 3);
-  const pColors = new Float32Array(particleCount * 3);
-  const pVelocities = new Float32Array(particleCount * 3);
-  const pTargets = new Float32Array(particleCount * 3);
-  const pPhases = new Float32Array(particleCount);
-
-  // Начальное состояние: частицы собираются в сферу планеты
-  for (let i = 0; i < particleCount; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(Math.random() * 2 - 1);
-    const r = 7 + Math.random() * 0.3;
-    pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-    pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-    pPositions[i*3+2] = r * Math.cos(phi);
-
-    // Цвета частиц (сине-голубые, фиолетовые, белые)
-    const c = Math.random();
-    if (c < 0.5) { pColors[i*3]=0.4; pColors[i*3+1]=0.7; pColors[i*3+2]=1; }
-    else if (c < 0.8) { pColors[i*3]=0.6; pColors[i*3+1]=0.4; pColors[i*3+2]=1; }
-    else { pColors[i*3]=1; pColors[i*3+1]=0.9; pColors[i*3+2]=1; }
-
-    pPhases[i] = Math.random() * Math.PI * 2;
+  // Частицы
+  const pCount = 8000;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(pCount*3);
+  const pCol = new Float32Array(pCount*3);
+  const pPhase = new Float32Array(pCount);
+  for (let i=0;i<pCount;i++) {
+    const th=Math.random()*Math.PI*2, ph=Math.acos(Math.random()*2-1), r=7+Math.random()*.3;
+    pPos[i*3]=r*Math.sin(ph)*Math.cos(th);
+    pPos[i*3+1]=r*Math.sin(ph)*Math.sin(th);
+    pPos[i*3+2]=r*Math.cos(ph);
+    const c=Math.random();
+    if (c<.5){pCol[i*3]=.4;pCol[i*3+1]=.7;pCol[i*3+2]=1;}
+    else if (c<.8){pCol[i*3]=.6;pCol[i*3+1]=.4;pCol[i*3+2]=1;}
+    else {pCol[i*3]=1;pCol[i*3+1]=.9;pCol[i*3+2]=1;}
+    pPhase[i]=Math.random()*Math.PI*2;
   }
-  particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-  particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
-
-  const particleMat = new THREE.PointsMaterial({
-    size: 0.14,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.95,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const particles = new THREE.Points(particleGeo, particleMat);
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    size:.14, vertexColors:true, transparent:true, opacity:0,
+    blending:THREE.AdditiveBlending, depthWrite:false
+  }));
   planetGroup.add(particles);
 
-  // Частицы изначально невидимы (планета видна целиком)
-  particles.material.opacity = 0;
-  particles.visible = false;
+  // Свет
+  scene.add(new THREE.AmbientLight(0x334488,.55));
+  const sun = new THREE.DirectionalLight(0xaaccff,2.2); sun.position.set(20,15,25); scene.add(sun);
+  const rim = new THREE.PointLight(0x9966ff,2,120); rim.position.set(-25,-15,15); scene.add(rim);
+  const fill = new THREE.PointLight(0x33aaff,1.5,120); fill.position.set(15,-20,-15); scene.add(fill);
 
-  // ============ ОСВЕЩЕНИЕ ============
-  const ambient = new THREE.AmbientLight(0x334488, 0.55);
-  scene.add(ambient);
-  const sun = new THREE.DirectionalLight(0xaaccff, 2.2);
-  sun.position.set(20, 15, 25);
-  scene.add(sun);
-  const rim = new THREE.PointLight(0x9966ff, 2, 120);
-  rim.position.set(-25, -15, 15);
-  scene.add(rim);
-  const fill = new THREE.PointLight(0x33aaff, 1.5, 120);
-  fill.position.set(15, -20, -15);
-  scene.add(fill);
-
-  // ============ АНИМАЦИЯ ============
+  // Анимация
   const clock = new THREE.Clock();
-  let state = 'idle'; // idle | exploding | exploded | assembling
-  let explosionProgress = 0;
-  let explosionStartTime = 0;
-
-  // Параллакс
-  let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
-  window.addEventListener('mousemove', (e) => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  let state='idle', expStart=0, expProg=0;
+  let mx=0,my=0,tx=0,ty=0;
+  addEventListener('mousemove', e=>{
+    mx=(e.clientX/innerWidth-.5)*2; my=(e.clientY/innerHeight-.5)*2;
   });
 
-  function startExplosion() {
-    if (state !== 'idle') return;
-    state = 'exploding';
-    explosionProgress = 0;
-    explosionStartTime = clock.getElapsedTime();
-
-    // Сохраняем начальные позиции частиц
-    for (let i = 0; i < particleCount; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-      const r = 7 + Math.random() * 0.3;
-      pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-      pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-      pPositions[i*3+2] = r * Math.cos(phi);
-    }
-
-    planet.visible = false;
-    clouds.visible = false;
-    ring1.visible = false;
-    ring2.visible = false;
-    moon.visible = false;
-    atmo.material.opacity = 0.2;
-    particles.visible = true;
-    particles.material.opacity = 1;
+  function explode() {
+    if (state!=='idle') return;
+    state='exploding'; expStart=clock.getElapsedTime(); expProg=0;
+    planet.visible=false; clouds.visible=false;
+    ring1.visible=false; ring2.visible=false; moon.visible=false;
+    atmo.material.opacity=.2;
+    particles.material.opacity=1;
+  }
+  function assemble() {
+    if (state!=='exploded') return;
+    state='assembling'; expStart=clock.getElapsedTime();
   }
 
   function animate() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    // Вращение планеты
-    if (state === 'idle' || state === 'assembling') {
-      planet.rotation.y = t * 0.15;
-      clouds.rotation.y = t * 0.19;
-      clouds.rotation.x = Math.sin(t * 0.1) * 0.05;
-      ring1.rotation.z = t * 0.05;
-      ring2.rotation.z = -t * 0.04;
-      planetGroup.position.y = Math.sin(t * 0.5) * 0.6;
+    if (state==='idle' || state==='assembling') {
+      planet.rotation.y = t*.15;
+      clouds.rotation.y = t*.19;
+      clouds.rotation.x = Math.sin(t*.1)*.05;
+      ring1.rotation.z = t*.05;
+      ring2.rotation.z = -t*.04;
+      planetGroup.position.y = Math.sin(t*.5)*.6;
     }
-
-    // Вращение спутника вокруг планеты
     if (moon.visible) {
-      const moonAngle = t * 0.4;
-      moon.position.x = Math.cos(moonAngle) * 16;
-      moon.position.z = Math.sin(moonAngle) * 16;
-      moon.position.y = Math.sin(t * 0.6) * 2;
+      const a=t*.4;
+      moon.position.set(Math.cos(a)*16, Math.sin(t*.6)*2, Math.sin(a)*16);
     }
 
-    // ============ ЛОГИКА ВЗРЫВА ============
-    if (state === 'exploding' || state === 'exploded') {
-      const elapsed = t - explosionStartTime;
-      explosionProgress = Math.min(elapsed / 2.2, 1);
-
-      const posArr = particles.geometry.attributes.position.array;
-
-      for (let i = 0; i < particleCount; i++) {
-        const idx = i * 3;
-
-        // Направление от центра (нормализованное)
-        const ox = pPositions[idx], oy = pPositions[idx+1], oz = pPositions[idx+2];
-        const len = Math.sqrt(ox*ox + oy*oy + oz*oz) || 1;
-        const nx = ox / len, ny = oy / len, nz = oz / len;
-
-        const phase = pPhases[i];
-        const speed = 1.6 + (i % 100) * 0.02;
-
-        // Вихрь: смещение по касательной
-        const swirl = explosionProgress * 3.5;
-        const swirlX = Math.cos(phase + swirl) * 2.5;
-        const swirlZ = Math.sin(phase + swirl) * 2.5;
-
-        const dist = 7 + explosionProgress * (28 + (i % 100) * 0.35) * speed;
-
-        posArr[idx]   = nx * dist + swirlX * explosionProgress;
-        posArr[idx+1] = ny * dist + Math.sin(phase + t * 2) * 3 * explosionProgress;
-        posArr[idx+2] = nz * dist + swirlZ * explosionProgress;
-      }
-
-      particles.geometry.attributes.position.needsUpdate = true;
-
-      // Плавное затухание частиц после взрыва
-      if (explosionProgress > 0.7) {
-        particles.material.opacity = 1 - (explosionProgress - 0.7) / 0.3 * 0.6;
-      }
-
-      if (explosionProgress >= 1) {
-        state = 'exploded';
-      }
-    }
-
-    // Сборка обратно (при закрытии модалки)
-    if (state === 'assembling') {
-      const elapsed = t - explosionStartTime;
-      const progress = Math.min(elapsed / 1.8, 1);
-      const ease = 1 - Math.pow(1 - progress, 3);
-
-      const posArr = particles.geometry.attributes.position.array;
-      for (let i = 0; i < particleCount; i++) {
-        const idx = i * 3;
-        const theta = (i * 0.61803398875) * Math.PI * 2;
-        const phi = Math.acos(1 - 2 * ((i % 1000) / 1000));
-        const r = 7 + Math.sin(i) * 0.3;
-
-        const targetX = r * Math.sin(phi) * Math.cos(theta);
-        const targetY = r * Math.sin(phi) * Math.sin(theta);
-        const targetZ = r * Math.cos(phi);
-
-        posArr[idx]   += (targetX - posArr[idx]) * ease * 0.12;
-        posArr[idx+1] += (targetY - posArr[idx+1]) * ease * 0.12;
-        posArr[idx+2] += (targetZ - posArr[idx+2]) * ease * 0.12;
+    if (state==='exploding' || state==='exploded') {
+      const el = t - expStart;
+      expProg = Math.min(el/2.2, 1);
+      const arr = particles.geometry.attributes.position.array;
+      for (let i=0;i<pCount;i++) {
+        const idx=i*3;
+        const nx=pPos[idx]/7, ny=pPos[idx+1]/7, nz=pPos[idx+2]/7;
+        const ph = pPhase[i];
+        const sw = expProg*3.5;
+        const sx = Math.cos(ph+sw)*2.5, sz = Math.sin(ph+sw)*2.5;
+        const d = 7 + expProg*(28 + (i%100)*.35)*(1.6+(i%100)*.02);
+        arr[idx]   = nx*d + sx*expProg;
+        arr[idx+1] = ny*d + Math.sin(ph+t*2)*3*expProg;
+        arr[idx+2] = nz*d + sz*expProg;
       }
       particles.geometry.attributes.position.needsUpdate = true;
-      particles.material.opacity = progress;
-      atmo.material.opacity = 0.2 + progress * 0.45;
+      if (expProg>.7) particles.material.opacity = 1 - (expProg-.7)/.3*.6;
+      if (expProg>=1) state='exploded';
+    }
 
-      if (progress >= 1) {
-        state = 'idle';
-        planet.visible = true;
-        clouds.visible = true;
-        ring1.visible = true;
-        ring2.visible = true;
-        moon.visible = true;
-        particles.visible = false;
-        particles.material.opacity = 0;
-        atmo.material.opacity = 0.65;
+    if (state==='assembling') {
+      const el = t - expStart;
+      const p = Math.min(el/1.8, 1);
+      const ease = 1 - Math.pow(1-p, 3);
+      const arr = particles.geometry.attributes.position.array;
+      for (let i=0;i<pCount;i++) {
+        const idx=i*3;
+        const th=(i*.61803398875)*Math.PI*2;
+        const ph=Math.acos(1-2*((i%1000)/1000));
+        const r=7+Math.sin(i)*.3;
+        const X=r*Math.sin(ph)*Math.cos(th);
+        const Y=r*Math.sin(ph)*Math.sin(th);
+        const Z=r*Math.cos(ph);
+        arr[idx]   += (X-arr[idx])*ease*.12;
+        arr[idx+1] += (Y-arr[idx+1])*ease*.12;
+        arr[idx+2] += (Z-arr[idx+2])*ease*.12;
+      }
+      particles.geometry.attributes.position.needsUpdate = true;
+      particles.material.opacity = p;
+      atmo.material.opacity = .2 + p*.45;
+      if (p>=1) {
+        state='idle';
+        planet.visible=true; clouds.visible=true;
+        ring1.visible=true; ring2.visible=true; moon.visible=true;
+        particles.material.opacity=0;
+        atmo.material.opacity=.65;
       }
     }
 
-    // Параллакс камеры
-    targetX += (mouseX * 3.5 - targetX) * 0.035;
-    targetY += (mouseY * 2.5 - target
+    tx += (mx*3.5 - tx)*.035;
+    ty += (my*2.5 - ty)*.035;
+    camera.position.x = tx;
+    camera.position.y = -ty;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  addEventListener('resize', ()=>{
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  // Модалка
+  const overlay = document.getElementById('modalOverlay');
+  const center = document.getElementById('centerContent');
+  document.getElementById('openModalBtn').addEventListener('click', ()=>{
+    explode();
+    center.classList.add('hidden');
+    setTimeout(()=>overlay.classList.add('active'), 1100);
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', ()=>{
+    overlay.classList.remove('active');
+    center.classList.remove('hidden');
+    setTimeout(assemble, 500);
+  });
+  overlay.addEventListener('click', e=>{
+    if (e.target===overlay) {
+      overlay.classList.remove('active');
+      center.classList.remove('hidden');
+      setTimeout(assemble, 500);
+    }
+  });
+  addEventListener('keydown', e=>{
+    if (e.key==='Escape' && overlay.classList.contains('active')) {
+      overlay.classList.remove('active');
+      center.classList.remove('hidden');
+      setTimeout(assemble, 500);
+    }
+  });
+})();
+</script>
+</body>
+</html>
