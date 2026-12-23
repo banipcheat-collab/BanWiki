@@ -6,15 +6,11 @@
 <title>BanWiki — Космос</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #02030a; font-family: 'Segoe UI', Arial, sans-serif; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #010208; font-family: 'Segoe UI', Arial, sans-serif; }
 
-  #canvas-container {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-  }
+  #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
-  /* Верхняя панель / логотип */
+  /* Верхняя панель */
   .header {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -27,18 +23,18 @@
   }
   .logo {
     font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 4px;
+    font-weight: 800;
+    letter-spacing: 5px;
     color: #fff;
     text-transform: uppercase;
     pointer-events: auto;
-    text-shadow: 0 0 20px rgba(100, 150, 255, 0.6);
+    text-shadow: 0 0 25px rgba(110, 160, 255, 0.8);
   }
-  .logo span { color: #6ea8ff; }
+  .logo span { color: #7fb0ff; }
   .status {
-    font-size: 12px;
-    letter-spacing: 2px;
-    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(200, 220, 255, 0.5);
     text-transform: uppercase;
     pointer-events: auto;
   }
@@ -51,18 +47,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
+    padding-bottom: 9vh;
     text-align: center;
     pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .center-content.hidden {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+
   .hero-title {
-    font-size: clamp(36px, 6vw, 68px);
-    font-weight: 800;
-    letter-spacing: 6px;
+    font-size: clamp(40px, 7vw, 82px);
+    font-weight: 900;
+    letter-spacing: 10px;
     color: #fff;
     text-transform: uppercase;
-    margin-bottom: 12px;
-    text-shadow: 0 0 40px rgba(110, 168, 255, 0.7), 0 0 80px rgba(110, 168, 255, 0.3);
+    margin-bottom: 8px;
+    text-shadow: 0 0 50px rgba(110, 170, 255, 0.9), 0 0 120px rgba(110, 170, 255, 0.4);
     animation: floatTitle 6s ease-in-out infinite;
   }
   @keyframes floatTitle {
@@ -70,30 +73,30 @@
     50% { transform: translateY(-8px); }
   }
   .hero-sub {
-    font-size: clamp(13px, 1.4vw, 17px);
-    letter-spacing: 3px;
-    color: rgba(200, 220, 255, 0.65);
+    font-size: clamp(12px, 1.3vw, 16px);
+    letter-spacing: 4px;
+    color: rgba(200, 220, 255, 0.7);
     text-transform: uppercase;
-    margin-bottom: 48px;
+    margin-bottom: 38px;
   }
 
   /* Кнопка */
   .info-btn {
     pointer-events: auto;
     position: relative;
-    padding: 18px 52px;
+    padding: 20px 60px;
     font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-weight: 800;
+    letter-spacing: 4px;
     text-transform: uppercase;
     color: #fff;
-    background: linear-gradient(135deg, rgba(60, 110, 220, 0.35), rgba(120, 60, 200, 0.35));
-    border: 1px solid rgba(140, 180, 255, 0.55);
+    background: linear-gradient(135deg, rgba(40, 90, 220, 0.55), rgba(130, 50, 220, 0.55));
+    border: 1px solid rgba(150, 190, 255, 0.7);
     border-radius: 999px;
     cursor: pointer;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 0 30px rgba(80, 130, 255, 0.35), inset 0 0 20px rgba(120, 170, 255, 0.15);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 40px rgba(80, 140, 255, 0.5), inset 0 0 24px rgba(130, 180, 255, 0.2);
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, background 0.35s ease;
     overflow: hidden;
   }
@@ -102,16 +105,16 @@
     position: absolute;
     top: 0; left: -100%;
     width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
     transition: left 0.7s ease;
   }
   .info-btn:hover {
-    transform: translateY(-4px) scale(1.04);
-    box-shadow: 0 0 60px rgba(100, 160, 255, 0.65), inset 0 0 30px rgba(140, 190, 255, 0.25);
-    background: linear-gradient(135deg, rgba(80, 130, 255, 0.5), rgba(150, 80, 240, 0.5));
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 0 80px rgba(110, 170, 255, 0.9), inset 0 0 36px rgba(150, 200, 255, 0.35);
+    background: linear-gradient(135deg, rgba(70, 130, 255, 0.7), rgba(170, 80, 255, 0.7));
   }
   .info-btn:hover::before { left: 100%; }
-  .info-btn:active { transform: scale(0.98); }
+  .info-btn:active { transform: scale(0.97); }
 
   /* Модальное окно */
   .modal-overlay {
@@ -121,13 +124,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(2, 4, 16, 0.55);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(1, 2, 10, 0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-    perspective: 1400px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+    perspective: 1500px;
   }
   .modal-overlay.active {
     opacity: 1;
@@ -136,18 +139,18 @@
 
   .modal-card {
     position: relative;
-    width: min(560px, 90vw);
-    padding: 44px 40px;
-    border-radius: 22px;
-    background: linear-gradient(150deg, rgba(22, 32, 70, 0.85), rgba(12, 14, 34, 0.9));
-    border: 1px solid rgba(120, 170, 255, 0.35);
+    width: min(600px, 90vw);
+    padding: 50px 45px;
+    border-radius: 26px;
+    background: linear-gradient(150deg, rgba(20, 32, 80, 0.85), rgba(10, 14, 38, 0.92));
+    border: 1px solid rgba(130, 180, 255, 0.4);
     box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.7),
-      0 0 80px rgba(70, 120, 255, 0.25),
-      inset 0 0 40px rgba(80, 130, 255, 0.08);
-    transform: rotateX(-18deg) translateY(40px) scale(0.85);
+      0 40px 100px rgba(0, 0, 0, 0.8),
+      0 0 100px rgba(70, 130, 255, 0.3),
+      inset 0 0 50px rgba(80, 130, 255, 0.1);
+    transform: rotateX(-30deg) translateY(80px) scale(0.75);
     opacity: 0;
-    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
     text-align: center;
   }
   .modal-overlay.active .modal-card {
@@ -155,32 +158,31 @@
     opacity: 1;
   }
 
-  /* Декоративное свечение карточки */
   .modal-card::before {
     content: '';
     position: absolute;
     inset: -2px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(100, 160, 255, 0.6), rgba(180, 100, 255, 0.4), rgba(100, 160, 255, 0.6));
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(100, 170, 255, 0.7), rgba(190, 100, 255, 0.5), rgba(100, 170, 255, 0.7));
     z-index: -1;
-    filter: blur(18px);
-    opacity: 0.65;
+    filter: blur(22px);
+    opacity: 0.7;
     animation: glowPulse 4s ease-in-out infinite;
   }
   @keyframes glowPulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 0.9; }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
   }
 
   .modal-close {
     position: absolute;
-    top: 18px; right: 20px;
-    width: 36px; height: 36px;
+    top: 20px; right: 22px;
+    width: 40px; height: 40px;
     border-radius: 50%;
-    border: 1px solid rgba(160, 190, 255, 0.3);
-    background: rgba(255,255,255,0.05);
-    color: rgba(200, 220, 255, 0.8);
-    font-size: 18px;
+    border: 1px solid rgba(170, 200, 255, 0.35);
+    background: rgba(255,255,255,0.06);
+    color: rgba(210, 225, 255, 0.85);
+    font-size: 19px;
     cursor: pointer;
     transition: 0.25s;
     display: flex;
@@ -188,67 +190,67 @@
     justify-content: center;
   }
   .modal-close:hover {
-    background: rgba(255, 80, 80, 0.2);
-    border-color: rgba(255, 120, 120, 0.6);
+    background: rgba(255, 80, 80, 0.25);
+    border-color: rgba(255, 130, 130, 0.7);
     color: #fff;
-    transform: rotate(90deg);
+    transform: rotate(90deg) scale(1.1);
   }
 
   .modal-icon {
-    width: 78px; height: 78px;
-    margin: 0 auto 24px;
+    width: 86px; height: 86px;
+    margin: 0 auto 28px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 34px;
-    background: radial-gradient(circle at 35% 30%, rgba(130, 180, 255, 0.4), rgba(60, 90, 200, 0.1));
-    border: 1px solid rgba(140, 180, 255, 0.5);
-    box-shadow: 0 0 30px rgba(90, 140, 255, 0.45);
+    font-size: 38px;
+    background: radial-gradient(circle at 35% 30%, rgba(140, 190, 255, 0.5), rgba(60, 90, 220, 0.15));
+    border: 1px solid rgba(150, 190, 255, 0.6);
+    box-shadow: 0 0 40px rgba(90, 150, 255, 0.6);
     animation: floatIcon 4s ease-in-out infinite;
   }
   @keyframes floatIcon {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
+    50% { transform: translateY(-9px); }
   }
 
   .modal-title {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 3px;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 4px;
     text-transform: uppercase;
     color: #fff;
-    margin-bottom: 14px;
-    text-shadow: 0 0 25px rgba(110, 168, 255, 0.7);
+    margin-bottom: 16px;
+    text-shadow: 0 0 30px rgba(110, 170, 255, 0.8);
   }
 
   .modal-divider {
-    width: 70px;
+    width: 80px;
     height: 3px;
-    margin: 0 auto 22px;
+    margin: 0 auto 24px;
     border-radius: 3px;
-    background: linear-gradient(90deg, #4d7cff, #a05cff);
-    box-shadow: 0 0 18px rgba(110, 140, 255, 0.8);
+    background: linear-gradient(90deg, #4d7cff, #b05cff);
+    box-shadow: 0 0 20px rgba(120, 150, 255, 0.9);
   }
 
   .modal-text {
     font-size: 15px;
-    line-height: 1.7;
-    color: rgba(200, 215, 245, 0.8);
-    margin-bottom: 28px;
+    line-height: 1.8;
+    color: rgba(205, 220, 250, 0.85);
+    margin-bottom: 30px;
   }
 
   .modal-badge {
     display: inline-block;
-    padding: 10px 24px;
+    padding: 12px 28px;
     border-radius: 999px;
     font-size: 12px;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
     text-transform: uppercase;
-    color: #9ec0ff;
-    border: 1px solid rgba(120, 170, 255, 0.4);
-    background: rgba(70, 110, 220, 0.15);
-    box-shadow: inset 0 0 20px rgba(90, 140, 255, 0.15);
+    color: #a8c8ff;
+    border: 1px solid rgba(130, 180, 255, 0.5);
+    background: rgba(70, 120, 230, 0.2);
+    box-shadow: inset 0 0 24px rgba(90, 150, 255, 0.2);
   }
 </style>
 </head>
@@ -261,7 +263,7 @@
   <div class="status">Сектор: Ожидание данных</div>
 </div>
 
-<div class="center-content">
+<div class="center-content" id="centerContent">
   <h1 class="hero-title">Космос</h1>
   <p class="hero-sub">Информационная система BanWiki</p>
   <button class="info-btn" id="openModalBtn">Смотреть информацию</button>
@@ -286,256 +288,423 @@
 (() => {
   const container = document.getElementById('canvas-container');
 
-  // Сцена, камера, рендер
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x02030a, 0.0022);
+  scene.fog = new THREE.FogExp2(0x010208, 0.0018);
 
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
-  camera.position.set(0, 0, 26);
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 3000);
+  camera.position.set(0, 0, 30);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
   container.appendChild(renderer.domElement);
 
-  // Звёзды (частицы)
-  const starsGeometry = new THREE.BufferGeometry();
-  const starsCount = 3500;
-  const starPositions = new Float32Array(starsCount * 3);
-  const starColors = new Float32Array(starsCount * 3);
-
-  for (let i = 0; i < starsCount; i++) {
-    const r = 120 + Math.random() * 500;
+  // ============ ЗВЁЗДЫ ============
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 6000;
+  const starPos = new Float32Array(starCount * 3);
+  const starCol = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const r = 150 + Math.random() * 900;
     const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos((Math.random() * 2) - 1);
-    starPositions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
-    starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    starPositions[i * 3 + 2] = r * Math.cos(phi);
-
-    // Цвета: белые, голубые, сиреневые
-    const shade = 0.65 + Math.random() * 0.35;
+    const phi = Math.acos(Math.random() * 2 - 1);
+    starPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    starPos[i*3+2] = r * Math.cos(phi);
+    const shade = 0.6 + Math.random() * 0.4;
     const c = Math.random();
-    if (c < 0.6) {
-      starColors[i * 3] = shade; starColors[i * 3 + 1] = shade; starColors[i * 3 + 2] = 1;
-    } else if (c < 0.85) {
-      starColors[i * 3] = shade * 0.7; starColors[i * 3 + 1] = shade * 0.85; starColors[i * 3 + 2] = 1;
-    } else {
-      starColors[i * 3] = 1; starColors[i * 3 + 1] = shade * 0.7; starColors[i * 3 + 2] = shade;
-    }
+    if (c < 0.55) { starCol[i*3]=shade; starCol[i*3+1]=shade; starCol[i*3+2]=1; }
+    else if (c < 0.8) { starCol[i*3]=shade*0.7; starCol[i*3+1]=shade*0.85; starCol[i*3+2]=1; }
+    else if (c < 0.93) { starCol[i*3]=1; starCol[i*3+1]=shade*0.75; starCol[i*3+2]=shade*0.6; }
+    else { starCol[i*3]=0.7; starCol[i*3+1]=1; starCol[i*3+2]=shade; }
   }
-  starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  starsGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-
-  const starsMaterial = new THREE.PointsMaterial({
-    size: 1.1,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.9,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 1.3, vertexColors: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false
   });
-  const stars = new THREE.Points(starsGeometry, starsMaterial);
+  const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
-  // Туманности (спрайты с мягким свечением)
-  function createGlowTexture(color) {
-    const size = 256;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
-    grad.addColorStop(0, color);
-    grad.addColorStop(0.4, color.replace('1)', '0.35)'));
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.needsUpdate = true;
-    return tex;
+  // ============ ТУМАННОСТИ ============
+  function glowTexture(color) {
+    const s = 256;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    g.addColorStop(0, color);
+    g.addColorStop(0.45, color.replace('1)', '0.3)'));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    return new THREE.CanvasTexture(cv);
   }
-
-  const nebulaConfigs = [
-    { color: 'rgba(80,120,255,1)', x: -45, y: 18, z: -70, scale: 90 },
-    { color: 'rgba(160,70,255,1)', x: 50, y: -20, z: -80, scale: 110 },
-    { color: 'rgba(50,180,255,1)', x: 10, y: 35, z: -110, scale: 80 },
-    { color: 'rgba(255,80,180,1)', x: -30, y: -30, z: -95, scale: 70 }
+  const nebulas = [
+    { c:'rgba(70,120,255,1)', x:-60, y:25, z:-120, s:130 },
+    { c:'rgba(170,70,255,1)', x:65, y:-25, z:-130, s:150 },
+    { c:'rgba(50,190,255,1)', x:15, y:45, z:-150, s:110 },
+    { c:'rgba(255,80,190,1)', x:-40, y:-40, z:-140, s:100 },
+    { c:'rgba(90,255,220,1)', x:80, y:30, z:-160, s:95 }
   ];
-  nebulaConfigs.forEach(cfg => {
+  nebulas.forEach(n => {
     const mat = new THREE.SpriteMaterial({
-      map: createGlowTexture(cfg.color),
-      transparent: true,
-      opacity: 0.32,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
+      map: glowTexture(n.c), transparent: true, opacity: 0.28,
+      blending: THREE.AdditiveBlending, depthWrite: false
     });
-    const sprite = new THREE.Sprite(mat);
-    sprite.position.set(cfg.x, cfg.y, cfg.z);
-    sprite.scale.set(cfg.scale, cfg.scale, 1);
-    scene.add(sprite);
+    const sp = new THREE.Sprite(mat);
+    sp.position.set(n.x, n.y, n.z);
+    sp.scale.set(n.s, n.s, 1);
+    scene.add(sp);
   });
 
-  // 3D-планета
+  // ============ ПРОЦЕДУРНАЯ ТЕКСТУРА ПЛАНЕТЫ ============
+  function createPlanetTexture() {
+    const w = 1024, h = 512;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+
+    // Океан
+    const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
+    oceanGrad.addColorStop(0, '#0a1a4a');
+    oceanGrad.addColorStop(0.5, '#123a8a');
+    oceanGrad.addColorStop(1, '#0a1a4a');
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Континенты (шум)
+    for (let i = 0; i < 40; i++) {
+      const cx = Math.random() * w;
+      const cy = Math.random() * h;
+      const r = 30 + Math.random() * 90;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      const green = 80 + Math.random() * 80;
+      g.addColorStop(0, `rgba(${30 + Math.random()*40}, ${green}, ${40 + Math.random()*40}, 0.75)`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Мелкие острова и горы
+    for (let i = 0; i < 200; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const r = 2 + Math.random() * 10;
+      ctx.fillStyle = `rgba(${60 + Math.random()*80}, ${100 + Math.random()*80}, ${60 + Math.random()*50}, 0.6)`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ледяные шапки
+    const iceGradTop = ctx.createLinearGradient(0, 0, 0, 90);
+    iceGradTop.addColorStop(0, 'rgba(230, 245, 255, 0.95)');
+    iceGradTop.addColorStop(1, 'rgba(230, 245, 255, 0)');
+    ctx.fillStyle = iceGradTop;
+    ctx.fillRect(0, 0, w, 90);
+
+    const iceGradBot = ctx.createLinearGradient(0, h, 0, h - 90);
+    iceGradBot.addColorStop(0, 'rgba(230, 245, 255, 0.95)');
+    iceGradBot.addColorStop(1, 'rgba(230, 245, 255, 0)');
+    ctx.fillStyle = iceGradBot;
+    ctx.fillRect(0, h - 90, w, 90);
+
+    return new THREE.CanvasTexture(cv);
+  }
+
+  // Текстура облаков
+  function createCloudTexture() {
+    const w = 1024, h = 512;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 180; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const r = 15 + Math.random() * 50;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.28)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
+  // ============ ПЛАНЕТА ============
   const planetGroup = new THREE.Group();
   scene.add(planetGroup);
 
-  const planetGeometry = new THREE.IcosahedronGeometry(6.5, 6);
-  // Искажаем вершины, чтобы планета не была идеальным шаром
-  const posAttr = planetGeometry.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
-    const noise = 1 + Math.sin(x * 0.6) * 0.03 + Math.cos(y * 0.7) * 0.03 + Math.sin(z * 0.5) * 0.02;
-    posAttr.setXYZ(i, x * noise, y * noise, z * noise);
-  }
-  planetGeometry.computeVertexNormals();
-
-  const planetMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2a4fd6,
-    emissive: 0x0a1a55,
-    emissiveIntensity: 0.6,
-    roughness: 0.55,
-    metalness: 0.35,
-    flatShading: false
+  const planetGeo = new THREE.SphereGeometry(7, 96, 96);
+  const planetMat = new THREE.MeshStandardMaterial({
+    map: createPlanetTexture(),
+    roughness: 0.65,
+    metalness: 0.15,
+    emissive: new THREE.Color(0x0a1a55),
+    emissiveIntensity: 0.25
   });
-  const planet = new THREE.Mesh(planetGeometry, planetMaterial);
+  const planet = new THREE.Mesh(planetGeo, planetMat);
   planetGroup.add(planet);
 
-  // Атмосферное свечение вокруг планеты
-  const glowMat = new THREE.SpriteMaterial({
-    map: createGlowTexture('rgba(90,150,255,1)'),
+  // Облака
+  const cloudGeo = new THREE.SphereGeometry(7.08, 64, 64);
+  const cloudMat = new THREE.MeshStandardMaterial({
+    map: createCloudTexture(),
     transparent: true,
-    opacity: 0.55,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.85,
+    roughness: 1,
     depthWrite: false
   });
-  const planetGlow = new THREE.Sprite(glowMat);
-  planetGlow.scale.set(24, 24, 1);
-  planetGroup.add(planetGlow);
+  const clouds = new THREE.Mesh(cloudGeo, cloudMat);
+  planetGroup.add(clouds);
 
-  // Кольца вокруг планеты
-  const ringGeometry = new THREE.TorusGeometry(10.5, 0.12, 16, 200);
-  const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0x7aa8ff,
-    transparent: true,
-    opacity: 0.45,
+  // Атмосфера
+  const atmoMat = new THREE.SpriteMaterial({
+    map: glowTexture('rgba(100,170,255,1)'),
+    transparent: true, opacity: 0.65,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const atmo = new THREE.Sprite(atmoMat);
+  atmo.scale.set(28, 28, 1);
+  planetGroup.add(atmo);
+
+  // Кольца
+  const ring1Geo = new THREE.TorusGeometry(11.5, 0.16, 16, 220);
+  const ring1Mat = new THREE.MeshBasicMaterial({
+    color: 0x7fb0ff, transparent: true, opacity: 0.5,
     blending: THREE.AdditiveBlending
   });
-  const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-  ring.rotation.x = Math.PI / 2.2;
-  ring.rotation.z = 0.3;
-  planetGroup.add(ring);
+  const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+  ring1.rotation.x = Math.PI / 2.2;
+  ring1.rotation.z = 0.25;
+  planetGroup.add(ring1);
 
-  const ring2Geometry = new THREE.TorusGeometry(12.8, 0.07, 16, 200);
-  const ring2Material = new THREE.MeshBasicMaterial({
-    color: 0xa070ff,
-    transparent: true,
-    opacity: 0.3,
+  const ring2Geo = new THREE.TorusGeometry(14.2, 0.08, 16, 220);
+  const ring2Mat = new THREE.MeshBasicMaterial({
+    color: 0xb07aff, transparent: true, opacity: 0.35,
     blending: THREE.AdditiveBlending
   });
-  const ring2 = new THREE.Mesh(ring2Geometry, ring2Material);
+  const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
   ring2.rotation.x = Math.PI / 2.4;
   ring2.rotation.z = -0.2;
   planetGroup.add(ring2);
 
-  // Освещение
-  const ambient = new THREE.AmbientLight(0x334488, 0.7);
-  scene.add(ambient);
+  // Спутник
+  const moonGeo = new THREE.SphereGeometry(0.9, 32, 32);
+  const moonMat = new THREE.MeshStandardMaterial({
+    color: 0xaaaaaa, roughness: 0.9, metalness: 0.1
+  });
+  const moon = new THREE.Mesh(moonGeo, moonMat);
+  moon.position.set(16, 3, 4);
+  planetGroup.add(moon);
 
-  const dirLight = new THREE.DirectionalLight(0x88aaff, 1.6);
-  dirLight.position.set(15, 12, 18);
-  scene.add(dirLight);
+  // ============ СИСТЕМА ЧАСТИЦ ДЛЯ РАСПАДА ============
+  const particleCount = 12000;
+  const particleGeo = new THREE.BufferGeometry();
+  const pPositions = new Float32Array(particleCount * 3);
+  const pColors = new Float32Array(particleCount * 3);
+  const pVelocities = new Float32Array(particleCount * 3);
+  const pTargets = new Float32Array(particleCount * 3);
+  const pPhases = new Float32Array(particleCount);
 
-  const pointLight = new THREE.PointLight(0xa060ff, 1.2, 100);
-  pointLight.position.set(-18, -10, 10);
-  scene.add(pointLight);
+  // Начальное состояние: частицы собираются в сферу планеты
+  for (let i = 0; i < particleCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(Math.random() * 2 - 1);
+    const r = 7 + Math.random() * 0.3;
+    pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pPositions[i*3+2] = r * Math.cos(phi);
 
-  // Парящие частицы вокруг планеты
-  const dustGeometry = new THREE.BufferGeometry();
-  const dustCount = 350;
-  const dustPositions = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 9 + Math.random() * 8;
-    dustPositions[i * 3]     = Math.cos(angle) * radius;
-    dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 14;
-    dustPositions[i * 3 + 2] = Math.sin(angle) * radius;
+    // Цвета частиц (сине-голубые, фиолетовые, белые)
+    const c = Math.random();
+    if (c < 0.5) { pColors[i*3]=0.4; pColors[i*3+1]=0.7; pColors[i*3+2]=1; }
+    else if (c < 0.8) { pColors[i*3]=0.6; pColors[i*3+1]=0.4; pColors[i*3+2]=1; }
+    else { pColors[i*3]=1; pColors[i*3+1]=0.9; pColors[i*3+2]=1; }
+
+    pPhases[i] = Math.random() * Math.PI * 2;
   }
-  dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-  const dustMaterial = new THREE.PointsMaterial({
-    color: 0x88bbff,
-    size: 0.22,
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+  particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+  const particleMat = new THREE.PointsMaterial({
+    size: 0.14,
+    vertexColors: true,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.95,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const dust = new THREE.Points(dustGeometry, dustMaterial);
-  planetGroup.add(dust);
+  const particles = new THREE.Points(particleGeo, particleMat);
+  planetGroup.add(particles);
 
-  // Параллакс мыши
-  let mouseX = 0, mouseY = 0;
-  let targetX = 0, targetY = 0;
+  // Частицы изначально невидимы (планета видна целиком)
+  particles.material.opacity = 0;
+  particles.visible = false;
 
+  // ============ ОСВЕЩЕНИЕ ============
+  const ambient = new THREE.AmbientLight(0x334488, 0.55);
+  scene.add(ambient);
+  const sun = new THREE.DirectionalLight(0xaaccff, 2.2);
+  sun.position.set(20, 15, 25);
+  scene.add(sun);
+  const rim = new THREE.PointLight(0x9966ff, 2, 120);
+  rim.position.set(-25, -15, 15);
+  scene.add(rim);
+  const fill = new THREE.PointLight(0x33aaff, 1.5, 120);
+  fill.position.set(15, -20, -15);
+  scene.add(fill);
+
+  // ============ АНИМАЦИЯ ============
+  const clock = new THREE.Clock();
+  let state = 'idle'; // idle | exploding | exploded | assembling
+  let explosionProgress = 0;
+  let explosionStartTime = 0;
+
+  // Параллакс
+  let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
   window.addEventListener('mousemove', (e) => {
     mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
   });
 
-  // Анимация
-  const clock = new THREE.Clock();
+  function startExplosion() {
+    if (state !== 'idle') return;
+    state = 'exploding';
+    explosionProgress = 0;
+    explosionStartTime = clock.getElapsedTime();
+
+    // Сохраняем начальные позиции частиц
+    for (let i = 0; i < particleCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(Math.random() * 2 - 1);
+      const r = 7 + Math.random() * 0.3;
+      pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+      pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+      pPositions[i*3+2] = r * Math.cos(phi);
+    }
+
+    planet.visible = false;
+    clouds.visible = false;
+    ring1.visible = false;
+    ring2.visible = false;
+    moon.visible = false;
+    atmo.material.opacity = 0.2;
+    particles.visible = true;
+    particles.material.opacity = 1;
+  }
+
   function animate() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    // Вращение планеты и колец
-    planet.rotation.y = t * 0.12;
-    planet.rotation.x = Math.sin(t * 0.2) * 0.08;
-    ring.rotation.z = t * 0.05;
-    ring2.rotation.z = -t * 0.04;
-    dust.rotation.y = t * 0.08;
+    // Вращение планеты
+    if (state === 'idle' || state === 'assembling') {
+      planet.rotation.y = t * 0.15;
+      clouds.rotation.y = t * 0.19;
+      clouds.rotation.x = Math.sin(t * 0.1) * 0.05;
+      ring1.rotation.z = t * 0.05;
+      ring2.rotation.z = -t * 0.04;
+      planetGroup.position.y = Math.sin(t * 0.5) * 0.6;
+    }
 
-    // Плавное покачивание группы
-    planetGroup.position.y = Math.sin(t * 0.6) * 0.5;
+    // Вращение спутника вокруг планеты
+    if (moon.visible) {
+      const moonAngle = t * 0.4;
+      moon.position.x = Math.cos(moonAngle) * 16;
+      moon.position.z = Math.sin(moonAngle) * 16;
+      moon.position.y = Math.sin(t * 0.6) * 2;
+    }
+
+    // ============ ЛОГИКА ВЗРЫВА ============
+    if (state === 'exploding' || state === 'exploded') {
+      const elapsed = t - explosionStartTime;
+      explosionProgress = Math.min(elapsed / 2.2, 1);
+
+      const posArr = particles.geometry.attributes.position.array;
+
+      for (let i = 0; i < particleCount; i++) {
+        const idx = i * 3;
+
+        // Направление от центра (нормализованное)
+        const ox = pPositions[idx], oy = pPositions[idx+1], oz = pPositions[idx+2];
+        const len = Math.sqrt(ox*ox + oy*oy + oz*oz) || 1;
+        const nx = ox / len, ny = oy / len, nz = oz / len;
+
+        const phase = pPhases[i];
+        const speed = 1.6 + (i % 100) * 0.02;
+
+        // Вихрь: смещение по касательной
+        const swirl = explosionProgress * 3.5;
+        const swirlX = Math.cos(phase + swirl) * 2.5;
+        const swirlZ = Math.sin(phase + swirl) * 2.5;
+
+        const dist = 7 + explosionProgress * (28 + (i % 100) * 0.35) * speed;
+
+        posArr[idx]   = nx * dist + swirlX * explosionProgress;
+        posArr[idx+1] = ny * dist + Math.sin(phase + t * 2) * 3 * explosionProgress;
+        posArr[idx+2] = nz * dist + swirlZ * explosionProgress;
+      }
+
+      particles.geometry.attributes.position.needsUpdate = true;
+
+      // Плавное затухание частиц после взрыва
+      if (explosionProgress > 0.7) {
+        particles.material.opacity = 1 - (explosionProgress - 0.7) / 0.3 * 0.6;
+      }
+
+      if (explosionProgress >= 1) {
+        state = 'exploded';
+      }
+    }
+
+    // Сборка обратно (при закрытии модалки)
+    if (state === 'assembling') {
+      const elapsed = t - explosionStartTime;
+      const progress = Math.min(elapsed / 1.8, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+
+      const posArr = particles.geometry.attributes.position.array;
+      for (let i = 0; i < particleCount; i++) {
+        const idx = i * 3;
+        const theta = (i * 0.61803398875) * Math.PI * 2;
+        const phi = Math.acos(1 - 2 * ((i % 1000) / 1000));
+        const r = 7 + Math.sin(i) * 0.3;
+
+        const targetX = r * Math.sin(phi) * Math.cos(theta);
+        const targetY = r * Math.sin(phi) * Math.sin(theta);
+        const targetZ = r * Math.cos(phi);
+
+        posArr[idx]   += (targetX - posArr[idx]) * ease * 0.12;
+        posArr[idx+1] += (targetY - posArr[idx+1]) * ease * 0.12;
+        posArr[idx+2] += (targetZ - posArr[idx+2]) * ease * 0.12;
+      }
+      particles.geometry.attributes.position.needsUpdate = true;
+      particles.material.opacity = progress;
+      atmo.material.opacity = 0.2 + progress * 0.45;
+
+      if (progress >= 1) {
+        state = 'idle';
+        planet.visible = true;
+        clouds.visible = true;
+        ring1.visible = true;
+        ring2.visible = true;
+        moon.visible = true;
+        particles.visible = false;
+        particles.material.opacity = 0;
+        atmo.material.opacity = 0.65;
+      }
+    }
 
     // Параллакс камеры
-    targetX += (mouseX * 2.5 - targetX) * 0.04;
-    targetY += (mouseY * 1.8 - targetY) * 0.04;
-    camera.position.x = targetX;
-    camera.position.y = -targetY;
-    camera.lookAt(0, 0, 0);
-
-    // Медленное вращение звёзд
-    stars.rotation.y = t * 0.008;
-    stars.rotation.x = t * 0.003;
-
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  // Ресайз
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Модальное окно
-  const overlay = document.getElementById('modalOverlay');
-  const openBtn = document.getElementById('openModalBtn');
-  const closeBtn = document.getElementById('closeModalBtn');
-
-  openBtn.addEventListener('click', () => {
-    overlay.classList.add('active');
-  });
-  closeBtn.addEventListener('click', () => {
-    overlay.classList.remove('active');
-  });
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) overlay.classList.remove('active');
-  });
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') overlay.classList.remove('active');
-  });
-})();
-</script>
-</body>
-</html>
+    targetX += (mouseX * 3.5 - targetX) * 0.035;
+    targetY += (mouseY * 2.5 - target
