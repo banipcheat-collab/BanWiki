@@ -7,659 +7,856 @@
 <title>Planet Explorer</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    overflow:hidden;
+    background:#020719;
+    color:white;
+    font-family:Arial,sans-serif;
 }
 
-body {
-    width: 100%;
-    min-height: 100vh;
-    overflow: hidden;
-    font-family: 'Trebuchet MS', Arial, sans-serif;
-    background: #020719;
-    color: white;
+#scene{
+    position:fixed;
+    inset:0;
+    z-index:0;
 }
 
-/* КОСМОС */
+canvas{display:block}
 
-.space {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    background: radial-gradient(ellipse at center, #10275c, #020719 75%);
+.topbar{
+    position:fixed;
+    top:25px;
+    left:5%;
+    right:5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:5;
 }
 
-.stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-        radial-gradient(2px 2px at 10% 20%, white 50%, transparent),
-        radial-gradient(2px 2px at 30% 70%, white 50%, transparent),
-        radial-gradient(3px 3px at 70% 30%, white 50%, transparent),
-        radial-gradient(2px 2px at 90% 80%, white 50%, transparent),
-        radial-gradient(2px 2px at 50% 50%, white 50%, transparent);
-    background-size: 240px 220px;
-    animation: starsMove 35s linear infinite;
+.logo{
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:3px;
+    text-shadow:0 0 20px #48baff;
 }
 
-@keyframes starsMove {
-    from { transform: translateY(0); }
-    to { transform: translateY(-220px); }
+.logo span{color:#4acaff}
+
+.switch{
+    display:flex;
+    gap:5px;
+    padding:6px;
+    border-radius:30px;
+    background:#101c3dbb;
+    border:1px solid #ffffff40;
+    backdrop-filter:blur(15px);
 }
 
-/* ПЛАНЕТЫ */
-
-.planet-scene {
-    position: absolute;
-    inset: 0;
-    background-image: url("images/planets.png");
-    background-size: 200% 100%;
-    background-position: left center;
-    background-repeat: no-repeat;
-    transition:
-        background-position 1s ease,
-        filter 1s ease,
-        transform 1.5s ease,
-        opacity 1.2s ease;
-    filter: brightness(1);
+.switch button{
+    padding:12px 20px;
+    border:0;
+    border-radius:25px;
+    background:transparent;
+    color:#bdcbe8;
+    font-weight:bold;
+    cursor:pointer;
 }
 
-body.night .planet-scene {
-    background-position: right center;
-    filter: brightness(.9) saturate(1.1);
+.switch button.active{
+    color:white;
+    background:linear-gradient(135deg,#35baff,#5655ff);
+    box-shadow:0 0 20px #369dff80;
 }
 
-.shading {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgba(0, 5, 25, .15),
-        rgba(0, 5, 25, .1) 50%,
-        rgba(0, 5, 25, .65)
-    );
-    pointer-events: none;
+.center{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    z-index:3;
+    pointer-events:none;
+    text-align:center;
 }
 
-/* ВЕРХНЯЯ ПАНЕЛЬ */
-
-.topbar {
-    position: absolute;
-    top: 28px;
-    left: 0;
-    width: 100%;
-    padding: 0 5%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 10;
+.heading{
+    font-size:clamp(30px,5vw,65px);
+    font-weight:1000;
+    letter-spacing:4px;
+    text-shadow:0 4px 0 #174b93,0 0 35px #43aaff;
 }
 
-.logo {
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    text-shadow: 0 0 18px #42aaff;
+.subtitle{
+    margin-top:15px;
+    font-size:14px;
+    letter-spacing:4px;
+    color:#d5eaff;
+    text-shadow:0 2px 10px black;
 }
 
-.logo span {
-    color: #54d8ff;
+.launch{
+    pointer-events:auto;
+    margin-top:310px;
+    padding:17px 38px;
+    border:2px solid #ffffff;
+    border-radius:18px;
+    color:white;
+    font-size:17px;
+    font-weight:900;
+    letter-spacing:3px;
+    cursor:pointer;
+    background:linear-gradient(145deg,#ffdf69,#ff812d,#e94c27);
+    box-shadow:0 8px 0 #9c351e,0 15px 40px #ff8a2860,
+    inset 0 4px 10px #fff7b0;
+    transition:.2s;
 }
 
-.mode-switch {
-    display: flex;
-    padding: 6px;
-    gap: 5px;
-    border-radius: 30px;
-    background: rgba(5, 15, 40, .65);
-    border: 1px solid rgba(255,255,255,.25);
-    backdrop-filter: blur(15px);
+.launch:hover{
+    transform:translateY(-6px) scale(1.05);
+    box-shadow:0 14px 0 #9c351e,0 25px 50px #ff8a2880;
 }
 
-.mode-switch button {
-    border: none;
-    color: #b7c8e9;
-    background: transparent;
-    border-radius: 25px;
-    padding: 11px 20px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    transition: .3s;
+.launch:active{
+    transform:translateY(6px);
 }
 
-.mode-switch button.active {
-    background: linear-gradient(135deg, #39aaff, #596dff);
-    color: white;
-    box-shadow: 0 3px 18px #298fff80;
+.footer{
+    position:fixed;
+    bottom:24px;
+    width:100%;
+    text-align:center;
+    color:#aabbd7;
+    font-size:11px;
+    letter-spacing:4px;
+    z-index:3;
 }
 
-body.night .mode-switch button.active {
-    background: linear-gradient(135deg, #7655ff, #302a9c);
+/* INFORMATION WINDOW */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:10;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:#020719bd;
+    backdrop-filter:blur(15px);
+    opacity:0;
+    visibility:hidden;
+    transition:.5s;
 }
 
-/* ЦЕНТР */
-
-.content {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    text-align: center;
-    pointer-events: none;
+.modal.show{
+    opacity:1;
+    visibility:visible;
 }
 
-.heading {
-    margin-top: 40px;
-    font-size: clamp(30px, 5vw, 65px);
-    font-weight: 1000;
-    letter-spacing: 3px;
-    text-shadow:
-        0 4px 0 #174b93,
-        0 8px 25px #000,
-        0 0 30px #43aaff;
-    animation: headingFloat 4s ease-in-out infinite;
+.window{
+    width:min(480px,100%);
+    padding:45px 30px;
+    text-align:center;
+    border:2px solid #65baff;
+    border-radius:28px;
+    background:linear-gradient(145deg,#172e66,#080e2a);
+    box-shadow:0 0 70px #338cff70;
+    transform:scale(.7) translateY(40px);
+    transition:.5s;
 }
 
-.subtitle {
-    margin-top: 14px;
-    color: #d7eaff;
-    font-size: clamp(13px, 1.5vw, 18px);
-    letter-spacing: 3px;
-    text-shadow: 0 2px 10px #000;
+.modal.show .window{
+    transform:scale(1) translateY(0);
 }
 
-@keyframes headingFloat {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-9px); }
+.modal-icon{
+    font-size:65px;
+    margin-bottom:20px;
 }
 
-/* КНОПКА РАКЕТЫ */
-
-.launch-button {
-    pointer-events: auto;
-    position: relative;
-    margin-top: 55px;
-    width: 150px;
-    height: 150px;
-    border-radius: 40px;
-    border: 4px solid rgba(255,255,255,.85);
-    cursor: pointer;
-    background: linear-gradient(145deg, #ffdb64, #ff8b28 55%, #e94b25);
-    box-shadow:
-        0 12px 0 #a83e24,
-        0 18px 30px rgba(0,0,0,.4),
-        inset 0 5px 12px #fff8b0,
-        inset 0 -8px 15px #d94d24;
-    transition: transform .2s, box-shadow .2s;
-    animation: buttonFloat 3s ease-in-out infinite;
+.window h2{
+    font-size:30px;
+    margin-bottom:15px;
+    text-shadow:0 0 20px #55aaff;
 }
 
-.launch-button:hover {
-    transform: translateY(-7px) scale(1.06);
-    box-shadow:
-        0 18px 0 #a83e24,
-        0 28px 45px rgba(255,150,30,.4),
-        inset 0 5px 12px #fff8b0;
+.window p{
+    color:#c3d6f5;
+    line-height:1.7;
 }
 
-.launch-button:active {
-    transform: translateY(8px) scale(.96);
-    box-shadow: 0 3px 0 #a83e24;
+.close{
+    margin-top:28px;
+    padding:13px 35px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#3caeff,#5752ef);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 5px 0 #273a9c;
 }
 
-.rocket {
-    width: 85px;
-    height: 85px;
-    filter: drop-shadow(0 6px 3px rgba(0,0,0,.3));
-    transition: transform .3s;
-}
+.close:hover{filter:brightness(1.2)}
 
-.launch-button:hover .rocket {
-    transform: rotate(-15deg) scale(1.1);
-}
-
-@keyframes buttonFloat {
-    0%,100% { margin-top: 55px; }
-    50% { margin-top: 43px; }
-}
-
-.button-text {
-    pointer-events: none;
-    margin-top: 35px;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: white;
-    text-shadow: 0 3px 5px #000;
-}
-
-/* ПОДПИСЬ СНИЗУ */
-
-.footer {
-    position: absolute;
-    bottom: 25px;
-    width: 100%;
-    text-align: center;
-    color: rgba(255,255,255,.65);
-    font-size: 12px;
-    letter-spacing: 3px;
-    z-index: 5;
-}
-
-/* ВЗРЫВ */
-
-.flash {
-    position: fixed;
-    inset: 0;
-    background: white;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 20;
-}
-
-body.exploding .flash {
-    animation: flashEffect .7s ease-out;
-}
-
-@keyframes flashEffect {
-    0% { opacity: 0; }
-    15% { opacity: .95; }
-    100% { opacity: 0; }
-}
-
-body.exploding .planet-scene {
-    animation: planetExplosion 1.7s ease-in forwards;
-}
-
-@keyframes planetExplosion {
-    0% { transform: scale(1); opacity: 1; filter: brightness(1.2); }
-    35% { transform: scale(1.18) rotate(5deg); filter: brightness(2); }
-    65% { transform: scale(1.6) rotate(-8deg); filter: brightness(2.5); }
-    100% { transform: scale(2.5) rotate(15deg); opacity: 0; filter: brightness(3); }
-}
-
-body.exploding .content {
-    animation: contentHide .6s forwards;
-}
-
-@keyframes contentHide {
-    to { opacity: 0; transform: scale(.7); }
-}
-
-/* ЧАСТИЦЫ */
-
-.particle {
-    position: fixed;
-    z-index: 25;
-    left: var(--x);
-    top: var(--y);
-    width: var(--size);
-    height: var(--size);
-    border-radius: 30%;
-    background: var(--color);
-    box-shadow: 0 0 20px var(--color);
-    pointer-events: none;
-    animation: particleFly var(--duration) cubic-bezier(.15,.7,.2,1) forwards;
-}
-
-@keyframes particleFly {
-    0% {
-        transform: translate(-50%,-50%) rotate(0) scale(1);
-        opacity: 1;
-    }
-    100% {
-        transform: translate(var(--dx),var(--dy)) rotate(var(--rotate)) scale(.1);
-        opacity: 0;
-    }
-}
-
-/* ОКНО */
-
-.modal {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(1,5,20,.75);
-    backdrop-filter: blur(15px);
-    opacity: 0;
-    visibility: hidden;
-    transition: .5s;
-}
-
-.modal.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-.modal-window {
-    position: relative;
-    width: min(480px, 100%);
-    padding: 55px 30px;
-    border-radius: 30px;
-    text-align: center;
-    background: linear-gradient(145deg, #172c62, #080f2b);
-    border: 2px solid rgba(111,185,255,.7);
-    box-shadow:
-        0 0 50px #398bff55,
-        inset 0 0 40px rgba(70,130,255,.1);
-    transform: translateY(50px) scale(.8);
-    transition: .6s cubic-bezier(.2,.8,.2,1);
-}
-
-.modal.show .modal-window {
-    transform: translateY(0) scale(1);
-}
-
-.modal-icon {
-    font-size: 65px;
-    margin-bottom: 20px;
-    filter: drop-shadow(0 0 20px #5eb9ff);
-}
-
-.modal h2 {
-    font-size: 30px;
-    margin-bottom: 15px;
-    text-shadow: 0 0 15px #4baaff;
-}
-
-.modal p {
-    color: #b8cbed;
-    font-size: 16px;
-    line-height: 1.6;
-}
-
-.close-button {
-    margin-top: 30px;
-    padding: 13px 35px;
-    border: none;
-    border-radius: 15px;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    background: linear-gradient(135deg, #3eaeff, #5358ed);
-    box-shadow: 0 5px 0 #263caa, 0 10px 20px #0005;
-    transition: .2s;
-}
-
-.close-button:hover {
-    transform: translateY(-3px);
-    filter: brightness(1.2);
-}
-
-.close-button:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 #263caa;
-}
-
-/* МОБИЛЬНАЯ ВЕРСИЯ */
-
-@media (max-width: 600px) {
-    .topbar {
-        top: 18px;
-        padding: 0 15px;
-    }
-
-    .logo {
-        font-size: 15px;
-        letter-spacing: 1px;
-    }
-
-    .mode-switch button {
-        padding: 9px 11px;
-        font-size: 12px;
-    }
-
-    .planet-scene {
-        background-size: 250% 100%;
-    }
-
-    .launch-button {
-        width: 125px;
-        height: 125px;
-    }
-
-    .rocket {
-        width: 70px;
-        height: 70px;
-    }
-
-    .heading {
-        font-size: 32px;
-    }
-
-    .footer {
-        font-size: 9px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-    }
+@media(max-width:600px){
+    .logo{font-size:14px;letter-spacing:1px}
+    .topbar{top:18px;left:15px;right:15px}
+    .switch button{padding:10px;font-size:12px}
+    .heading{font-size:30px}
+    .subtitle{font-size:10px;letter-spacing:2px}
+    .launch{margin-top:260px;padding:14px 25px}
 }
 </style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 
 <body>
 
-<div class="space">
-    <div class="stars"></div>
-    <div class="planet-scene" id="planet"></div>
-    <div class="shading"></div>
-</div>
-
-<!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+<div id="scene"></div>
 
 <header class="topbar">
     <div class="logo">PLANET<span>EXPLORER</span></div>
 
-    <div class="mode-switch">
-        <button id="dayBtn" class="active" onclick="setMode('day')">
-            ☀ День
-        </button>
-        <button id="nightBtn" onclick="setMode('night')">
-            ☾ Ночь
-        </button>
+    <div class="switch">
+        <button id="day" class="active">☀ День</button>
+        <button id="night">☾ Ночь</button>
     </div>
 </header>
 
-<!-- ГЛАВНЫЙ ЭКРАН -->
-
-<main class="content" id="content">
-
+<main class="center">
     <h1 class="heading">НОВАЯ ВСЕЛЕННАЯ</h1>
-
-    <p class="subtitle">
-        ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ
-    </p>
-
-    <button class="launch-button" id="launchButton"
-            onclick="launchRocket()" aria-label="Запустить ракету">
-
-        <!-- МУЛЬТЯШНАЯ РАКЕТА -->
-        <svg class="rocket" viewBox="0 0 100 100"
-             xmlns="http://www.w3.org/2000/svg">
-
-            <defs>
-                <linearGradient id="rocketBody" x1="0" y1="0" x2="1" y2="1">
-                    <stop stop-color="#ffffff"/>
-                    <stop offset="1" stop-color="#9edaff"/>
-                </linearGradient>
-                <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
-                    <stop stop-color="#fff47a"/>
-                    <stop offset="1" stop-color="#ff512f"/>
-                </linearGradient>
-            </defs>
-
-            <!-- ПЛАМЯ -->
-            <path d="M43 69 Q35 88 50 99 Q65 88 57 69"
-                  fill="url(#flame)"/>
-            <path d="M47 70 Q43 83 50 90 Q57 83 53 70"
-                  fill="#fff5a0"/>
-
-            <!-- КРЫЛЬЯ -->
-            <path d="M35 53 Q17 59 19 78 L43 69Z"
-                  fill="#ed5261" stroke="#9e293f" stroke-width="3"/>
-            <path d="M65 53 Q83 59 81 78 L57 69Z"
-                  fill="#ed5261" stroke="#9e293f" stroke-width="3"/>
-
-            <!-- КОРПУС -->
-            <path d="M50 5 Q76 28 64 68 Q50 81 36 68 Q24 28 50 5Z"
-                  fill="url(#rocketBody)" stroke="#4b8ac4" stroke-width="3"/>
-
-            <!-- НОС -->
-            <path d="M50 5 Q66 24 68 35 Q50 25 32 35 Q34 24 50 5Z"
-                  fill="#ff6374"/>
-
-            <!-- ИЛЛЮМИНАТОР -->
-            <circle cx="50" cy="43" r="11"
-                    fill="#2479bc" stroke="#ffffff" stroke-width="4"/>
-            <circle cx="46" cy="39" r="4" fill="#b9f1ff"/>
-
-            <!-- БЛИК -->
-            <path d="M39 54 Q34 43 41 27"
-                  fill="none" stroke="white" stroke-width="3"
-                  stroke-linecap="round" opacity=".8"/>
-        </svg>
-
-    </button>
-
-    <div class="button-text">ЗАПУСТИТЬ</div>
-
+    <p class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
+    <button class="launch" id="launch">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
 </main>
 
-<div class="footer">
-    EXPLORE THE UNIVERSE • 2026
-</div>
-
-<div class="flash"></div>
-
-<!-- ОКНО ПОСЛЕ ВЗРЫВА -->
+<div class="footer">EXPLORE THE UNIVERSE • 2026</div>
 
 <div class="modal" id="modal">
-    <div class="modal-window">
+    <div class="window">
         <div class="modal-icon">🪐</div>
         <h2>В разработке</h2>
         <p>
             Новая вселенная скоро откроет свои тайны.<br>
             Следи за обновлениями!
         </p>
-        <button class="close-button" onclick="closeModal()">
-            Понятно
-        </button>
+        <button class="close" id="close">Понятно</button>
     </div>
 </div>
 
-<script>
+<script type="module">
 
-// ПЕРЕКЛЮЧЕНИЕ ДНЯ И НОЧИ
+import * as THREE from 'three';
 
-function setMode(mode) {
-    if (document.body.classList.contains('exploding')) return;
+/* ОСНОВНАЯ СЦЕНА */
 
-    document.body.classList.toggle('night', mode === 'night');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020719);
 
-    document.getElementById('dayBtn')
-        .classList.toggle('active', mode === 'day');
+const camera = new THREE.PerspectiveCamera(
+    45, innerWidth/innerHeight, .1, 1000
+);
 
-    document.getElementById('nightBtn')
-        .classList.toggle('active', mode === 'night');
+camera.position.set(0,0,10);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias:true,
+    alpha:true
+});
+
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+document.getElementById('scene').appendChild(renderer.domElement);
+
+/* ОСВЕЩЕНИЕ */
+
+const ambient = new THREE.AmbientLight(0xffffff,1.3);
+scene.add(ambient);
+
+const sunlight = new THREE.DirectionalLight(0xfff1d0,2.5);
+sunlight.position.set(-5,4,8);
+scene.add(sunlight);
+
+const blueLight = new THREE.PointLight(0x398bff,20,20);
+blueLight.position.set(4,2,5);
+scene.add(blueLight);
+
+/* ЗВЁЗДЫ */
+
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = [];
+
+for(let i=0;i<1800;i++){
+    starPositions.push(
+        (Math.random()-.5)*100,
+        (Math.random()-.5)*70,
+        -Math.random()*40-5
+    );
 }
 
-// СОЗДАНИЕ ЧАСТИЦ ВЗРЫВА
+starGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(starPositions,3)
+);
 
-function createExplosion() {
-    const colors = [
-        '#ffffff', '#71caff', '#ffc64b',
-        '#ff754b', '#a58bff', '#50e6ff'
-    ];
+const stars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+        color:0xffffff,
+        size:.055,
+        transparent:true,
+        opacity:.9
+    })
+);
 
-    for (let i = 0; i < 65; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
+scene.add(stars);
 
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 150 + Math.random() * 650;
+/* СОЗДАНИЕ ТЕКСТУРЫ ПЛАНЕТЫ КОДОМ */
 
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
+function makeTexture(type){
 
-        particle.style.setProperty('--x', '50%');
-        particle.style.setProperty('--y', '50%');
-        particle.style.setProperty('--dx', dx + 'px');
-        particle.style.setProperty('--dy', dy + 'px');
-        particle.style.setProperty('--size',
-            (5 + Math.random() * 17) + 'px');
-        particle.style.setProperty('--duration',
-            (0.8 + Math.random() * 1.2) + 's');
-        particle.style.setProperty('--rotate',
-            (Math.random() * 900) + 'deg');
-        particle.style.setProperty('--color',
-            colors[Math.floor(Math.random() * colors.length)]);
+    const canvas = document.createElement('canvas');
+    canvas.width=2048;
+    canvas.height=1024;
 
-        document.body.appendChild(particle);
+    const ctx=canvas.getContext('2d');
 
-        setTimeout(() => particle.remove(), 2200);
+    if(type==='ocean'){
+        const gradient=ctx.createLinearGradient(0,0,0,1024);
+        gradient.addColorStop(0,'#1c75bb');
+        gradient.addColorStop(.5,'#0873b9');
+        gradient.addColorStop(1,'#064478');
+        ctx.fillStyle=gradient;
+        ctx.fillRect(0,0,2048,1024);
     }
+
+    if(type==='land'){
+        const shapes=[
+            [250,300,250,140],
+            [440,570,130,220],
+            [750,230,200,130],
+            [970,600,230,150],
+            [1300,340,270,180],
+            [1580,690,200,130],
+            [1770,250,150,100]
+        ];
+
+        shapes.forEach(([x,y,w,h])=>{
+            ctx.save();
+            ctx.translate(x,y);
+            ctx.rotate(Math.random()*.5);
+
+            ctx.fillStyle='#267b42';
+            ctx.beginPath();
+
+            for(let i=0;i<35;i++){
+                const a=i/35*Math.PI*2;
+                const r=.8+Math.random()*.35;
+                const px=Math.cos(a)*w*r;
+                const py=Math.sin(a)*h*r;
+
+                if(i===0)ctx.moveTo(px,py);
+                else ctx.lineTo(px,py);
+            }
+
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle='#53a947';
+            ctx.globalAlpha=.7;
+            ctx.beginPath();
+            ctx.ellipse(-w*.1,-h*.1,w*.65,h*.5,0,0,Math.PI*2);
+            ctx.fill();
+
+            ctx.fillStyle='#d5c18b';
+            ctx.globalAlpha=.8;
+            ctx.beginPath();
+            ctx.ellipse(w*.65,h*.1,w*.13,h*.65,0,0,Math.PI*2);
+            ctx.fill();
+
+            ctx.restore();
+        });
+
+        // Маленькие острова
+        for(let i=0;i<100;i++){
+            const x=Math.random()*2048;
+            const y=Math.random()*1024;
+
+            ctx.fillStyle=Math.random()>.5?'#388e46':'#d6bd7e';
+            ctx.beginPath();
+            ctx.ellipse(x,y,3+Math.random()*12,3+Math.random()*7,0,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    if(type==='clouds'){
+        ctx.clearRect(0,0,2048,1024);
+
+        for(let i=0;i<260;i++){
+            const x=Math.random()*2048;
+            const y=Math.random()*1024;
+
+            ctx.fillStyle=`rgba(255,255,255,${.15+Math.random()*.4})`;
+            ctx.beginPath();
+            ctx.ellipse(x,y,20+Math.random()*90,5+Math.random()*24,
+                Math.random()*Math.PI,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    if(type==='lights'){
+        ctx.clearRect(0,0,2048,1024);
+
+        for(let i=0;i<450;i++){
+            const x=Math.random()*2048;
+            const y=Math.random()*1024;
+
+            ctx.fillStyle='#ffcf70';
+            ctx.shadowColor='#ffad39';
+            ctx.shadowBlur=12;
+            ctx.beginPath();
+            ctx.arc(x,y,1+Math.random()*2,0,Math.PI*2);
+            ctx.fill();
+        }
+        ctx.shadowBlur=0;
+    }
+
+    const texture=new THREE.CanvasTexture(canvas);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+
+    return texture;
 }
 
-// ЗАПУСК РАКЕТЫ
+/* ПЛАНЕТА */
 
-let launched = false;
+const planetGroup=new THREE.Group();
+scene.add(planetGroup);
 
-function launchRocket() {
-    if (launched) return;
-    launched = true;
+const oceanTexture=makeTexture('ocean');
+const landTexture=makeTexture('land');
+const cloudTexture=makeTexture('clouds');
+const lightsTexture=makeTexture('lights');
 
-    const button = document.getElementById('launchButton');
+// Объединяем океан и сушу
+const surfaceCanvas=document.createElement('canvas');
+surfaceCanvas.width=2048;
+surfaceCanvas.height=1024;
 
-    button.style.animation = 'none';
-    button.style.transition = 'transform 1.1s ease-in, opacity .8s';
-    button.style.transform = 'translateY(-110vh) rotate(-25deg) scale(.5)';
+const surfaceCtx=surfaceCanvas.getContext('2d');
+surfaceCtx.drawImage(oceanTexture.image,0,0);
+surfaceCtx.drawImage(landTexture.image,0,0);
 
-    setTimeout(() => {
-        document.body.classList.add('exploding');
-        createExplosion();
-    }, 850);
+const surfaceTexture=new THREE.CanvasTexture(surfaceCanvas);
+surfaceTexture.colorSpace=THREE.SRGBColorSpace;
+surfaceTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
-    setTimeout(() => {
+const geometry=new THREE.SphereGeometry(2.35,128,128);
+
+const planetMaterial=new THREE.MeshStandardMaterial({
+    map:surfaceTexture,
+    roughness:.8,
+    metalness:.02,
+    emissiveMap:lightsTexture,
+    emissive:new THREE.Color(0xffa53a),
+    emissiveIntensity:0
+});
+
+const planet=new THREE.Mesh(geometry,planetMaterial);
+planetGroup.add(planet);
+
+// ОБЛАКА
+
+const cloudMaterial=new THREE.MeshStandardMaterial({
+    map:cloudTexture,
+    transparent:true,
+    opacity:.8,
+    depthWrite:false,
+    roughness:1
+});
+
+const clouds=new THREE.Mesh(
+    new THREE.SphereGeometry(2.39,96,96),
+    cloudMaterial
+);
+
+planetGroup.add(clouds);
+
+// АТМОСФЕРА
+
+const atmosphere=new THREE.Mesh(
+    new THREE.SphereGeometry(2.47,96,96),
+    new THREE.MeshBasicMaterial({
+        color:0x42aaff,
+        transparent:true,
+        opacity:.12,
+        side:THREE.BackSide
+    })
+);
+
+planetGroup.add(atmosphere);
+
+/* КОСМИЧЕСКИЕ ЧАСТИЦЫ */
+
+const dustGeometry=new THREE.BufferGeometry();
+const dustPositions=[];
+
+for(let i=0;i<500;i++){
+    dustPositions.push(
+        (Math.random()-.5)*25,
+        (Math.random()-.5)*18,
+        (Math.random()-.5)*12
+    );
+}
+
+dustGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(dustPositions,3)
+);
+
+const dust=new THREE.Points(
+    dustGeometry,
+    new THREE.PointsMaterial({
+        color:0x71bfff,
+        size:.025,
+        transparent:true,
+        opacity:.5
+    })
+);
+
+scene.add(dust);
+
+/* РАКЕТА 3D */
+
+const rocket=new THREE.Group();
+scene.add(rocket);
+
+function addRocketPart(geometry,material,x,y,z){
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    rocket.add(mesh);
+    return mesh;
+}
+
+const white=new THREE.MeshStandardMaterial({
+    color:0xf0f6ff,
+    roughness:.3,
+    metalness:.2
+});
+
+const red=new THREE.MeshStandardMaterial({
+    color:0xff4c54,
+    roughness:.35
+});
+
+const dark=new THREE.MeshStandardMaterial({
+    color:0x287cb9,
+    metalness:.6,
+    roughness:.2
+});
+
+const glass=new THREE.MeshPhysicalMaterial({
+    color:0x42caff,
+    metalness:.4,
+    roughness:.1,
+    clearcoat:1
+});
+
+// Корпус
+const body=addRocketPart(
+    new THREE.CylinderGeometry(.13,.22,.85,32),
+    white,0,0,0
+);
+
+// Нос ракеты
+const nose=addRocketPart(
+    new THREE.ConeGeometry(.15,.38,32),
+    red,0,.61,0
+);
+
+// Крылья
+for(const side of [-1,1]){
+    const wing=addRocketPart(
+        new THREE.BoxGeometry(.13,.4,.12),
+        red,side*.23,-.27,0
+    );
+    wing.rotation.z=side*.45;
+}
+
+// Иллюминатор
+const windowMesh=addRocketPart(
+    new THREE.SphereGeometry(.105,32,32),
+    glass,0,.13,.17
+);
+
+// Двигатель
+addRocketPart(
+    new THREE.CylinderGeometry(.09,.13,.2,24),
+    dark,0,-.52,0
+);
+
+// Огонь
+const flameMaterial=new THREE.MeshBasicMaterial({
+    color:0xffa32d
+});
+
+const flame=addRocketPart(
+    new THREE.ConeGeometry(.12,.42,24),
+    flameMaterial,0,-.83,0
+);
+
+flame.rotation.z=Math.PI;
+
+rocket.scale.setScalar(.8);
+rocket.position.set(0,-3.6,1);
+
+/* РЕЖИМЫ */
+
+let night=false;
+
+function setMode(isNight){
+
+    night=isNight;
+
+    document.getElementById('day').classList.toggle('active',!night);
+    document.getElementById('night').classList.toggle('active',night);
+
+    ambient.intensity=night?.28:1.3;
+    sunlight.intensity=night?.22:2.5;
+    blueLight.intensity=night?30:8;
+
+    planetMaterial.emissiveIntensity=night?1.8:0;
+
+    scene.background=new THREE.Color(
+        night?0x010516:0x071b43
+    );
+
+    atmosphere.material.color.set(
+        night?0x695aff:0x42aaff
+    );
+
+    atmosphere.material.opacity=night?.2:.12;
+}
+
+document.getElementById('day').onclick=()=>setMode(false);
+document.getElementById('night').onclick=()=>setMode(true);
+
+/* ВЗРЫВ ПЛАНЕТЫ */
+
+let fragments=[];
+let exploding=false;
+let launched=false;
+let showModal=false;
+
+function explodePlanet(){
+
+    planetGroup.visible=false;
+    scene.remove(planetGroup);
+
+    // Создаём множество объёмных осколков
+    for(let i=0;i<220;i++){
+
+        const material=new THREE.MeshStandardMaterial({
+            color:[
+                0x0873b9,
+                0x267b42,
+                0x53a947,
+                0xd5c18b,
+                0x8ddaff
+            ][Math.floor(Math.random()*5)],
+            roughness:.8,
+            emissive:0x163b66,
+            emissiveIntensity:.3
+        });
+
+        const size=.07+Math.random()*.16;
+
+        const mesh=new THREE.Mesh(
+            new THREE.IcosahedronGeometry(size,1),
+            material
+        );
+
+        mesh.position.copy(
+            new THREE.Vector3(
+                (Math.random()-.5)*2,
+                (Math.random()-.5)*2,
+                (Math.random()-.5)*2
+            ).add(new THREE.Vector3(0,0,0))
+        );
+
+        mesh.position.normalize().multiplyScalar(
+            2.35+Math.random()*.1
+        );
+
+        planetGroup.add(mesh);
+
+        const direction=mesh.position.clone().normalize();
+
+        direction.x+=(Math.random()-.5)*.8;
+        direction.y+=(Math.random()-.5)*.8;
+        direction.z+=(Math.random()-.5)*.8;
+
+        fragments.push({
+            mesh,
+            velocity:direction.multiplyScalar(2+Math.random()*5),
+            rotation:new THREE.Vector3(
+                Math.random()*8,
+                Math.random()*8,
+                Math.random()*8
+            )
+        });
+    }
+
+    scene.add(planetGroup);
+    exploding=true;
+
+    // Убираем оставшуюся оболочку
+    planet.visible=false;
+    clouds.visible=false;
+    atmosphere.visible=false;
+
+    // Вспышка
+    const flash=document.createElement('div');
+    flash.style.cssText=`
+        position:fixed;
+        inset:0;
+        z-index:8;
+        background:white;
+        pointer-events:none;
+        opacity:1;
+        transition:opacity .8s;
+    `;
+
+    document.body.appendChild(flash);
+
+    requestAnimationFrame(()=>{
+        flash.style.opacity='0';
+    });
+
+    setTimeout(()=>flash.remove(),900);
+
+    setTimeout(()=>{
         document.getElementById('modal').classList.add('show');
-    }, 2300);
+        showModal=true;
+    },1700);
 }
 
-// ЗАКРЫТИЕ ОКНА
+/* ЗАПУСК */
 
-function closeModal() {
+document.getElementById('launch').onclick=()=>{
+
+    if(launched)return;
+    launched=true;
+
+    const button=document.getElementById('launch');
+    button.style.opacity='0';
+    button.style.pointerEvents='none';
+
+    rocket.position.set(0,-3.5,2);
+    rocket.visible=true;
+
+    const start=performance.now();
+
+    function fly(){
+
+        const progress=Math.min((performance.now()-start)/1400,1);
+
+        rocket.position.y=-3.5+progress*6;
+        rocket.position.x=progress*.4;
+        rocket.rotation.z=-progress*.15;
+
+        flame.scale.y=.7+Math.random()*.8;
+
+        if(progress<1){
+            requestAnimationFrame(fly);
+        }else{
+            rocket.visible=false;
+            explodePlanet();
+        }
+    }
+
+    fly();
+};
+
+/* ЗАКРЫТИЕ ОКНА */
+
+document.getElementById('close').onclick=()=>{
+
     document.getElementById('modal').classList.remove('show');
 
-    setTimeout(() => {
-        document.body.classList.remove('exploding');
+    setTimeout(()=>{
+        document.getElementById('modal').classList.add('show');
+    },500);
+};
 
-        const button = document.getElementById('launchButton');
-        button.style.cssText = '';
+document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+        document.getElementById('modal').classList.remove('show');
+    }
+});
 
-        launched = false;
-    }, 500);
+/* АНИМАЦИЯ */
+
+const clock=new THREE.Clock();
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const delta=Math.min(clock.getDelta(),.05);
+    const time=clock.elapsedTime;
+
+    stars.rotation.y+=delta*.002;
+    dust.rotation.y+=delta*.005;
+
+    if(!exploding){
+        planetGroup.rotation.y+=delta*.09;
+        clouds.rotation.y+=delta*.12;
+
+        // Плавное плавание планеты
+        planetGroup.position.y=Math.sin(time*.6)*.09;
+    }
+
+    if(exploding){
+
+        fragments.forEach(f=>{
+            f.mesh.position.addScaledVector(f.velocity,delta);
+
+            f.mesh.rotation.x+=f.rotation.x*delta;
+            f.mesh.rotation.y+=f.rotation.y*delta;
+
+            f.velocity.multiplyScalar(1.002);
+        });
+    }
+
+    renderer.render(scene,camera);
 }
 
-// ЗАКРЫТИЕ ПО ESC
+animate();
 
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        closeModal();
-    }
+/* АДАПТАЦИЯ */
+
+window.addEventListener('resize',()=>{
+
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 });
 
 </script>
