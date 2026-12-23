@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BanWiki — Цены на автомобили</title>
+<title>BanWiki — Скупщики ReallyWorld</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -46,9 +46,10 @@
   .main {
     flex: 1;
     padding: 30px;
-    max-width: 1200px;
+    max-width: 1100px;
   }
-  h1 { font-size: 24px; color: #fff; margin-bottom: 20px; }
+  h1 { font-size: 24px; color: #fff; margin-bottom: 8px; }
+  .subtitle { color: #888; font-size: 14px; margin-bottom: 25px; }
 
   .search-bar {
     width: 100%;
@@ -63,41 +64,43 @@
   }
   .search-bar:focus { border-color: #d32f2f; }
 
-  .car-table {
+  .trader-table {
     width: 100%;
     border-collapse: collapse;
     background: #1a1a1a;
     border-radius: 10px;
     overflow: hidden;
   }
-  .car-table th {
+  .trader-table th {
     text-align: left;
     padding: 14px 16px;
     background: #222;
     color: #aaa;
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     border-bottom: 1px solid #333;
   }
-  .car-table td {
+  .trader-table td {
     padding: 14px 16px;
     border-bottom: 1px solid #2a2a2a;
     font-size: 14px;
   }
-  .car-table tr { cursor: pointer; transition: 0.15s; }
-  .car-table tbody tr:hover { background: #252525; }
-  .car-table tbody tr:last-child td { border-bottom: none; }
+  .trader-table tr { cursor: pointer; transition: 0.15s; }
+  .trader-table tbody tr:hover { background: #252525; }
+  .trader-table tbody tr:last-child td { border-bottom: none; }
 
-  .price-salon { color: #4caf50; font-weight: bold; }
-  .price-junk { color: #ff9800; font-weight: bold; }
-  .price-na { color: #555; }
-
-  .empty-msg {
-    text-align: center;
-    padding: 40px;
-    color: #666;
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
   }
+  .tag-green { background: #1b3a1b; color: #4caf50; }
+  .tag-orange { background: #3a2a1b; color: #ff9800; }
+  .tag-red { background: #3a1b1b; color: #f44336; }
+  .tag-gray { background: #2a2a2a; color: #aaa; }
 
   /* Модальное окно */
   .modal-overlay {
@@ -114,7 +117,7 @@
     background: #1e1e1e;
     border: 1px solid #333;
     border-radius: 12px;
-    width: 520px;
+    width: 560px;
     max-width: 90%;
     padding: 25px;
     box-shadow: 0 10px 40px rgba(0,0,0,0.8);
@@ -132,19 +135,7 @@
     background: none; border: none; color: #aaa; font-size: 22px; cursor: pointer;
   }
   .modal-close:hover { color: #fff; }
-  .modal-car-img {
-    width: 100%;
-    height: 180px;
-    background: #252525;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 60px;
-    margin-bottom: 15px;
-    color: #444;
-    border: 1px solid #2a2a2a;
-  }
+  .modal-desc { color: #ccc; line-height: 1.5; margin-bottom: 20px; font-size: 14px; }
   .modal-row {
     display: flex;
     justify-content: space-between;
@@ -157,32 +148,50 @@
   .modal-row .value { color: #fff; font-weight: 500; }
   .modal-row .value.green { color: #4caf50; }
   .modal-row .value.orange { color: #ff9800; }
+  .modal-row .value.red { color: #f44336; }
+
+  .note {
+    margin-top: 20px;
+    padding: 14px;
+    background: #1a1a1a;
+    border-left: 3px solid #d32f2f;
+    border-radius: 6px;
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+  }
 </style>
 </head>
 <body>
 
 <div class="sidebar">
   <div class="logo">BanWiki</div>
-  <div class="menu-item active">Цены на машины</div>
+  <div class="menu-item active">Скупщики</div>
+  <div class="menu-item">Механики</div>
   <div class="menu-item">О сервере</div>
 </div>
 
 <div class="main">
-  <h1>Цены на автомобили Majestic</h1>
-  <input type="text" class="search-bar" id="searchInput" placeholder="Поиск по названию..." oninput="filterTable()">
+  <h1>Скупщики ReallyWorld</h1>
+  <div class="subtitle">Цены и механика продажи ресурсов NPC. Данные собраны из открытых источников.</div>
   
-  <table class="car-table">
+  <input type="text" class="search-bar" id="searchInput" placeholder="Поиск по профессии или ресурсу..." oninput="filterTable()">
+  
+  <table class="trader-table">
     <thead>
       <tr>
-        <th>Модель</th>
-        <th>Автосалон</th>
-        <th>Свалка</th>
-        <th>Скорость</th>
+        <th>Скупщик</th>
+        <th>Принимает</th>
+        <th>Базовая цена</th>
+        <th>Выгодность</th>
       </tr>
     </thead>
-    <tbody id="carTableBody"></tbody>
+    <tbody id="traderTableBody"></tbody>
   </table>
-  <div class="empty-msg" id="emptyMsg" style="display:none;">Ничего не найдено</div>
+
+  <div class="note">
+    ⚠️ Точные текущие цены могут отличаться: данные собраны из видео-гайдов и Telegram-канала сервера. После вайпов и обновлений цены меняются. Полного официального каталога всех предметов в открытом доступе нет.
+  </div>
 </div>
 
 <!-- Модальное окно -->
@@ -192,76 +201,80 @@
       <div class="modal-title" id="modalTitle"></div>
       <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
-    <div class="modal-car-img" id="modalImg">🚗</div>
-    <div class="modal-row"><span class="label">Цена в автосалоне</span><span class="value green" id="modalSalon"></span></div>
-    <div class="modal-row"><span class="label">Цена на свалке</span><span class="value orange" id="modalJunk"></span></div>
-    <div class="modal-row"><span class="label">Макс. скорость</span><span class="value" id="modalSpeed"></span></div>
-    <div class="modal-row"><span class="label">Багажник</span><span class="value" id="modalTrunk"></span></div>
-    <div class="modal-row"><span class="label">Топливо</span><span class="value" id="modalFuel"></span></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-row"><span class="label">Принимаемые ресурсы</span><span class="value" id="modalItems"></span></div>
+    <div class="modal-row"><span class="label">Базовая цена</span><span class="value green" id="modalPrice"></span></div>
+    <div class="modal-row"><span class="label">Прокачка</span><span class="value" id="modalLevel"></span></div>
+    <div class="modal-row"><span class="label">Дневной лимит</span><span class="value orange" id="modalLimit"></span></div>
+    <div class="modal-row"><span class="label">Уникальный крафт</span><span class="value" id="modalCraft"></span></div>
   </div>
 </div>
 
 <script>
-  const cars = [
-    { name: "TAZ 2109", salon: "255 000 ₽", junk: "175 000 ₽", speed: "148 км/ч", trunk: "90 кг", fuel: "Обычный" },
-    { name: "AKI Turboweek NQ5", salon: "3 400 000 ₽", junk: "1 950 000 ₽", speed: "201 км/ч", trunk: "115 кг", fuel: "Премиум" },
-    { name: "Daimler C-Class W206", salon: "4 750 000 ₽", junk: "3 150 000 ₽", speed: "242 км/ч", trunk: "95 кг", fuel: "Премиум" },
-    { name: "Aikawa 350Z", salon: "$3 000 000", junk: "$1 500 000", speed: "—", trunk: "—", fuel: "—" },
-    { name: "Ferruccio Avendore SVJ", salon: "$19 700 000", junk: "—", speed: "305 км/ч", trunk: "60 кг", fuel: "—" },
-    { name: "Maranello F8", salon: "$19 500 000", junk: "—", speed: "—", trunk: "—", fuel: "—" },
-    { name: "Leslie 720s", salon: "$19 300 000", junk: "—", speed: "300 км/ч", trunk: "30 кг", fuel: "Premium" },
-    { name: "Ferruccio Cauntach", salon: "$19 000 000", junk: "—", speed: "295 км/ч", trunk: "30 кг", fuel: "Premium" },
-    { name: "Leslie P1", salon: "$19 000 000", junk: "—", speed: "305 км/ч", trunk: "50 кг", fuel: "Premium" },
-    { name: "Malicious Valour", salon: "$18 500 000", junk: "—", speed: "—", trunk: "50 кг", fuel: "Premium" },
-    { name: "Maranello 488 Pizta", salon: "$17 800 000", junk: "—", speed: "—", trunk: "30 кг", fuel: "Premium" },
-    { name: "Merlin Phantasm VIII", salon: "$17 600 000", junk: "—", speed: "—", trunk: "80 кг", fuel: "Premium" },
-    { name: "Merlin Callinon", salon: "$17 600 000", junk: "—", speed: "285 км/ч", trunk: "180 кг", fuel: "Premium" },
-    { name: "Maranello 12Cilindre", salon: "$22 200 000", junk: "—", speed: "315 км/ч", trunk: "60 кг", fuel: "Premium" },
-    { name: "Merosi", salon: "$13 000 000", junk: "—", speed: "300 км/ч", trunk: "30 кг", fuel: "Premium" },
-    { name: "Ferruccio De Silva", salon: "$12 400 000", junk: "—", speed: "—", trunk: "—", fuel: "—" },
-    { name: "Aikawa GT-R50", salon: "$9 900 000", junk: "—", speed: "285 км/ч", trunk: "110 кг", fuel: "—" },
-    { name: "Aikawa GT-R R35", salon: "$5 700 000", junk: "—", speed: "265 км/ч", trunk: "70 кг", fuel: "—" },
-    { name: "AKI EV6", salon: "$4 000 000", junk: "—", speed: "225 км/ч", trunk: "85 кг", fuel: "—" },
-    { name: "Aikawa 400X", salon: "$3 800 000", junk: "—", speed: "245 км/ч", trunk: "60 кг", fuel: "—" },
-    { name: "AKI K-Five", salon: "$2 800 000", junk: "—", speed: "230 км/ч", trunk: "90 кг", fuel: "—" },
-    { name: "Aikawa GT-R R32", salon: "$2 500 000", junk: "—", speed: "245 км/ч", trunk: "55 кг", fuel: "—" },
-    { name: "Aikawa GT-R R34", salon: "$2 400 000", junk: "—", speed: "235 км/ч", trunk: "60 кг", fuel: "—" },
-    { name: "Matsuda RX-8", salon: "$2 100 000", junk: "—", speed: "—", trunk: "—", fuel: "—" },
-    { name: "AKI Sprinter", salon: "$1 900 000", junk: "—", speed: "230 км/ч", trunk: "80 кг", fuel: "—" },
-    { name: "Wulfsborg Wolf Mk 8", salon: "$1 800 000", junk: "—", speed: "—", trunk: "—", fuel: "—" },
-    { name: "Aikawa Slivia S15", salon: "$1 750 000", junk: "—", speed: "215 км/ч", trunk: "50 кг", fuel: "—" },
-    { name: "Adel Rose J GTC", salon: "$1 300 000", junk: "—", speed: "225 км/ч", trunk: "50 кг", fuel: "—" },
-    { name: "Aikawa Firelady 240Z", salon: "$1 000 000", junk: "—", speed: "235 км/ч", trunk: "90 кг", fuel: "—" },
-    { name: "Wulfsborg Marce 6R", salon: "$800 000", junk: "—", speed: "—", trunk: "—", fuel: "—" },
-    { name: "Aikawa 240CX", salon: "$800 000", junk: "—", speed: "205 км/ч", trunk: "70 кг", fuel: "—" },
-    { name: "AKI Rino FB", salon: "$750 000", junk: "—", speed: "205 км/ч", trunk: "65 кг", fuel: "—" },
-    { name: "AKI Rino QB 5-doors", salon: "$700 000", junk: "—", speed: "205 км/ч", trunk: "80 кг", fuel: "—" },
-    { name: "Albany Alpha", salon: "$236 000", junk: "—", speed: "—", trunk: "65 кг", fuel: "—" },
-    { name: "Albany Brigham", salon: "$103 000", junk: "—", speed: "—", trunk: "100 кг", fuel: "—" },
-    { name: "Albany Buccaneer", salon: "$125 000", junk: "—", speed: "—", trunk: "60 кг", fuel: "—" },
-    { name: "Albany Cavalcade", salon: "$103 000", junk: "—", speed: "—", trunk: "85 кг", fuel: "—" }
+  const traders = [
+    {
+      name: "Шахтёр (Miner)",
+      items: "Обсидиан, камень, алмазы, руды",
+      price: "Обсидиан ~250 монет/шт",
+      profit: "Высокая",
+      profitClass: "tag-green",
+      desc: "Основной скупщик для ресурсов из шахт и Энда. Прокачивается при сдаче предметов: чем выше уровень, тем больше платит за тот же обсидиан.",
+      level: "2000 предметов → следующий уровень; цена растёт (250 → 500 монет)",
+      limit: "2000 → 6000 → 12000 предметов в день",
+      craft: "Особая кирка шахтёра"
+    },
+    {
+      name: "Фермер (Farmer)",
+      items: "Тыквы, дыни, картофель, морковь",
+      price: "Тыква ~125 монет, дыня ~175 монет",
+      profit: "Средняя",
+      profitClass: "tag-orange",
+      desc: "Принимает урожай. Хорошо сочетается с автоматическими фермами тыкв и дынь на наблюдателях и поршнях.",
+      level: "Сдача определённого количества урожая",
+      limit: "Есть дневные лимиты",
+      craft: "Уникальные рецепты фермера"
+    },
+    {
+      name: "Рыбак (Fisher)",
+      items: "Порох, вихревые стержни и др.",
+      price: "Зависит от предмета",
+      profit: "Средняя",
+      profitClass: "tag-orange",
+      desc: "Принимает ресурсы, связанные с мобами и рыбалкой. Продажа пороха через /sellfish. Уровень повышает дневные лимиты.",
+      level: "Сдача предметов повышает уровень",
+      limit: "2000 → 6000 → 12000 предметов в день",
+      craft: "Уникальные рецепты рыбака"
+    },
+    {
+      name: "Лесоруб (Lumberjack)",
+      items: "Древесина (дуб и др.)",
+      price: "Дубовое бревно ~11 монет",
+      profit: "Низкая",
+      profitClass: "tag-red",
+      desc: "Самый невыгодный скупщик по данным гайдов. Продажа древесины даёт мало монет по сравнению с другими профессиями.",
+      level: "Сдача древесины",
+      limit: "Есть лимиты",
+      craft: "Уникальный топор лесоруба"
+    }
   ];
 
   function renderTable(filter = "") {
-    const tbody = document.getElementById('carTableBody');
-    const emptyMsg = document.getElementById('emptyMsg');
+    const tbody = document.getElementById('traderTableBody');
     tbody.innerHTML = '';
-    const filtered = cars.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
-    
-    if (filtered.length === 0) {
-      emptyMsg.style.display = 'block';
-      return;
-    }
-    emptyMsg.style.display = 'none';
+    const f = filter.toLowerCase();
+    const filtered = traders.filter(t => 
+      t.name.toLowerCase().includes(f) || 
+      t.items.toLowerCase().includes(f)
+    );
 
-    filtered.forEach((car, idx) => {
+    filtered.forEach(t => {
       const tr = document.createElement('tr');
-      tr.onclick = () => openModal(car);
+      tr.onclick = () => openModal(t);
       tr.innerHTML = `
-        <td><strong>${car.name}</strong></td>
-        <td class="${car.salon !== '—' ? 'price-salon' : 'price-na'}">${car.salon}</td>
-        <td class="${car.junk !== '—' ? 'price-junk' : 'price-na'}">${car.junk}</td>
-        <td>${car.speed}</td>
+        <td><strong>${t.name}</strong></td>
+        <td>${t.items}</td>
+        <td>${t.price}</td>
+        <td><span class="tag ${t.profitClass}">${t.profit}</span></td>
       `;
       tbody.appendChild(tr);
     });
@@ -271,13 +284,14 @@
     renderTable(document.getElementById('searchInput').value);
   }
 
-  function openModal(car) {
-    document.getElementById('modalTitle').innerText = car.name;
-    document.getElementById('modalSalon').innerText = car.salon;
-    document.getElementById('modalJunk').innerText = car.junk;
-    document.getElementById('modalSpeed').innerText = car.speed;
-    document.getElementById('modalTrunk').innerText = car.trunk;
-    document.getElementById('modalFuel').innerText = car.fuel;
+  function openModal(t) {
+    document.getElementById('modalTitle').innerText = t.name;
+    document.getElementById('modalDesc').innerText = t.desc;
+    document.getElementById('modalItems').innerText = t.items;
+    document.getElementById('modalPrice').innerText = t.price;
+    document.getElementById('modalLevel').innerText = t.level;
+    document.getElementById('modalLimit').innerText = t.limit;
+    document.getElementById('modalCraft').innerText = t.craft;
     document.getElementById('modalOverlay').classList.add('active');
   }
 
