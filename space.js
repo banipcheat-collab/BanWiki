@@ -1,6 +1,6 @@
-// Живой космос: яркие мерцающие звёзды, каменные метеориты, дальние 3D-планеты
+// Живой космос: звёзды, каменные метеориты, реалистичные 3D-планеты
 export function initSpace(THREE, scene, camera, app) {
-  /* ===================== ЗВЁЗДЫ (ярче) ===================== */
+  /* ===================== ЗВЁЗДЫ ===================== */
   const STAR_COUNT = 2800;
   const starPos   = new Float32Array(STAR_COUNT * 3);
   const starCol   = new Float32Array(STAR_COUNT * 3);
@@ -85,62 +85,123 @@ export function initSpace(THREE, scene, camera, app) {
   stars.frustumCulled = false;
   scene.add(stars);
 
-  /* ===================== ДАЛЬНИЕ 3D-ПЛАНЕТЫ ===================== */
-  function makePlanetTexture(baseColor, spotColor, iceColor) {
-    const w = 512, h = 256;
+  /* ===================== РЕАЛИСТИЧНЫЕ ПЛАНЕТЫ ===================== */
+  // Процедурные текстуры с шумом, пятнами, полосами, полярными шапками.
+  // Используем MeshStandardMaterial + emissive для лёгкого свечения,
+  // и шейдер атмосферы.
+
+  function makePlanetTexture(opts) {
+    const W = 1024, H = 512;
     const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const x = c.getContext('2d');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(W, H);
 
-    x.fillStyle = baseColor;
-    x.fillRect(0, 0, w, h);
+    const base = opts.base;      // [r,g,b]
+    const spot = opts.spot;      // [r,g,b]
+    const ice  = opts.ice;       // [r,g,b]
+    const noiseScale = opts.noiseScale || 3.0;
+    const stripe = opts.stripe || 0.0;
+    const crater = opts.crater || 0.0;
+    const poles = opts.poles !== false;
 
-    for (let i = 0; i < 160; i++) {
-      const px = Math.random() * w;
-      const py = Math.random() * h;
-      const rx = 8 + Math.random() * 55;
-      const ry = 4 + Math.random() * 22;
-      x.beginPath();
-      x.ellipse(px, py, rx, ry, Math.random() * Math.PI, 0, Math.PI * 2);
-      x.fillStyle = spotColor;
-      x.globalAlpha = 0.10 + Math.random() * 0.22;
-      x.fill();
+    // Простой шум
+    function hash(x, y, z) {
+      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177);
+      n = (n ^ (n >>> 13)) >>> 0;
+      return (n & 0xffffff) / 0xffffff;
     }
-    x.globalAlpha = 1;
+    function noise(x, y, z) {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      const xf = x - xi, yf = y - yi, zf = z - zi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+      const c000 = hash(xi, yi, zi),     c100 = hash(xi + 1, yi, zi);
+      const c010 = hash(xi, yi + 1, zi), c110 = hash(xi + 1, yi + 1, zi);
+      const c001 = hash(xi, yi, zi + 1), c101 = hash(xi + 1, yi, zi + 1);
+      const c011 = hash(xi, yi + 1, zi + 1), c111 = hash(xi + 1, yi + 1, zi + 1);
+      const x00 = c000 + (c100 - c000) * u, x10 = c010 + (c110 - c010) * u;
+      const x01 = c001 + (c101 - c001) * u, x11 = c011 + (c111 - c011) * u;
+      return (x00 + (x10 - x00) * v) + ((x01 + (x11 - x01) * v) - (x00 + (x10 - x00) * v)) * w;
+    }
+    function fbm(x, y, z, oct) {
+      let a = 0.5, f = 1, sum = 0, norm = 0;
+      for (let i = 0; i < oct; i++) { sum += a * noise(x * f, y * f, z * f); norm += a; a *= 0.5; f *= 2; }
+      return sum / norm;
+    }
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
 
-    const gTop = x.createLinearGradient(0, 0, 0, 28);
-    gTop.addColorStop(0, iceColor);
-    gTop.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gTop;
-    x.fillRect(0, 0, w, 28);
+    for (let y = 0; y < H; y++) {
+      const v = (y + 0.5) / H;
+      const lat = (v - 0.5) * Math.PI;
+      for (let x = 0; x < W; x++) {
+        const u = (x + 0.5) / W;
+        const phi = v * Math.PI;
+        const theta = u * Math.PI * 2;
+        const dx = Math.sin(phi) * Math.cos(theta);
+        const dy = Math.cos(phi);
+        const dz = Math.sin(phi) * Math.sin(theta);
 
-    const gBot = x.createLinearGradient(0, h, 0, h - 28);
-    gBot.addColorStop(0, iceColor);
-    gBot.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gBot;
-    x.fillRect(0, h - 28, w, 28);
+        let n = fbm(dx * noiseScale, dy * noiseScale, dz * noiseScale, 4);
+        // Полосы (газовые гиганты)
+        if (stripe > 0) {
+          const s = 0.5 + 0.5 * Math.sin(v * Math.PI * 10 + n * 3.0);
+          n = lerp(n, s, stripe);
+        }
+        // Кратеры (каменистые планеты)
+        if (crater > 0) {
+          const cNoise = fbm(dx * 8 + 11, dy * 8 + 7, dz * 8 + 3, 3);
+          const cMask = clamp((cNoise - 0.55) * 3, 0, 1) * crater;
+          n = lerp(n, 0.25, cMask);
+        }
 
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.ClampToEdgeWrapping;
-    t.needsUpdate = true;
-    return t;
+        // Цвет
+        let r = base[0], g = base[1], b = base[2];
+        const t = clamp((n - 0.35) / 0.45, 0, 1);
+        r = lerp(r, spot[0], t);
+        g = lerp(g, spot[1], t);
+        b = lerp(b, spot[2], t);
+
+        // Полярные шапки
+        if (poles) {
+          const pol = clamp((Math.abs(lat) - 1.05) / 0.35, 0, 1);
+          r = lerp(r, ice[0], pol);
+          g = lerp(g, ice[1], pol);
+          b = lerp(b, ice[2], pol);
+        }
+
+        const idx = (y * W + x) * 4;
+        img.data[idx]     = r;
+        img.data[idx + 1] = g;
+        img.data[idx + 2] = b;
+        img.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
   }
 
-  function createFarPlanet(opts) {
+  function createPlanet(opts) {
     const group = new THREE.Group();
 
-    const geo = new THREE.SphereGeometry(opts.radius, 48, 32);
+    const geo = new THREE.SphereGeometry(opts.radius, 64, 48);
     const mat = new THREE.MeshStandardMaterial({
       map: opts.tex,
-      roughness: 0.85,
-      metalness: 0.05,
+      roughness: 0.9,
+      metalness: 0.02,
       emissive: new THREE.Color(opts.glowColor || 0x000000),
       emissiveIntensity: opts.glow || 0.0
     });
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);
 
+    // Атмосферное свечение
     const atmoMat = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(opts.atmoColor || 0x88aaff) },
@@ -157,7 +218,7 @@ export function initSpace(THREE, scene, camera, app) {
         uniform float uStrength;
         varying vec3 vN;
         void main() {
-          float f = pow(1.0 - abs(vN.z), 2.8);
+          float f = pow(1.0 - abs(vN.z), 2.5);
           gl_FragColor = vec4(uColor * f * uStrength, f * uStrength * 0.75);
         }`,
       transparent: true,
@@ -168,13 +229,14 @@ export function initSpace(THREE, scene, camera, app) {
     const atmo = new THREE.Mesh(new THREE.SphereGeometry(opts.radius * 1.12, 32, 24), atmoMat);
     group.add(atmo);
 
+    // Кольцо
     if (opts.ring) {
-      const ringGeo = new THREE.RingGeometry(opts.radius * 1.45, opts.radius * 2.05, 64);
+      const ringGeo = new THREE.RingGeometry(opts.radius * 1.45, opts.radius * 2.1, 72);
       const ringMat = new THREE.MeshBasicMaterial({
-        color: opts.ringColor || 0xc0b8a8,
+        color: opts.ringColor || 0xc8bca8,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.45,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
@@ -192,29 +254,45 @@ export function initSpace(THREE, scene, camera, app) {
     return { group, mesh, speed: opts.speed || 0.04 };
   }
 
-  const farPlanets = [
-    createFarPlanet({
-      radius: 3.4, x: -22, y: 8, z: -40, scale: 1,
-      tex: makePlanetTexture('#8a3020', '#d06040', 'rgba(255,180,140,0.7)'),
-      atmoColor: 0xff7755, atmo: 0.7, glowColor: 0x3a0a00, glow: 0.55,
+  const planets = [
+    // 1. Красная каменистая — как Марс
+    createPlanet({
+      radius: 3.2, x: -22, y: 8, z: -40,
+      tex: makePlanetTexture({
+        base: [120, 50, 30], spot: [200, 110, 70], ice: [230, 200, 180],
+        noiseScale: 3.5, crater: 0.7, poles: true
+      }),
+      atmoColor: 0xff7755, atmo: 0.65, glowColor: 0x3a0a00, glow: 0.55,
       speed: 0.03, tilt: 0.35
     }),
-    createFarPlanet({
-      radius: 4.2, x: 26, y: 11, z: -52, scale: 1,
-      tex: makePlanetTexture('#1e3a66', '#4f8fd0', 'rgba(210,240,255,0.85)'),
+    // 2. Ледяная синяя — как Нептун
+    createPlanet({
+      radius: 4.0, x: 26, y: 11, z: -52,
+      tex: makePlanetTexture({
+        base: [30, 70, 130], spot: [90, 150, 210], ice: [220, 240, 255],
+        noiseScale: 2.8, stripe: 0.25, poles: true
+      }),
       atmoColor: 0x66aaff, atmo: 0.9, glowColor: 0x061a3a, glow: 0.5,
       speed: 0.02, tilt: -0.2
     }),
-    createFarPlanet({
-      radius: 5.2, x: 20, y: -12, z: -62, scale: 1,
-      tex: makePlanetTexture('#6a5a3a', '#c0a870', 'rgba(255,240,200,0.6)'),
+    // 3. Газовый гигант с кольцом — как Сатурн
+    createPlanet({
+      radius: 5.0, x: 20, y: -12, z: -62,
+      tex: makePlanetTexture({
+        base: [120, 100, 60], spot: [200, 170, 110], ice: [255, 240, 200],
+        noiseScale: 2.2, stripe: 0.75, poles: false
+      }),
       atmoColor: 0xffd090, atmo: 0.6, glowColor: 0x2a1e08, glow: 0.45,
       speed: 0.015, tilt: 0.18,
       ring: true, ringColor: 0xd8c8a0
     }),
-    createFarPlanet({
-      radius: 2.6, x: -28, y: -9, z: -72, scale: 1,
-      tex: makePlanetTexture('#2a1e4a', '#7a5ac0', 'rgba(210,190,255,0.7)'),
+    // 4. Фиолетовая — как далёкий мир
+    createPlanet({
+      radius: 2.6, x: -28, y: -9, z: -72,
+      tex: makePlanetTexture({
+        base: [50, 30, 90], spot: [130, 90, 200], ice: [210, 190, 255],
+        noiseScale: 3.0, crater: 0.4, poles: true
+      }),
       atmoColor: 0xaa88ff, atmo: 0.8, glowColor: 0x150a2a, glow: 0.55,
       speed: 0.025, tilt: -0.3
     })
@@ -431,16 +509,31 @@ export function initSpace(THREE, scene, camera, app) {
     }
   }
 
+  /* ===================== СВЕТ ===================== */
+  // В index.html света нет, поэтому добавляем здесь (в сцену)
+  if (!scene.children.some(o => o.isLight)) {
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambient);
+
+    const sun = new THREE.DirectionalLight(0xfff2e0, 2.2);
+    sun.position.set(30, 20, 10);
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0x4466ff, 0.6);
+    fill.position.set(-20, -10, 20);
+    scene.add(fill);
+  }
+
   console.log('[BanWiki] space initialized:', {
     stars: STAR_COUNT,
-    farPlanets: farPlanets.length,
+    planets: planets.length,
     meteors: METEOR_COUNT
   });
 
   return {
     update(dt, time) {
       starMat.uniforms.uTime.value = time;
-      for (const p of farPlanets) p.mesh.rotation.y += dt * p.speed;
+      for (const p of planets) p.mesh.rotation.y += dt * p.speed;
       updateMeteors(dt);
     },
     onResize() {
