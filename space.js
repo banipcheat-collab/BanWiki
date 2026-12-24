@@ -92,11 +92,9 @@ export function initSpace(THREE, scene, camera, app) {
     c.width = w; c.height = h;
     const x = c.getContext('2d');
 
-    // База
     x.fillStyle = baseColor;
     x.fillRect(0, 0, w, h);
 
-    // Пятна/полосы
     for (let i = 0; i < 160; i++) {
       const px = Math.random() * w;
       const py = Math.random() * h;
@@ -110,7 +108,6 @@ export function initSpace(THREE, scene, camera, app) {
     }
     x.globalAlpha = 1;
 
-    // Полярные шапки
     const gTop = x.createLinearGradient(0, 0, 0, 28);
     gTop.addColorStop(0, iceColor);
     gTop.addColorStop(1, 'rgba(255,255,255,0)');
@@ -144,7 +141,6 @@ export function initSpace(THREE, scene, camera, app) {
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);
 
-    // Атмосферное свечение
     const atmoMat = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(opts.atmoColor || 0x88aaff) },
@@ -172,7 +168,6 @@ export function initSpace(THREE, scene, camera, app) {
     const atmo = new THREE.Mesh(new THREE.SphereGeometry(opts.radius * 1.12, 32, 24), atmoMat);
     group.add(atmo);
 
-    // Кольцо (опционально)
     if (opts.ring) {
       const ringGeo = new THREE.RingGeometry(opts.radius * 1.45, opts.radius * 2.05, 64);
       const ringMat = new THREE.MeshBasicMaterial({
@@ -198,21 +193,18 @@ export function initSpace(THREE, scene, camera, app) {
   }
 
   const farPlanets = [
-    // Красная планета — слева сверху, далеко
     createFarPlanet({
       radius: 3.4, x: -22, y: 8, z: -40, scale: 1,
       tex: makePlanetTexture('#8a3020', '#d06040', 'rgba(255,180,140,0.7)'),
       atmoColor: 0xff7755, atmo: 0.7, glowColor: 0x3a0a00, glow: 0.55,
       speed: 0.03, tilt: 0.35
     }),
-    // Синяя ледяная — справа сверху, далеко
     createFarPlanet({
       radius: 4.2, x: 26, y: 11, z: -52, scale: 1,
       tex: makePlanetTexture('#1e3a66', '#4f8fd0', 'rgba(210,240,255,0.85)'),
       atmoColor: 0x66aaff, atmo: 0.9, glowColor: 0x061a3a, glow: 0.5,
       speed: 0.02, tilt: -0.2
     }),
-    // Газовый гигант с кольцом — справа снизу, далеко
     createFarPlanet({
       radius: 5.2, x: 20, y: -12, z: -62, scale: 1,
       tex: makePlanetTexture('#6a5a3a', '#c0a870', 'rgba(255,240,200,0.6)'),
@@ -220,7 +212,6 @@ export function initSpace(THREE, scene, camera, app) {
       speed: 0.015, tilt: 0.18,
       ring: true, ringColor: 0xd8c8a0
     }),
-    // Тёмно-фиолетовая — слева снизу, очень далеко
     createFarPlanet({
       radius: 2.6, x: -28, y: -9, z: -72, scale: 1,
       tex: makePlanetTexture('#2a1e4a', '#7a5ac0', 'rgba(210,190,255,0.7)'),
@@ -230,15 +221,9 @@ export function initSpace(THREE, scene, camera, app) {
   ];
 
   /* ===================== КАМЕННЫЕ МЕТЕОРИТЫ ===================== */
-  // Метеорит: неровная каменная глыба (IcosahedronGeometry с деформацией)
-  // + слабый красно-голубой шлейф (два тонких вытянутых конуса, low opacity)
-  // + маленькое свечение-искра.
-  // Летают редко (большой интервал) и по разным направлениям, в т.ч. в глубину.
-
   const METEOR_COUNT = 7;
   const meteors = [];
 
-  // Процедурная деформация камня
   function makeRockGeometry() {
     const geo = new THREE.IcosahedronGeometry(1, 1);
     const pos = geo.attributes.position;
@@ -246,7 +231,6 @@ export function initSpace(THREE, scene, camera, app) {
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i);
       const n = v.clone().normalize();
-      // Шум на основе направления
       const f = 0.72
         + 0.22 * Math.sin(n.x * 5.1 + n.y * 3.3)
         + 0.16 * Math.sin(n.y * 4.7 + n.z * 6.1)
@@ -260,7 +244,6 @@ export function initSpace(THREE, scene, camera, app) {
 
   const rockGeos = [makeRockGeometry(), makeRockGeometry(), makeRockGeometry(), makeRockGeometry()];
 
-  // Слабое красно-голубое свечение-спрайт
   function makeMeteorGlowTex() {
     const s = 128, c = document.createElement('canvas'); c.width = c.height = s;
     const x = c.getContext('2d');
@@ -276,9 +259,8 @@ export function initSpace(THREE, scene, camera, app) {
   }
   const meteorGlowTex = makeMeteorGlowTex();
 
-  // Тонкий хвост (конус), красно-голубой, малозаметный
   const trailGeo = new THREE.ConeGeometry(1, 1, 8, 1, true);
-  trailGeo.translate(0, 0.5, 0); // основание в +Y
+  trailGeo.translate(0, 0.5, 0);
 
   function makeTrailMat(color) {
     return new THREE.ShaderMaterial({
@@ -297,7 +279,6 @@ export function initSpace(THREE, scene, camera, app) {
         uniform float uOpacity;
         varying float vY;
         void main() {
-          // Затухание от основания (y=0) к кончику (y=1)
           float fade = pow(1.0 - clamp(vY, 0.0, 1.0), 1.6);
           gl_FragColor = vec4(uColor, fade * uOpacity);
         }`,
@@ -314,7 +295,6 @@ export function initSpace(THREE, scene, camera, app) {
   function spawnMeteor(m, initial) {
     const d = m.userData;
 
-    // Старт — на сфере далеко за пределами экрана
     const R = 55 + Math.random() * 25;
     const u = Math.random() * 2 - 1;
     const th = Math.random() * Math.PI * 2;
@@ -326,8 +306,6 @@ export function initSpace(THREE, scene, camera, app) {
       s * Math.sin(th) * R
     );
 
-    // Направление полёта — случайное, с большим разбросом,
-    // включая «в глубину» (по Z). Не обязательно через центр.
     const target = new THREE.Vector3(
       (Math.random() - 0.5) * 30,
       (Math.random() - 0.5) * 22,
@@ -336,15 +314,14 @@ export function initSpace(THREE, scene, camera, app) {
 
     const dir = target.clone().sub(start).normalize();
 
-    // Длина пути: до противоположной стороны
     const dist = 70 + Math.random() * 40;
     const end = start.clone().addScaledVector(dir, dist);
 
     d.p0.copy(start);
     d.p1.copy(end);
     d.forward.copy(dir);
-    d.duration = 9 + Math.random() * 8;     // долго летит (редко)
-    d.t = initial ? Math.random() * 0.8 - 0.8 : -Math.random() * 6; // задержка перед стартом
+    d.duration = 9 + Math.random() * 8;
+    d.t = initial ? Math.random() * 0.8 - 0.8 : -Math.random() * 6;
     d.size = 0.18 + Math.random() * 0.32;
     d.spin = new THREE.Vector3(
       (Math.random() - 0.5) * 1.2,
@@ -356,7 +333,6 @@ export function initSpace(THREE, scene, camera, app) {
   for (let i = 0; i < METEOR_COUNT; i++) {
     const group = new THREE.Group();
 
-    // Каменная глыба
     const rockGeo = rockGeos[i % rockGeos.length];
     const rockMat = new THREE.MeshStandardMaterial({
       color: 0x8a7f76,
@@ -369,13 +345,11 @@ export function initSpace(THREE, scene, camera, app) {
     const rock = new THREE.Mesh(rockGeo, rockMat);
     group.add(rock);
 
-    // Слабый шлейф (два тонких конуса: красный и голубой, немного смещены)
     const trailRed = new THREE.Mesh(trailGeo, trailMatRed);
     const trailBlue = new THREE.Mesh(trailGeo, trailMatBlue);
     group.add(trailRed);
     group.add(trailBlue);
 
-    // Маленькая искра-свечение
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: meteorGlowTex,
       transparent: true,
@@ -417,11 +391,9 @@ export function initSpace(THREE, scene, camera, app) {
       }
 
       d.t += dt;
-
       const progress = d.t / d.duration;
 
       if (progress >= 1) {
-        // Перерождение с новой задержкой
         spawnMeteor(m, false);
         m.visible = false;
         continue;
@@ -432,11 +404,9 @@ export function initSpace(THREE, scene, camera, app) {
       tmp.copy(d.p0).lerp(d.p1, progress);
       m.position.copy(tmp);
 
-      // Ориентация: локальная +Y (основание хвоста) смотрит назад
       back.copy(d.forward).multiplyScalar(-1);
       m.quaternion.setFromUnitVectors(up, back);
 
-      // Вращение камня
       d.rock.rotation.x += d.spin.x * dt;
       d.rock.rotation.y += d.spin.y * dt;
       d.rock.rotation.z += d.spin.z * dt;
@@ -444,21 +414,16 @@ export function initSpace(THREE, scene, camera, app) {
       const size = d.size;
       d.rock.scale.setScalar(size);
 
-      // Хвосты: тонкие, слабо заметные, красно-голубые
       d.trailRed.scale.set(size * 0.55, size * 9.0, size * 0.55);
       d.trailRed.position.set(0, size * 0.5, 0);
 
       d.trailBlue.scale.set(size * 0.42, size * 7.0, size * 0.42);
       d.trailBlue.position.set(size * 0.12, size * 0.45, -size * 0.10);
 
-      // Свечение
-      d.glow.scale.setScalar(size * 6.5);
-      d.glow.material.opacity = 0.40;
-
-      // Плавное появление/исчезновение
       const fadeIn  = Math.min(1, progress / 0.08);
       const fadeOut = Math.min(1, (1 - progress) / 0.12);
       const vis = Math.min(fadeIn, fadeOut);
+
       d.glow.material.opacity = 0.40 * vis;
       d.trailRed.material.uniforms.uOpacity.value = 0.26 * vis;
       d.trailBlue.material.uniforms.uOpacity.value = 0.24 * vis;
@@ -466,16 +431,16 @@ export function initSpace(THREE, scene, camera, app) {
     }
   }
 
-  /* ===================== ОБНОВЛЕНИЕ ===================== */
+  console.log('[BanWiki] space initialized:', {
+    stars: STAR_COUNT,
+    farPlanets: farPlanets.length,
+    meteors: METEOR_COUNT
+  });
+
   return {
     update(dt, time) {
       starMat.uniforms.uTime.value = time;
-
-      // Медленное вращение дальних планет
-      for (const p of farPlanets) {
-        p.mesh.rotation.y += dt * p.speed;
-      }
-
+      for (const p of farPlanets) p.mesh.rotation.y += dt * p.speed;
       updateMeteors(dt);
     },
     onResize() {
