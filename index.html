@@ -42,12 +42,91 @@
   }
   #logo .b{color:#ff2a2a;}
   #logo .w{color:#ffffff;}
+
+  /* ===== Вспышка при взрыве ===== */
+  #flash{
+    position:fixed;inset:0;z-index:40;pointer-events:none;
+    background:radial-gradient(circle at 50% 45%, #ffffff, #ffd0b0 30%, rgba(255,80,40,0) 72%);
+    opacity:0;
+  }
+
+  /* ===== Информационное окно ===== */
+  #infoModal{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:radial-gradient(circle at 50% 50%, rgba(30,0,0,.55), rgba(0,0,0,.88));
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .5s ease;
+  }
+  #infoModal.visible{opacity:1;pointer-events:auto;}
+
+  .info-card{
+    position:relative;
+    width:min(460px,92vw);
+    padding:clamp(26px,4vw,42px) clamp(22px,3.6vw,40px) clamp(22px,3.4vw,34px);
+    border-radius:24px;
+    text-align:center;
+    background:linear-gradient(180deg,#1a0505 0%,#0d0202 60%,#050000 100%);
+    border:1px solid rgba(255,60,60,.45);
+    box-shadow:
+      0 0 0 1px rgba(255,60,60,.10),
+      0 0 44px rgba(255,40,40,.35),
+      0 0 100px rgba(180,0,0,.25),
+      0 30px 80px rgba(0,0,0,.7),
+      inset 0 1px 0 rgba(255,150,150,.25);
+    transform:scale(.78) translateY(26px);
+    opacity:0;
+    transition:transform .55s cubic-bezier(.16,1,.3,1), opacity .45s ease;
+  }
+  #infoModal.visible .info-card{transform:scale(1) translateY(0);opacity:1;}
+
+  .info-card h2{
+    font-size:clamp(20px,2.8vw,30px);
+    font-weight:800;
+    letter-spacing:.08em;
+    margin-bottom:12px;
+    background:linear-gradient(180deg,#ffffff,#ffb0a0 70%,#ff4030);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(255,60,40,.6));
+  }
+  .info-card p{
+    font-size:clamp(12.5px,1.5vw,15.5px);
+    line-height:1.62;
+    color:rgba(255,200,190,.80);
+    margin-bottom:clamp(20px,3vw,30px);
+    font-weight:500;
+  }
+  #infoClose{
+    border:0;outline:0;cursor:pointer;
+    font-family:inherit;
+    font-size:clamp(12px,1.5vw,15px);
+    font-weight:800;
+    letter-spacing:.16em;
+    padding:clamp(11px,1.5vw,15px) clamp(30px,4vw,52px);
+    border-radius:999px;
+    color:#1a0000;
+    background:linear-gradient(180deg,#ffd0c0,#ff4030 60%,#c01818);
+    box-shadow:0 0 26px rgba(255,60,40,.6), inset 0 1px 0 rgba(255,255,255,.5), 0 10px 26px rgba(0,0,0,.45);
+    transition:transform .22s cubic-bezier(.2,.9,.3,1.5), box-shadow .3s;
+  }
+  #infoClose:hover{transform:translateY(-2px) scale(1.05);}
+  #infoClose:active{transform:scale(.96);}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <canvas id="scene"></canvas>
 <div id="logo"><span class="b">Ban</span><span class="w">Wiki</span></div>
+
+<div id="flash"></div>
+
+<div id="infoModal">
+  <div class="info-card">
+    <h2>Информация</h2>
+    <p>Скоро здесь появится информация.<br>Следи за обновлениями!</p>
+    <button id="infoClose">ПОНЯТНО</button>
+  </div>
+</div>
 
 <script type="importmap">
 {
@@ -59,9 +138,25 @@
 
 <script type="module">
 import * as THREE from 'three';
+import { initRocket } from './rocket.js?v=1';
+import { initInfo } from './info.js?v=1';
 
 /* ============================================================
-   ИНИЦИАЛИЗАЦИЯ СЦЕНЫ
+   ОБЩЕЕ СОСТОЯНИЕ
+   ============================================================ */
+const app = {
+  state: {
+    mode: 'main',   // main | cockpit | explode | done
+    time: 0
+  },
+  renderer: null,
+  camera: null,
+  scene: null
+};
+window.app = app;
+
+/* ============================================================
+   РЕНДЕРЕР, СЦЕНА, КАМЕРА
    ============================================================ */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({
@@ -73,8 +168,12 @@ renderer.setClearColor(0x000000, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 3000);
 camera.position.set(0, 0, 0);
+
+app.renderer = renderer;
+app.camera = camera;
+app.scene = scene;
 
 /* ============================================================
    ЗВЁЗДЫ
@@ -89,7 +188,7 @@ for (let i = 0; i < STAR_COUNT; i++) {
   const u = Math.random() * 2 - 1;
   const th = Math.random() * Math.PI * 2;
   const s = Math.sqrt(Math.max(0, 1 - u * u));
-  const r = 70 + Math.random() * 140;
+  const r = 70 + Math.random() * 180;
 
   starPos[i * 3]     = s * Math.cos(th) * r;
   starPos[i * 3 + 1] = u * r;
@@ -166,7 +265,7 @@ scene.add(stars);
 /* ============================================================
    СВЕТ
    ============================================================ */
-scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const sunLight = new THREE.DirectionalLight(0xfff2e0, 2.0);
 sunLight.position.set(30, 20, 10);
 scene.add(sunLight);
@@ -175,7 +274,7 @@ fillLight.position.set(-20, -10, 20);
 scene.add(fillLight);
 
 /* ============================================================
-   ПРОЦЕДУРНЫЕ ТЕКСТУРЫ ПЛАНЕТ
+   ШУМ ДЛЯ ТЕКСТУР
    ============================================================ */
 function hash(x, y, z) {
   let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177);
@@ -204,6 +303,9 @@ function fbm(x, y, z, oct) {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
+/* ============================================================
+   ПЛАНЕТЫ
+   ============================================================ */
 function makePlanetTexture(opts) {
   const W = 1024, H = 512;
   const c = document.createElement('canvas');
@@ -272,9 +374,6 @@ function makePlanetTexture(opts) {
   return tex;
 }
 
-/* ============================================================
-   ДАЛЬНИЕ 3D-ПЛАНЕТЫ (реалистичные)
-   ============================================================ */
 function createPlanet(opts) {
   const group = new THREE.Group();
 
@@ -289,7 +388,6 @@ function createPlanet(opts) {
   const mesh = new THREE.Mesh(geo, mat);
   group.add(mesh);
 
-  // Атмосфера
   const atmoMat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(opts.atmoColor || 0x88aaff) },
@@ -317,7 +415,6 @@ function createPlanet(opts) {
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(opts.radius * 1.12, 32, 24), atmoMat);
   group.add(atmo);
 
-  // Кольцо
   if (opts.ring) {
     const ringGeo = new THREE.RingGeometry(opts.radius * 1.45, opts.radius * 2.15, 96);
     const ringMat = new THREE.MeshBasicMaterial({
@@ -383,7 +480,76 @@ const planets = [
 ];
 
 /* ============================================================
-   КАМЕННЫЕ МЕТЕОРИТЫ
+   СОЛНЦЕ
+   ============================================================ */
+function makeSunTexture() {
+  const W = 512, H = 256;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(W, H);
+
+  for (let y = 0; y < H; y++) {
+    const v = (y + 0.5) / H;
+    const phi = v * Math.PI;
+    for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W;
+      const th = u * Math.PI * 2;
+      const dx = Math.sin(phi) * Math.cos(th);
+      const dy = Math.cos(phi);
+      const dz = Math.sin(phi) * Math.sin(th);
+      const n = fbm(dx * 7, dy * 7, dz * 7, 4);
+      const idx = (y * W + x) * 4;
+      img.data[idx]     = 255;
+      img.data[idx + 1] = clamp(lerp(120, 250, n), 0, 255);
+      img.data[idx + 2] = clamp(lerp(20, 160, n * n), 0, 255);
+      img.data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.needsUpdate = true;
+  return t;
+}
+
+function makeGlowTex(inner, mid, outer) {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+  g.addColorStop(0, inner); g.addColorStop(0.35, mid); g.addColorStop(1, outer);
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+}
+
+const sunGroup = new THREE.Group();
+sunGroup.position.set(0, 0, -55);
+scene.add(sunGroup);
+
+const sunMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(8, 48, 32),
+  new THREE.MeshBasicMaterial({ map: makeSunTexture() })
+);
+sunGroup.add(sunMesh);
+
+const sunCorona1 = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlowTex('rgba(255,245,220,0.95)', 'rgba(255,170,60,0.55)', 'rgba(255,80,0,0)'),
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95
+}));
+sunCorona1.scale.set(52, 52, 1);
+sunGroup.add(sunCorona1);
+
+const sunCorona2 = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlowTex('rgba(255,220,160,0.75)', 'rgba(255,130,40,0.30)', 'rgba(255,40,0,0)'),
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85
+}));
+sunCorona2.scale.set(95, 95, 1);
+sunGroup.add(sunCorona2);
+
+const sunLight2 = new THREE.PointLight(0xfff0d0, 2.4, 400, 1.5);
+sunGroup.add(sunLight2);
+
+/* ============================================================
+   МЕТЕОРИТЫ
    ============================================================ */
 const METEOR_COUNT = 7;
 const meteors = [];
@@ -407,49 +573,18 @@ function makeRockGeometry() {
 }
 
 const rockGeos = [makeRockGeometry(), makeRockGeometry(), makeRockGeometry(), makeRockGeometry()];
-
-function makeMeteorGlowTex() {
-  const s = 128, c = document.createElement('canvas'); c.width = c.height = s;
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
-  g.addColorStop(0.0, 'rgba(255,210,190,0.95)');
-  g.addColorStop(0.25, 'rgba(255,90,60,0.55)');
-  g.addColorStop(0.55, 'rgba(80,140,255,0.30)');
-  g.addColorStop(1.0, 'rgba(40,70,160,0)');
-  x.fillStyle = g; x.fillRect(0, 0, s, s);
-  const t = new THREE.CanvasTexture(c);
-  t.needsUpdate = true;
-  return t;
-}
-const meteorGlowTex = makeMeteorGlowTex();
+const meteorGlowTex = makeGlowTex('rgba(255,210,190,0.95)', 'rgba(255,90,60,0.55)', 'rgba(80,140,255,0.0)');
 
 const trailGeo = new THREE.ConeGeometry(1, 1, 8, 1, true);
 trailGeo.translate(0, 0.5, 0);
 
 function makeTrailMat(color) {
   return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(color) },
-      uOpacity: { value: 0.28 }
-    },
-    vertexShader: `
-      varying float vY;
-      void main() {
-        vY = position.y;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying float vY;
-      void main() {
-        float fade = pow(1.0 - clamp(vY, 0.0, 1.0), 1.6);
-        gl_FragColor = vec4(uColor, fade * uOpacity);
-      }`,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide
+    uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0.28 } },
+    vertexShader: `varying float vY; void main(){ vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vY;
+      void main(){ float fade=pow(1.0-clamp(vY,0.0,1.0),1.6); gl_FragColor=vec4(uColor,fade*uOpacity); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
   });
 }
 
@@ -458,82 +593,42 @@ const trailMatBlue = makeTrailMat(0x4a8aff);
 
 function spawnMeteor(m, initial) {
   const d = m.userData;
-
-  const R = 55 + Math.random() * 25;
+  const R = 60 + Math.random() * 30;
   const u = Math.random() * 2 - 1;
   const th = Math.random() * Math.PI * 2;
   const s = Math.sqrt(Math.max(0, 1 - u * u));
-
-  const start = new THREE.Vector3(
-    s * Math.cos(th) * R,
-    u * R,
-    s * Math.sin(th) * R
-  );
-
-  const target = new THREE.Vector3(
-    (Math.random() - 0.5) * 30,
-    (Math.random() - 0.5) * 22,
-    (Math.random() - 0.5) * 40 - 10
-  );
-
+  const start = new THREE.Vector3(s * Math.cos(th) * R, u * R, s * Math.sin(th) * R);
+  const target = new THREE.Vector3((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 22, (Math.random() - 0.5) * 40 - 10);
   const dir = target.clone().sub(start).normalize();
-
-  const dist = 70 + Math.random() * 40;
+  const dist = 80 + Math.random() * 40;
   const end = start.clone().addScaledVector(dir, dist);
 
-  d.p0.copy(start);
-  d.p1.copy(end);
-  d.forward.copy(dir);
-  d.duration = 9 + Math.random() * 8;
+  d.p0.copy(start); d.p1.copy(end); d.forward.copy(dir);
+  d.duration = 10 + Math.random() * 8;
   d.t = initial ? Math.random() * 0.8 - 0.8 : -Math.random() * 6;
-  d.size = 0.18 + Math.random() * 0.32;
-  d.spin = new THREE.Vector3(
-    (Math.random() - 0.5) * 1.2,
-    (Math.random() - 0.5) * 1.2,
-    (Math.random() - 0.5) * 1.2
-  );
+  d.size = 0.2 + Math.random() * 0.35;
+  d.spin.set((Math.random()-0.5)*1.2, (Math.random()-0.5)*1.2, (Math.random()-0.5)*1.2);
 }
 
 for (let i = 0; i < METEOR_COUNT; i++) {
   const group = new THREE.Group();
-
-  const rockGeo = rockGeos[i % rockGeos.length];
-  const rockMat = new THREE.MeshStandardMaterial({
-    color: 0x8a7f76,
-    roughness: 0.95,
-    metalness: 0.05,
-    flatShading: true,
-    emissive: new THREE.Color(0x2a0a00),
-    emissiveIntensity: 0.35
-  });
-  const rock = new THREE.Mesh(rockGeo, rockMat);
+  const rock = new THREE.Mesh(rockGeos[i % rockGeos.length], new THREE.MeshStandardMaterial({
+    color: 0x8a7f76, roughness: 0.95, metalness: 0.05, flatShading: true,
+    emissive: new THREE.Color(0x2a0a00), emissiveIntensity: 0.35
+  }));
   group.add(rock);
 
   const trailRed = new THREE.Mesh(trailGeo, trailMatRed);
   const trailBlue = new THREE.Mesh(trailGeo, trailMatBlue);
-  group.add(trailRed);
-  group.add(trailBlue);
+  group.add(trailRed); group.add(trailBlue);
 
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: meteorGlowTex,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    opacity: 0.55
+    map: meteorGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5
   }));
   group.add(glow);
 
-  group.userData = {
-    rock, trailRed, trailBlue, glow,
-    p0: new THREE.Vector3(),
-    p1: new THREE.Vector3(),
-    forward: new THREE.Vector3(0, 0, 1),
-    t: 0,
-    duration: 10,
-    size: 0.3,
-    spin: new THREE.Vector3(),
-    visible: false
-  };
+  group.userData = { rock, trailRed, trailBlue, glow, p0: new THREE.Vector3(), p1: new THREE.Vector3(),
+    forward: new THREE.Vector3(0,0,1), t: 0, duration: 10, size: 0.3, spin: new THREE.Vector3() };
 
   scene.add(group);
   meteors.push(group);
@@ -541,7 +636,13 @@ for (let i = 0; i < METEOR_COUNT; i++) {
 }
 
 /* ============================================================
-   ОБНОВЛЕНИЕ
+   ПОДКЛЮЧЕНИЕ РАКЕТЫ И ИНФО
+   ============================================================ */
+const rocketMod = initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCorona1, sunCorona2, sunLight2);
+const infoMod   = initInfo(app, rocketMod);
+
+/* ============================================================
+   ОБНОВЛЕНИЕ МЕТЕОРИТОВ
    ============================================================ */
 const up = new THREE.Vector3(0, 1, 0);
 const tmp = new THREE.Vector3();
@@ -550,27 +651,14 @@ const back = new THREE.Vector3();
 function updateMeteors(dt) {
   for (const m of meteors) {
     const d = m.userData;
-
-    if (d.t < 0) {
-      d.t += dt;
-      m.visible = false;
-      continue;
-    }
-
+    if (d.t < 0) { d.t += dt; m.visible = false; continue; }
     d.t += dt;
     const progress = d.t / d.duration;
-
-    if (progress >= 1) {
-      spawnMeteor(m, false);
-      m.visible = false;
-      continue;
-    }
-
+    if (progress >= 1) { spawnMeteor(m, false); m.visible = false; continue; }
     m.visible = true;
 
     tmp.copy(d.p0).lerp(d.p1, progress);
     m.position.copy(tmp);
-
     back.copy(d.forward).multiplyScalar(-1);
     m.quaternion.setFromUnitVectors(up, back);
 
@@ -580,21 +668,18 @@ function updateMeteors(dt) {
 
     const size = d.size;
     d.rock.scale.setScalar(size);
-
-    d.trailRed.scale.set(size * 0.55, size * 9.0, size * 0.55);
+    d.trailRed.scale.set(size * 0.55, size * 9, size * 0.55);
     d.trailRed.position.set(0, size * 0.5, 0);
-
-    d.trailBlue.scale.set(size * 0.42, size * 7.0, size * 0.42);
+    d.trailBlue.scale.set(size * 0.42, size * 7, size * 0.42);
     d.trailBlue.position.set(size * 0.12, size * 0.45, -size * 0.10);
 
-    const fadeIn  = Math.min(1, progress / 0.08);
+    const fadeIn = Math.min(1, progress / 0.08);
     const fadeOut = Math.min(1, (1 - progress) / 0.12);
     const vis = Math.min(fadeIn, fadeOut);
-
-    d.glow.material.opacity = 0.40 * vis;
-    d.trailRed.material.uniforms.uOpacity.value = 0.26 * vis;
-    d.trailBlue.material.uniforms.uOpacity.value = 0.24 * vis;
-    d.rock.material.emissiveIntensity = 0.35 * vis;
+    d.glow.material.opacity = 0.35 * vis;
+    d.trailRed.material.uniforms.uOpacity.value = 0.24 * vis;
+    d.trailBlue.material.uniforms.uOpacity.value = 0.22 * vis;
+    d.rock.material.emissiveIntensity = 0.30 * vis;
   }
 }
 
@@ -608,31 +693,36 @@ function onResize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(w, h, false);
   starMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+  rocketMod.onResize(w, h);
 }
 onResize();
 window.addEventListener('resize', onResize);
 
 let lastTime = performance.now();
-let elapsed = 0;
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
-  elapsed += dt;
+  app.state.time += dt;
 
-  starMat.uniforms.uTime.value = elapsed;
+  starMat.uniforms.uTime.value = app.state.time;
+
   for (const p of planets) p.mesh.rotation.y += dt * p.speed;
   updateMeteors(dt);
+
+  // Пульсация солнца
+  const pulse = 1 + Math.sin(app.state.time * 1.2) * 0.015;
+  sunMesh.scale.setScalar(pulse);
+  sunCorona1.scale.setScalar(52 * pulse);
+  sunCorona2.scale.setScalar(95 * (1 + Math.sin(app.state.time * 0.9) * 0.02));
+
+  rocketMod.update(dt, app.state.time);
 
   renderer.render(scene, camera);
 }
 requestAnimationFrame(tick);
 
-console.log('[BanWiki] main screen ready:', {
-  stars: STAR_COUNT,
-  planets: planets.length,
-  meteors: METEOR_COUNT
-});
+console.log('[BanWiki] main screen ready');
 </script>
 </body>
 </html>
