@@ -1,18 +1,9 @@
-export function initInfo(app) {
-  const modal = document.getElementById('modal');
-  const closeBtn = document.getElementById('modalClose');
+const overlay = document.getElementById('infoOverlay');
 
-  function show() {
-    modal.classList.add('visible');
-    console.log('[INFO] modal shown');
-  }
-  function hide() {
-    modal.classList.remove('visible');
-    if (app.resetScene) app.resetScene();
-  }
+export function showInfo() {
+  overlay.classList.add('visible');
+}
 
-  closeBtn.addEventListener('click', hide);
-  app.onExplosionDone = show;
-
-  return { show, hide };
+export function hideInfo() {
+  overlay.classList.remove('visible');
 }
