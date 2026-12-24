@@ -1,10 +1,12 @@
-// Ракета + полёт снаружи (камера следует за ракетой) + взрыв Солнца
+// Ракета внизу экрана (кнопка) + запуск из любой точки + полёт к Солнцу + взрыв
 export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCorona1, sunCorona2, sunLight) {
   const rocketGroup = new THREE.Group();
   scene.add(rocketGroup);
 
-  const rocketHome = new THREE.Vector3(0, -2.2, -4.5);
-  rocketGroup.position.copy(rocketHome);
+  // Ракета как кнопка: она всегда привязана к камере, но внизу экрана.
+  // Позиция в локальных координатах камеры.
+  const ROCKET_LOCAL_POS = new THREE.Vector3(0, -2.6, -6.0);
+  const rocketHome = new THREE.Vector3();
 
   /* ============================================================
      КРАСИВАЯ 3D-РАКЕТА
@@ -189,12 +191,13 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   hitBox.position.set(0, 0.5, 0);
   rocketGroup.add(hitBox);
 
-  function updateRocketScale() {
-    const dist = camera.position.distanceTo(rocketHome);
-    const scale = dist * 0.13;
-    rocketGroup.scale.setScalar(scale);
-  }
-  updateRocketScale();
+  // Ракета — дочерний объект камеры, чтобы всегда быть перед глазами внизу
+  camera.add(rocketGroup);
+  rocketGroup.position.copy(ROCKET_LOCAL_POS);
+  rocketGroup.scale.setScalar(0.55);
+
+  // В сцену нужно добавить камеру, если её там нет (для матриц)
+  if (!camera.parent) scene.add(camera);
 
   /* ============================================================
      ВЗАИМОДЕЙСТВИЕ
@@ -215,7 +218,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   }, { passive: true });
 
   /* ============================================================
-     ПОЛЁТ СНАРУЖИ
+     ЗАПУСК (из любой точки) + ВЗРЫВ
      ============================================================ */
   let flightT = 0;
   let flightDuration = 4.5;
@@ -223,20 +226,33 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   let explosionT = 0;
   let explosionGroup = null;
   let shake = 0;
-  let baseCamPos = new THREE.Vector3(0, 0, 0);
-  let baseCamQuat = new THREE.Quaternion();
+
+  // Стартовая позиция ракеты при запуске (мировая)
+  const launchStart = new THREE.Vector3();
 
   function startLaunch() {
     if (app.state.mode !== 'main') return;
-    app.state.mode = 'cockpit';
+    app.state.mode = 'launch';
     flightT = 0;
     exploded = false;
     explosionT = 0;
 
-    baseCamPos.copy(camera.position);
-    baseCamQuat.copy(camera.quaternion);
+    // Отсоединяем ракету от камеры и помещаем в мир перед камерой
+    camera.getWorldPosition(launchStart);
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    launchStart.addScaledVector(dir, 6.0);
+    launchStart.y -= 2.6;
 
-    rocketGroup.visible = true;
+    rocketGroup.position.copy(launchStart);
+    rocketGroup.rotation.set(0, 0, 0);
+    rocketGroup.scale.setScalar(1.0);
+
+    // Переносим ракету в сцену, если она была в камере
+    if (rocketGroup.parent !== scene) {
+      scene.add(rocketGroup);
+    }
+
+    console.log('[ROCKET] launch from', launchStart.toArray());
   }
 
   function createExplosion(center) {
@@ -259,7 +275,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       map: flashTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 1
     }));
     flash.position.copy(center);
-    flash.scale.setScalar(4);
+    flash.scale.setScalar(6);
     group.add(flash);
 
     const ringTex = (() => {
@@ -278,10 +294,10 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       map: ringTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 1
     }));
     ring.position.copy(center);
-    ring.scale.setScalar(2);
+    ring.scale.setScalar(3);
     group.add(ring);
 
-    const light = new THREE.PointLight(0xffcc88, 0, 300, 1.4);
+    const light = new THREE.PointLight(0xffcc88, 0, 500, 1.2);
     light.position.copy(center);
     group.add(light);
 
@@ -303,11 +319,11 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(Math.max(0, 1 - u * u));
       const dir = new THREE.Vector3(s * Math.cos(th), u, s * Math.sin(th));
-      const speed = 5 + Math.random() * 18;
+      const speed = 8 + Math.random() * 30;
       data.push({
         pos: center.clone(),
         vel: dir.multiplyScalar(speed),
-        size: 0.06 + Math.random() * 0.22,
+        size: 0.08 + Math.random() * 0.35,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 6
       });
@@ -322,10 +338,10 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(Math.max(0, 1 - u * u));
       const dx = s * Math.cos(th), dy = u, dz = s * Math.sin(th);
-      pPos[i*3]   = center.x + dx * 2;
-      pPos[i*3+1] = center.y + dy * 2;
-      pPos[i*3+2] = center.z + dz * 2;
-      const sp = 6 + Math.random() * 26;
+      pPos[i*3]   = center.x + dx * 3;
+      pPos[i*3+1] = center.y + dy * 3;
+      pPos[i*3+2] = center.z + dz * 3;
+      const sp = 10 + Math.random() * 40;
       pVel[i*3]   = dx * sp;
       pVel[i*3+1] = dy * sp;
       pVel[i*3+2] = dz * sp;
@@ -338,7 +354,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     const pMat = new THREE.PointsMaterial({
-      size: 0.35, map: flashTex, vertexColors: true, transparent: true,
+      size: 0.6, map: flashTex, vertexColors: true, transparent: true,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, opacity: 1
     });
     const points = new THREE.Points(pGeo, pMat);
@@ -357,7 +373,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       flashEl.style.opacity = '0';
     });
 
-    shake = 0.35;
+    shake = 0.4;
   }
 
   function updateExplosion(dt) {
@@ -368,16 +384,16 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
     const fT = clamp(t / 0.6, 0, 1);
-    ex.flash.scale.setScalar(4 + fT * 36);
+    ex.flash.scale.setScalar(6 + fT * 50);
     ex.flash.material.opacity = Math.pow(1 - fT, 2);
     if (fT >= 1) ex.flash.visible = false;
 
     const sT = clamp(t / 1.4, 0, 1);
-    ex.ring.scale.setScalar(2 + sT * 55);
+    ex.ring.scale.setScalar(3 + sT * 80);
     ex.ring.material.opacity = (1 - sT) * (1 - sT);
     if (sT >= 1) ex.ring.visible = false;
 
-    ex.light.intensity = Math.max(0, 18 * Math.pow(1 - clamp(t / 1.0, 0, 1), 2));
+    ex.light.intensity = Math.max(0, 30 * Math.pow(1 - clamp(t / 1.0, 0, 1), 2));
 
     const fade = 1 - clamp((t - 1.8) / 2.2, 0, 1);
     const drag = 1 - Math.min(dt * 0.35, 0.35);
@@ -425,56 +441,73 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
      ============================================================ */
   return {
     onResize() {
-      updateRocketScale();
+      // Ракета привязана к камере — масштаб постоянный
+      if (app.state.mode === 'main') {
+        rocketGroup.scale.setScalar(0.55);
+      }
     },
     update(dt, time) {
+      // --- Главный режим: ракета как кнопка внизу экрана ---
       if (app.state.mode === 'main') {
-        const bob = Math.sin(time * 1.6) * 0.08;
-        rocketGroup.position.y = rocketHome.y + bob * rocketGroup.scale.x;
+        // Убедимся, что ракета привязана к камере
+        if (rocketGroup.parent !== camera) {
+          camera.add(rocketGroup);
+          rocketGroup.position.copy(ROCKET_LOCAL_POS);
+          rocketGroup.rotation.set(0, 0, 0);
+          rocketGroup.scale.setScalar(0.55);
+        }
 
+        // Парение
+        const bob = Math.sin(time * 1.6) * 0.10;
+        rocketGroup.position.y = ROCKET_LOCAL_POS.y + bob;
+
+        // Наведение (raycaster из камеры)
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObject(hitBox, false);
         hovered = hits.length > 0;
         hoverAmt += ((hovered ? 1 : 0) - hoverAmt) * Math.min(1, dt * 12);
 
-        rocketGroup.scale.setScalar((camera.position.distanceTo(rocketHome) * 0.13) * (1 + hoverAmt * 0.12));
+        rocketGroup.scale.setScalar(0.55 * (1 + hoverAmt * 0.12));
 
         flameMat.uniforms.uTime.value = time;
-        flame.scale.set(1, 0.5 + Math.sin(time * 20) * 0.08 + hoverAmt * 0.3, 1);
+        flame.scale.set(1, 0.55 + Math.sin(time * 20) * 0.08 + hoverAmt * 0.3, 1);
         glow.material.opacity = 0.45 + hoverAmt * 0.4 + Math.sin(time * 2.4) * 0.05;
       }
 
-      if (app.state.mode === 'cockpit') {
+      // --- Полёт к Солнцу из любой точки ---
+      if (app.state.mode === 'launch') {
         flightT += dt;
         const t = Math.min(flightT / flightDuration, 1);
         const ease = t * t * (3 - 2 * t);
 
-        const sunPos = sunGroup.position;
-        const start = new THREE.Vector3(0, -1.2, 4.5);
-        const end = sunPos.clone().add(new THREE.Vector3(0, 0, 6.5));
-        const rPos = start.clone().lerp(end, ease);
+        const sunPos = sunGroup.position.clone();
+        const end = sunPos.clone().add(new THREE.Vector3(0, 0, 4.5));
+
+        // Позиция ракеты
+        const rPos = launchStart.clone().lerp(end, ease);
         rocketGroup.position.copy(rPos);
 
-        rocketGroup.lookAt(sunPos);
-        rocketGroup.rotateX(Math.PI / 2);
+        // Ракета смотрит на Солнце
+        const dir = sunPos.clone().sub(rPos).normalize();
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        rocketGroup.quaternion.copy(quat);
 
-        rocketGroup.scale.setScalar(0.55);
+        rocketGroup.scale.setScalar(1.2);
 
         flameMat.uniforms.uTime.value = time;
-        flame.scale.set(1.2, 1.7 + Math.sin(time * 32) * 0.2, 1.2);
+        flame.scale.set(1.3, 1.9 + Math.sin(time * 32) * 0.2, 1.3);
         glow.material.opacity = 0.9;
-        glow.scale.set(4.2, 4.2, 1);
+        glow.scale.set(5.0, 5.0, 1);
 
-        const followPos = rPos.clone().add(
-          new THREE.Vector3(0, 0.6, 3.4).applyQuaternion(camera.quaternion)
-        );
-        camera.position.lerp(followPos, Math.min(1, dt * 6));
-        camera.lookAt(sunPos);
+        // Камера смотрит на ракету (следит), но не двигается с ней — мы остаёмся на месте
+        // (камера остаётся там, где была, чтобы пользователь видел полёт со стороны)
+        camera.lookAt(rPos);
 
-        const shakeAmt = 0.015 + ease * 0.05;
+        const shakeAmt = 0.012 + ease * 0.05;
         camera.position.x += (Math.random() - 0.5) * shakeAmt;
         camera.position.y += (Math.random() - 0.5) * shakeAmt;
 
+        // Долетели — взрыв
         if (t >= 1 && !exploded) {
           exploded = true;
           app.state.mode = 'explode';
@@ -490,6 +523,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
         }
       }
 
+      // --- Взрыв ---
       if (app.state.mode === 'explode') {
         explosionT += dt;
         updateExplosion(dt);
@@ -503,19 +537,33 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
         camera.lookAt(sunGroup.position);
       }
 
+      // --- Сброс после закрытия инфо-окна ---
       if (app.state.mode === 'reset') {
         app.state.mode = 'main';
-        rocketGroup.visible = true;
-        rocketGroup.position.copy(rocketHome);
+
+        // Возвращаем ракету к камере (кнопка)
+        if (rocketGroup.parent !== camera) {
+          camera.add(rocketGroup);
+        }
+        rocketGroup.position.copy(ROCKET_LOCAL_POS);
         rocketGroup.rotation.set(0, 0, 0);
-        rocketGroup.scale.setScalar((camera.position.distanceTo(rocketHome) * 0.13));
-        camera.position.set(0, 0, 0);
-        camera.quaternion.copy(baseCamQuat);
+        rocketGroup.scale.setScalar(0.55);
+        rocketGroup.visible = true;
+
         sunMesh.visible = true;
         sunCorona1.visible = true;
         sunCorona2.visible = true;
-        sunLight.intensity = 2.4;
+        sunLight.intensity = 3.5;
         shake = 0;
+
+        // Камера остаётся там, где была (пользователь сам летает)
+        // Восстанавливаем направление взгляда по сохранённым yaw/pitch
+        if (app.flight) {
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = app.flight.yaw;
+          camera.rotation.x = app.flight.pitch;
+          camera.rotation.z = 0;
+        }
       }
     }
   };
