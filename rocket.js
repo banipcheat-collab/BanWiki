@@ -364,3 +364,26 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
     }
   };
 }
+// В конце rocket.js, внутри return { ... } добавь:
+
+reset() {
+  // Возвращаем всё в исходное состояние
+  app.state.mode = 'idle';
+  app.state.launchTime = 0;
+  if (rocket) {
+    rocket.visible = true;
+    rocket.position.copy(rocketHome);
+    rocket.rotation.set(0, 0, 0);
+    rocket.scale.setScalar(baseRocketScale);
+  }
+  if (flameMat) flameMat.uniforms.uIntensity.value = 1.0;
+  if (explosion) {
+    scene.remove(explosion.group);
+    explosion = null;
+  }
+  shake = 0;
+  hovered = false;
+  hoverAmt = 0;
+  document.getElementById('btnLaunch').classList.remove('hidden');
+  console.log('[ROCKET] reset');
+}
