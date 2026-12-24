@@ -754,8 +754,9 @@ function tick(now) {
   for (const p of planets) p.mesh.rotation.y += dt * p.speed;
   updateMeteors(dt);
 
-  // Пульсация солнца
-  const pulse = 1 + Math.sin(app.state.time * 1.2) * 0.015;
+  // Пульсация Солнца
+  sunMat.uniforms.uTime.value = app.state.time;
+  const pulse = 1 + Math.sin(app.state.time * 1.2) * 0.012;
   sunMesh.scale.setScalar(pulse);
   sunCorona1.scale.setScalar(52 * pulse);
   sunCorona2.scale.setScalar(95 * (1 + Math.sin(app.state.time * 0.9) * 0.02));
