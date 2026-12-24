@@ -1,4 +1,4 @@
-// Информационное окно, открывается после взрыва
+// Информационное окно после взрыва
 export function initInfo(app, rocketMod) {
   const modal = document.getElementById('infoModal');
   const closeBtn = document.getElementById('infoClose');
@@ -10,13 +10,10 @@ export function initInfo(app, rocketMod) {
 
   function hide() {
     modal.classList.remove('visible');
-    // Возвращаем главный экран
     app.state.mode = 'reset';
   }
 
   closeBtn.addEventListener('click', hide);
-
-  // Реакция на завершение взрыва
   app.onExplosionDone = show;
 
   return { show, hide };
