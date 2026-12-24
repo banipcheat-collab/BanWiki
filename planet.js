@@ -1,4 +1,3 @@
-// ФАЙЛ 2: МУЛЬТЯШНАЯ ПЛАНЕТА + 3D ГОРЫ + 3D ОБЛАКА
 export function initPlanet(THREE, scene, app, camera) {
   const PLANET_R = 1.55;
   const heightMapRes = 128;
@@ -9,7 +8,6 @@ export function initPlanet(THREE, scene, app, camera) {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp  = (a, b, t) => a + (b - a) * t;
 
-  // --- ПРОЦЕДУРНЫЙ ШУМ (упрощённый) ---
   function hash(x, y, z) {
     let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177);
     n = (n ^ (n >>> 13)) >>> 0;
@@ -33,7 +31,6 @@ export function initPlanet(THREE, scene, app, camera) {
     return sum / norm;
   }
 
-  // --- ЗАПОЛНЕНИЕ КАРТЫ ВЫСОТ ---
   for (let j = 0; j < heightMapRes; j++) {
     const v = (j + 0.5) / heightMapRes;
     const phi = v * Math.PI;
@@ -47,6 +44,7 @@ export function initPlanet(THREE, scene, app, camera) {
       heightMap[j * heightMapRes + i] = cont * 0.7 + det * 0.3;
     }
   }
+
   function sampleHeight(u, v) {
     const fx = u * heightMapRes - 0.5, fy = v * heightMapRes - 0.5;
     let x0 = Math.floor(fx), y0 = Math.floor(fy);
@@ -60,7 +58,6 @@ export function initPlanet(THREE, scene, app, camera) {
     return lerp(lerp(a, b, tx), lerp(c, d, tx), ty);
   }
 
-  // --- ГЕНЕРАЦИЯ ТЕКСТУРЫ ПЛАНЕТЫ (мультяшная) ---
   const W = 1024, H = 512;
   const dayCanvas = document.createElement('canvas'); dayCanvas.width = W; dayCanvas.height = H;
   const dctx = dayCanvas.getContext('2d');
@@ -72,7 +69,6 @@ export function initPlanet(THREE, scene, app, camera) {
   const C_FOREST = [40, 130, 70];
   const C_ROCK   = [140, 120, 110];
   const C_SNOW   = [255, 255, 255];
-  const C_DESERT = [240, 200, 130];
 
   for (let y = 0; y < H; y++) {
     const v = (y + 0.5) / H;
@@ -95,7 +91,6 @@ export function initPlanet(THREE, scene, app, camera) {
         const be = 1 - clamp(hh / 0.08, 0, 1);
         r = lerp(r, C_SAND[0], be); g = lerp(g, C_SAND[1], be); b = lerp(b, C_SAND[2], be);
       }
-      // Полярные шапки
       const pol = clamp((Math.abs(lat) - 1.1) / 0.3, 0, 1);
       r = lerp(r, 255, pol); g = lerp(g, 255, pol); b = lerp(b, 255, pol);
 
@@ -105,39 +100,21 @@ export function initPlanet(THREE, scene, app, camera) {
   }
   dctx.putImageData(dImg, 0, 0);
 
-  // --- ТЕКСТУРА ДЛЯ НОЧИ (тёмная) ---
-  const nightCanvas = document.createElement('canvas'); nightCanvas.width = W; nightCanvas.height = H;
-  const nctx = nightCanvas.getContext('2d');
-  const nImg = nctx.createImageData(W, H);
-  for (let i = 0; i < W * H * 4; i += 4) {
-    nImg.data[i] = 10; nImg.data[i + 1] = 20; nImg.data[i + 2] = 40; nImg.data[i + 3] = 255;
-  }
-  nctx.putImageData(nImg, 0, 0);
-
   const dayTex = new THREE.CanvasTexture(dayCanvas);
-  const nightTex = new THREE.CanvasTexture(nightCanvas);
   dayTex.wrapS = THREE.RepeatWrapping; dayTex.wrapT = THREE.ClampToEdgeWrapping;
-  nightTex.wrapS = THREE.RepeatWrapping; nightTex.wrapT = THREE.ClampToEdgeWrapping;
 
-  // --- МАТЕРИАЛ ПЛАНЕТЫ ---
   const planetMat = new THREE.MeshStandardMaterial({
-    map: dayTex,
-    roughness: 0.8,
-    metalness: 0.0,
-    emissive: new THREE.Color(0x000000)
+    map: dayTex, roughness: 0.85, metalness: 0.0, emissive: new THREE.Color(0x000000)
   });
 
-  // --- СФЕРА ПЛАНЕТЫ ---
-  const planetGeo = new THREE.SphereGeometry(PLANET_R, 96, 64);
-  const planet = new THREE.Mesh(planetGeo, planetMat);
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(PLANET_R, 96, 64), planetMat);
   scene.add(planet);
 
-  // --- 3D ГОРЫ (торчащие из поверхности) ---
+  // 3D-ГОРЫ
   const mountainsGroup = new THREE.Group();
   const mountainMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9, flatShading: true });
   const mountainGeo = new THREE.ConeGeometry(0.08, 0.25, 4);
-  const mountainCount = 140;
-  for (let i = 0; i < mountainCount; i++) {
+  for (let i = 0; i < 140; i++) {
     const u = Math.random(), v = Math.random();
     const e = sampleHeight(u, v);
     if (e < SEA + 0.05) continue;
@@ -155,16 +132,15 @@ export function initPlanet(THREE, scene, app, camera) {
   }
   planet.add(mountainsGroup);
 
-  // --- 3D ОБЛАКА (пузыри, летающие вокруг) ---
+  // 3D-ОБЛАКА
   const cloudsGroup = new THREE.Group();
   const cloudMat = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 0.3, metalness: 0.0,
-    transparent: true, opacity: 0.92, flatShading: false
+    transparent: true, opacity: 0.92
   });
   const cloudGeo = new THREE.SphereGeometry(1, 10, 8);
-  const cloudCount = 16;
   const cloudData = [];
-  for (let i = 0; i < cloudCount; i++) {
+  for (let i = 0; i < 16; i++) {
     const g = new THREE.Group();
     const s = 0.14 + Math.random() * 0.16;
     const parts = 3 + Math.floor(Math.random() * 3);
@@ -174,7 +150,6 @@ export function initPlanet(THREE, scene, app, camera) {
       p.scale.setScalar(s * (0.6 + Math.random() * 0.7));
       g.add(p);
     }
-    // Радиус орбиты облака
     const orbit = PLANET_R * (1.15 + Math.random() * 0.35);
     const angle = Math.random() * Math.PI * 2;
     const tilt = (Math.random() - 0.5) * 0.8;
@@ -185,12 +160,9 @@ export function initPlanet(THREE, scene, app, camera) {
   }
   scene.add(cloudsGroup);
 
-  // --- АТМОСФЕРА (свечение) ---
+  // АТМОСФЕРА
   const atmoMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(0x62bcff) },
-      uStrength: { value: 1.0 }
-    },
+    uniforms: { uColor: { value: new THREE.Color(0x62bcff) }, uStrength: { value: 1.0 } },
     vertexShader: `
       varying vec3 vN;
       void main() {
@@ -205,20 +177,16 @@ export function initPlanet(THREE, scene, app, camera) {
         float f = pow(1.0 - abs(vN.z), 3.0);
         gl_FragColor = vec4(uColor * f * uStrength, f * uStrength * 0.8);
       }`,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.BackSide
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide
   });
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(PLANET_R * 1.12, 48, 32), atmoMat);
   scene.add(atmo);
 
-  // --- ВРАЩЕНИЕ МЫШЬЮ (полное 360°) ---
+  // ВРАЩЕНИЕ МЫШЬЮ 360°
   let dragging = false, lastX = 0, lastY = 0;
-  let rotX = 0, rotY = 0;
-  let targetRotX = 0, targetRotY = 0;
-
+  let rotX = 0, rotY = 0, targetRotX = 0, targetRotY = 0;
   const canvas = app.renderer.domElement;
+
   canvas.addEventListener('pointerdown', (e) => {
     if (app.state.mode !== 'idle') return;
     dragging = true; lastX = e.clientX; lastY = e.clientY;
@@ -256,7 +224,6 @@ export function initPlanet(THREE, scene, app, camera) {
       cloudsGroup.visible = true;
       atmo.visible = true;
       planetMat.emissive.setHex(0x000000);
-      planetMat.map = dayTex;
       planetMat.needsUpdate = true;
     },
     update(dt, time) {
@@ -264,7 +231,6 @@ export function initPlanet(THREE, scene, app, camera) {
       const s = app.state;
       nightLerp += (s.night - nightLerp) * Math.min(1, dt * 4);
 
-      // День/ночь — плавно меняем цвет эмиссии и атмосферу
       const atmoDay = new THREE.Color(0x62bcff), atmoNight = new THREE.Color(0x7d6bff);
       atmoMat.uniforms.uColor.value.copy(atmoDay).lerp(atmoNight, nightLerp);
       atmoMat.uniforms.uStrength.value = lerp(1.0, 1.3, nightLerp);
@@ -272,11 +238,9 @@ export function initPlanet(THREE, scene, app, camera) {
       planetMat.emissive.copy(new THREE.Color(0x000000).lerp(new THREE.Color(0x0a1030), nightLerp));
       planetMat.emissiveIntensity = nightLerp * 0.8;
 
-      // Плавное вращение к цели
       rotX += (targetRotX - rotX) * Math.min(1, dt * 8);
       rotY += (targetRotY - rotY) * Math.min(1, dt * 8);
 
-      // Авто-вращение (медленное)
       targetRotY += dt * 0.05;
 
       planet.rotation.y = rotY;
@@ -284,13 +248,10 @@ export function initPlanet(THREE, scene, app, camera) {
       mountainsGroup.rotation.copy(planet.rotation);
       atmo.rotation.copy(planet.rotation);
 
-      // Облака летают по орбитам вокруг планеты
       for (const c of cloudData) {
         const d = c.userData;
         d.angle += dt * d.speed;
-        const x = Math.cos(d.angle) * d.orbit;
-        const z = Math.sin(d.angle) * d.orbit;
-        c.position.set(x, d.tilt, z);
+        c.position.set(Math.cos(d.angle) * d.orbit, d.tilt, Math.sin(d.angle) * d.orbit);
         c.rotation.y += dt * 0.2;
       }
       cloudsGroup.rotation.y = planet.rotation.y;
