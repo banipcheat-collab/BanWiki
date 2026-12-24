@@ -1,4 +1,4 @@
-// Ракета + улучшенный вид из кабины + взрыв Солнца
+// Ракета внизу экрана + полёт снаружи + взрыв Солнца
 export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCorona1, sunCorona2, sunLight) {
   const rocketGroup = new THREE.Group();
   scene.add(rocketGroup);
@@ -7,7 +7,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   rocketGroup.position.copy(rocketHome);
 
   /* ============================================================
-     КРАСИВАЯ 3D-РАКЕТА (та же, с деталями)
+     КРАСИВАЯ 3D-РАКЕТА
      ============================================================ */
   const matWhite  = new THREE.MeshStandardMaterial({ color: 0xf6f6f6, roughness: 0.30, metalness: 0.25 });
   const matRed    = new THREE.MeshStandardMaterial({ color: 0xff2a2a, roughness: 0.38, metalness: 0.25, emissive: 0x330000, emissiveIntensity: 0.6 });
@@ -197,109 +197,6 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   updateRocketScale();
 
   /* ============================================================
-     НОВАЯ АККУРАТНАЯ КАБИНА
-     ============================================================ */
-  const cockpitGroup = new THREE.Group();
-  cockpitGroup.visible = false;
-  scene.add(cockpitGroup);
-
-  // Всё в кабине крепится к camera через rig
-  const rig = new THREE.Group();
-  cockpitGroup.add(rig);
-
-  // Материалы кабины: тёмные, но не чёрные
-  const matCabin   = new THREE.MeshStandardMaterial({ color: 0x16161c, roughness: 0.85, metalness: 0.30 });
-  const matCabin2  = new THREE.MeshStandardMaterial({ color: 0x26262e, roughness: 0.65, metalness: 0.50 });
-  const matPanel   = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.55, metalness: 0.75 });
-  const matLED     = new THREE.MeshBasicMaterial({ color: 0xff3020 });
-  const matLEDDim  = new THREE.MeshBasicMaterial({ color: 0x661810 });
-
-  // Размеры кабины: широкий «кокпит», который виден только по краям
-  const FOV = 55;
-  const halfW = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 1.7 * (window.innerWidth / window.innerHeight);
-  const halfH = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 1.7;
-
-  // --- Пол (низ экрана) ---
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2.6, halfH * 2.0), matCabin);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -halfH * 0.86, -1.1);
-  rig.add(floor);
-
-  // --- Потолок (верх экрана) ---
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2.6, halfH * 1.3), matCabin);
-  ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.set(0, halfH * 0.94, -1.1);
-  rig.add(ceiling);
-
-  // --- Боковые стенки (по краям) ---
-  const wallL = new THREE.Mesh(new THREE.PlaneGeometry(halfH * 2.2, 2.4), matCabin);
-  wallL.rotation.y = Math.PI / 2;
-  wallL.position.set(-halfW * 0.92, 0, -1.1);
-  rig.add(wallL);
-
-  const wallR = new THREE.Mesh(new THREE.PlaneGeometry(halfH * 2.2, 2.4), matCabin);
-  wallR.rotation.y = -Math.PI / 2;
-  wallR.position.set(halfW * 0.92, 0, -1.1);
-  rig.add(wallR);
-
-  // --- Задняя стенка (за спиной) ---
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2.2, halfH * 2.2), matCabin);
-  backWall.position.set(0, 0, 0.65);
-  rig.add(backWall);
-
-  // --- Приборная панель внизу ---
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.55, 0.42, 0.18), matCabin2);
-  dash.position.set(0, -halfH * 0.72, -1.45);
-  rig.add(dash);
-
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.15, 0.18, 0.08), matPanel);
-  panel.position.set(0, -halfH * 0.62, -1.33);
-  panel.rotation.x = -0.35;
-  rig.add(panel);
-
-  // Индикаторы на панели (красные)
-  for (let i = 0; i < 9; i++) {
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), i % 3 === 0 ? matLED : matLEDDim);
-    led.position.set(-halfW * 0.55 + i * (halfW * 1.1 / 8), -halfH * 0.60, -1.29);
-    rig.add(led);
-  }
-
-  // --- Окно: большая скруглённая рамка без креста ---
-  const windowFrame = new THREE.Mesh(
-    new THREE.TorusGeometry(halfW * 0.98, 0.05, 12, 64),
-    matCabin2
-  );
-  windowFrame.scale.set(1.25, 0.85, 1);
-  windowFrame.position.set(0, halfH * 0.05, -1.68);
-  rig.add(windowFrame);
-
-  // Тонкие боковые стойки окна (по краям, не в центре)
-  const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.06, halfH * 1.9, 0.06), matCabin2);
-  pillarL.position.set(-halfW * 0.90, 0, -1.60);
-  rig.add(pillarL);
-
-  const pillarR = new THREE.Mesh(new THREE.BoxGeometry(0.06, halfH * 1.9, 0.06), matCabin2);
-  pillarR.position.set(halfW * 0.90, 0, -1.60);
-  rig.add(pillarR);
-
-  // --- Кресло (только спинка и подголовник, не закрывает обзор) ---
-  const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.1), matPanel);
-  seatBack.position.set(0, -halfH * 0.55, 0.42);
-  rig.add(seatBack);
-
-  const seatHead = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.08), matPanel);
-  seatHead.position.set(0, -halfH * 0.20, 0.42);
-  rig.add(seatHead);
-
-  // --- Мягкий красный свет в кабине ---
-  const cabinLight = new THREE.PointLight(0xff3020, 0.5, 4, 2);
-  cabinLight.position.set(0, -halfH * 0.5, -1.1);
-  rig.add(cabinLight);
-
-  // --- Анимация кабины: камера в центре, rig вокруг неё ---
-  // cockpitGroup каждый кадр ставится в позицию камеры
-
-  /* ============================================================
      ВЗАИМОДЕЙСТВИЕ
      ============================================================ */
   const raycaster = new THREE.Raycaster();
@@ -318,7 +215,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   }, { passive: true });
 
   /* ============================================================
-     ПОЛЁТ И ВЗРЫВ
+     ПОЛЁТ СНАРУЖИ (камера следует за ракетой)
      ============================================================ */
   let flightT = 0;
   let flightDuration = 4.5;
@@ -326,21 +223,24 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   let explosionT = 0;
   let explosionGroup = null;
   let shake = 0;
+  let baseCamPos = new THREE.Vector3(0, 0, 0);
   let baseCamQuat = new THREE.Quaternion();
+
+  // Точка, из которой камера смотрит на ракету (сзади-снизу)
+  const camOffset = new THREE.Vector3(0, 0.4, 3.0);
 
   function startLaunch() {
     if (app.state.mode !== 'main') return;
-    app.state.mode = 'cockpit';
+    app.state.mode = 'cockpit'; // используем это имя, но теперь это «полёт снаружи»
     flightT = 0;
     exploded = false;
     explosionT = 0;
 
-    rocketGroup.visible = false;
-    cockpitGroup.visible = true;
-
+    baseCamPos.copy(camera.position);
     baseCamQuat.copy(camera.quaternion);
-    cockpitGroup.position.set(0, 0, 0);
-    cockpitGroup.quaternion.identity();
+
+    // Ракета остаётся видимой — она летит
+    rocketGroup.visible = true;
   }
 
   function createExplosion(center) {
@@ -553,24 +453,41 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
         const t = Math.min(flightT / flightDuration, 1);
         const ease = t * t * (3 - 2 * t);
 
-        const targetPos = sunGroup.position.clone();
-        const startPos = new THREE.Vector3(0, 0, 0);
-        camera.position.lerpVectors(startPos, targetPos, ease * 0.92);
+        // Ракета летит к Солнцу
+        const sunPos = sunGroup.position;
+        const start = new THREE.Vector3(0, -1.2, 4.5);
+        const end = sunPos.clone().add(new THREE.Vector3(0, 0, 6.5));
+        const rPos = start.clone().lerp(end, ease);
+        rocketGroup.position.copy(rPos);
 
-        const bobX = Math.sin(time * 3.1) * 0.025 * (0.4 + ease);
-        const bobY = Math.cos(time * 2.3) * 0.02 * (0.4 + ease);
-        camera.position.x += bobX;
-        camera.position.y += bobY;
+        // Ракета смотрит на Солнце
+        rocketGroup.lookAt(sunPos);
+        // Нос ракеты должен смотреть вперёд (модель построена вдоль +Y, поэтому разворачиваем)
+        rocketGroup.rotateX(Math.PI / 2);
 
-        camera.lookAt(sunGroup.position);
+        // Масштаб ракеты (чтобы была видна)
+        rocketGroup.scale.setScalar(0.55);
 
-        // Кабина следует за камерой
-        cockpitGroup.position.copy(camera.position);
-        cockpitGroup.quaternion.copy(camera.quaternion);
+        // Пламя усиливается
+        flameMat.uniforms.uTime.value = time;
+        flame.scale.set(1.2, 1.7 + Math.sin(time * 32) * 0.2, 1.2);
+        glow.material.opacity = 0.9;
+        glow.scale.set(4.2, 4.2, 1);
 
-        // Лёгкий крен кабины
-        rig.rotation.z = Math.sin(time * 1.5) * 0.015;
+        // Камера следует за ракетой сзади-снизу
+        const followPos = rPos.clone().add(
+          new THREE.Vector3(0, 0.6, 3.4).applyQuaternion(camera.quaternion)
+        );
+        // Плавно подводим камеру
+        camera.position.lerp(followPos, Math.min(1, dt * 6));
+        camera.lookAt(sunPos);
 
+        // Лёгкая тряска
+        const shakeAmt = 0.015 + ease * 0.05;
+        camera.position.x += (Math.random() - 0.5) * shakeAmt;
+        camera.position.y += (Math.random() - 0.5) * shakeAmt;
+
+        // Долетели — взрыв
         if (t >= 1 && !exploded) {
           exploded = true;
           app.state.mode = 'explode';
@@ -580,17 +497,15 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
           sunCorona1.visible = false;
           sunCorona2.visible = false;
           sunLight.intensity = 0;
+          rocketGroup.visible = false;
 
-          createExplosion(sunGroup.position.clone());
+          createExplosion(sunPos.clone());
         }
       }
 
       if (app.state.mode === 'explode') {
         explosionT += dt;
         updateExplosion(dt);
-
-        cockpitGroup.position.copy(camera.position);
-        cockpitGroup.quaternion.copy(camera.quaternion);
 
         if (shake > 0.001) {
           camera.position.x += (Math.random() - 0.5) * shake;
@@ -604,7 +519,9 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
       if (app.state.mode === 'reset') {
         app.state.mode = 'main';
         rocketGroup.visible = true;
-        cockpitGroup.visible = false;
+        rocketGroup.position.copy(rocketHome);
+        rocketGroup.rotation.set(0, 0, 0);
+        rocketGroup.scale.setScalar((camera.position.distanceTo(rocketHome) * 0.13));
         camera.position.set(0, 0, 0);
         camera.quaternion.copy(baseCamQuat);
         sunMesh.visible = true;
