@@ -1,8 +1,4 @@
-// ============================================================
-// ФАЙЛ 1: ФОН (звёзды + день/ночь)
-// ============================================================
 export function initBackground(THREE, scene, app) {
-  // Звёзды
   const N = 4200;
   const pos = new Float32Array(N * 3);
   const col = new Float32Array(N * 3);
@@ -25,9 +21,7 @@ export function initBackground(THREE, scene, app) {
     else if (t < 0.93) { cr = 1; cg = 0.91; cb = 0.74; }
     else { cr = 1; cg = 0.72; cb = 0.58; }
     const b = 0.55 + Math.random() * 0.45;
-    col[i * 3] = cr * b;
-    col[i * 3 + 1] = cg * b;
-    col[i * 3 + 2] = cb * b;
+    col[i * 3] = cr * b; col[i * 3 + 1] = cg * b; col[i * 3 + 2] = cb * b;
     size[i] = 0.7 + Math.random() * 2.4;
     phase[i] = Math.random() * Math.PI * 2;
   }
@@ -78,16 +72,13 @@ export function initBackground(THREE, scene, app) {
         gl_FragColor = vec4(c * vAlpha, a * vAlpha);
       }
     `,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
 
   const stars = new THREE.Points(geo, starMat);
   stars.frustumCulled = false;
   scene.add(stars);
 
-  // Кнопки день/ночь
   const btnDay = document.getElementById('btnDay');
   const btnNight = document.getElementById('btnNight');
 
