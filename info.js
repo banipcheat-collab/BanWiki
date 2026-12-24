@@ -1,6 +1,4 @@
-// ============================================================
-// ФАЙЛ 4: ИНФО-ОКНО
-// ============================================================
+// ФАЙЛ 4: ИНФО-ОКНО + СБРОС СЦЕНЫ ПОСЛЕ ЗАКРЫТИЯ
 export function initInfo(app) {
   const modal = document.getElementById('modal');
   const closeBtn = document.getElementById('modalClose');
@@ -11,11 +9,11 @@ export function initInfo(app) {
   }
   function hide() {
     modal.classList.remove('visible');
+    // Возвращаем планету и ракету
+    if (app.resetScene) app.resetScene();
   }
 
   closeBtn.addEventListener('click', hide);
-
-  // Подписываемся на событие из ракеты
   app.onExplosionDone = show;
 
   return { show, hide };
