@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>НОВАЯ ВСЕЛЕННАЯ</title>
+<title>Полезная информация от BanCheat</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{width:100%;height:100%;overflow:hidden;background:#010208;
@@ -133,7 +133,7 @@
   <div id="topbar">
     <div class="title-wrap">
       <div class="title-block">
-        <h1>НОВАЯ ВСЕЛЕННАЯ</h1>
+        <h1>Полезная информация от BanCheat</h1>
         <p class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
       </div>
     </div>
@@ -184,7 +184,8 @@ const app = {
     launchTime: 0
   },
   renderer: null,
-  onExplosionDone: null
+  onExplosionDone: null,
+  resetScene: null
 };
 window.app = app;
 
@@ -211,6 +212,13 @@ const bg = initBackground(THREE, scene, app);
 const planetMod = initPlanet(THREE, scene, app, camera);
 const rocketMod = initRocket(THREE, scene, camera, app, planetMod);
 const info = initInfo(app);
+
+// ============ ВОЗВРАТ СЦЕНЫ ПОСЛЕ ОКНА ============
+app.resetScene = () => {
+  if (planetMod && planetMod.reset) planetMod.reset();
+  if (rocketMod && rocketMod.reset) rocketMod.reset();
+  console.log('[APP] scene reset');
+};
 
 // ============ LAYOUT ============
 function layout() {
@@ -253,7 +261,10 @@ requestAnimationFrame(tick);
 // ============ СКРЫТЬ ЗАГРУЗКУ ============
 setTimeout(() => {
   document.getElementById('loader').classList.add('hide');
-  setTimeout(() => document.getElementById('loader').remove(), 800);
+  setTimeout(() => {
+    const l = document.getElementById('loader');
+    if (l && l.parentNode) l.parentNode.removeChild(l);
+  }, 800);
   console.log('[BOOT] всё готово');
 }, 300);
 </script>
