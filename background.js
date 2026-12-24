@@ -1,108 +1,195 @@
-export function initBackground(THREE, scene, app) {
-  const N = 4200;
-  const pos = new Float32Array(N * 3);
-  const col = new Float32Array(N * 3);
-  const size = new Float32Array(N);
-  const phase = new Float32Array(N);
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-  for (let i = 0; i < N; i++) {
-    const u = Math.random() * 2 - 1;
-    const th = Math.random() * Math.PI * 2;
-    const s = Math.sqrt(Math.max(0, 1 - u * u));
-    const r = 32 + Math.random() * 95;
-    pos[i * 3] = s * Math.cos(th) * r;
-    pos[i * 3 + 1] = u * r;
-    pos[i * 3 + 2] = s * Math.sin(th) * r;
+export function createBackground(canvas) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x030511);
+  scene.fog = new THREE.FogExp2(0x030511, 0.0015);
 
-    const t = Math.random();
-    let cr, cg, cb;
-    if (t < 0.58) { cr = 1; cg = 1; cb = 1; }
-    else if (t < 0.8) { cr = 0.74; cg = 0.86; cb = 1; }
-    else if (t < 0.93) { cr = 1; cg = 0.91; cb = 0.74; }
-    else { cr = 1; cg = 0.72; cb = 0.58; }
-    const b = 0.55 + Math.random() * 0.45;
-    col[i * 3] = cr * b; col[i * 3 + 1] = cg * b; col[i * 3 + 2] = cb * b;
-    size[i] = 0.7 + Math.random() * 2.4;
-    phase[i] = Math.random() * Math.PI * 2;
-  }
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    2000
+  );
+  camera.position.set(0, 1, 15);
+  camera.lookAt(0, 0, 0);
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
-  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-  geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
-
-  const starMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0 },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-      uIntensity: { value: 0.72 }
-    },
-    vertexShader: `
-      attribute vec3 aColor;
-      attribute float aSize;
-      attribute float aPhase;
-      uniform float uTime;
-      uniform float uPixelRatio;
-      uniform float uIntensity;
-      varying vec3 vColor;
-      varying float vAlpha;
-      void main() {
-        vColor = aColor;
-        float tw = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase);
-        vAlpha = tw * uIntensity;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        float dist = max(-mv.z, 1.0);
-        gl_PointSize = aSize * uPixelRatio * (128.0 / dist) * (0.65 + 0.55 * tw);
-        gl_PointSize = clamp(gl_PointSize, 1.0, 40.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vColor;
-      varying float vAlpha;
-      void main() {
-        vec2 d = gl_PointCoord - vec2(0.5);
-        float r = length(d);
-        if (r > 0.5) discard;
-        float a = smoothstep(0.5, 0.0, r);
-        a = a * a;
-        float core = smoothstep(0.18, 0.0, r);
-        vec3 c = vColor + vec3(core * 0.85);
-        gl_FragColor = vec4(c * vAlpha, a * vAlpha);
-      }
-    `,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false
   });
 
-  const stars = new THREE.Points(geo, starMat);
-  stars.frustumCulled = false;
-  scene.add(stars);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
 
-  const btnDay = document.getElementById('btnDay');
-  const btnNight = document.getElementById('btnNight');
+  scene.add(new THREE.AmbientLight(0x7183c7, 1.1));
 
-  function setNight(on) {
-    app.state.nightTarget = on ? 1 : 0;
-    document.body.classList.toggle('night', on);
-    btnDay.classList.toggle('active', !on);
-    btnNight.classList.toggle('active', on);
-    console.log('[BG] night =', on);
+  const mainLight = new THREE.PointLight(0x9ab5ff, 180, 100);
+  mainLight.position.set(-7, 6, 10);
+  scene.add(mainLight);
+
+  const starGeometry = new THREE.BufferGeometry();
+  const starPositions = [];
+  const starColors = [];
+
+  for (let i = 0; i < 1800; i++) {
+    starPositions.push(
+      (Math.random() - 0.5) * 180,
+      (Math.random() - 0.5) * 100,
+      (Math.random() - 0.5) * 120 - 20
+    );
+
+    const brightness = 0.5 + Math.random() * 0.5;
+    starColors.push(brightness, brightness, 1);
   }
 
-  btnDay.addEventListener('click', () => setNight(false));
-  btnNight.addEventListener('click', () => setNight(true));
+  starGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(starPositions, 3)
+  );
+  starGeometry.setAttribute(
+    'color',
+    new THREE.Float32BufferAttribute(starColors, 3)
+  );
+
+  const stars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+      size: 0.12,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      sizeAttenuation: true
+    })
+  );
+  scene.add(stars);
+
+  const nebulaGroup = new THREE.Group();
+  scene.add(nebulaGroup);
+
+  const nebulaColors = [0x422a91, 0x174d8b, 0x772c8e, 0x153b70];
+
+  for (let i = 0; i < 18; i++) {
+    const material = new THREE.MeshBasicMaterial({
+      color: nebulaColors[i % nebulaColors.length],
+      transparent: true,
+      opacity: 0.055,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const cloud = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 24, 24),
+      material
+    );
+
+    cloud.position.set(
+      (Math.random() - 0.5) * 90,
+      (Math.random() - 0.5) * 45,
+      -25 - Math.random() * 45
+    );
+
+    cloud.scale.set(
+      5 + Math.random() * 9,
+      3 + Math.random() * 6,
+      1.5
+    );
+
+    nebulaGroup.add(cloud);
+  }
+
+  const meteorites = [];
+
+  function createMeteor() {
+    const group = new THREE.Group();
+
+    const rock = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.12 + Math.random() * 0.16, 1),
+      new THREE.MeshStandardMaterial({
+        color: 0x9aa2b8,
+        roughness: 0.9,
+        emissive: 0x272b42
+      })
+    );
+
+    group.add(rock);
+
+    const tail = new THREE.Mesh(
+      new THREE.ConeGeometry(0.08, 1.8, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0x82baff,
+        transparent: true,
+        opacity: 0.45
+      })
+    );
+
+    tail.rotation.x = Math.PI / 2;
+    tail.position.z = 0.9;
+    group.add(tail);
+
+    group.position.set(
+      18 + Math.random() * 10,
+      8 + Math.random() * 15,
+      -5 - Math.random() * 25
+    );
+
+    group.rotation.z = -0.5;
+    scene.add(group);
+
+    meteorites.push({
+      mesh: group,
+      speed: 0.025 + Math.random() * 0.045
+    });
+  }
+
+  for (let i = 0; i < 5; i++) createMeteor();
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const delta = Math.min(clock.getDelta(), 0.05);
+    const time = clock.elapsedTime;
+
+    stars.rotation.z += delta * 0.002;
+    nebulaGroup.rotation.z += delta * 0.001;
+
+    for (const meteor of meteorites) {
+      meteor.mesh.position.x -= meteor.speed * 60 * delta;
+      meteor.mesh.position.y -= meteor.speed * 22 * delta;
+
+      if (meteor.mesh.position.x < -25) {
+        meteor.mesh.position.set(
+          20 + Math.random() * 20,
+          8 + Math.random() * 15,
+          -5 - Math.random() * 25
+        );
+      }
+    }
+
+    sceneObjects.onFrame?.(delta, time);
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.position.z = window.innerWidth < 600 ? 18 : 15;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  });
 
   return {
-    update(dt, time) {
-      starMat.uniforms.uTime.value = time;
-      starMat.uniforms.uIntensity.value = 0.62 + app.state.night * 0.38;
-      const s = app.state;
-      s.night += (s.nightTarget - s.night) * Math.min(1, dt * 2.6);
-      if (Math.abs(s.nightTarget - s.night) < 0.0015) s.night = s.nightTarget;
-    },
-    onResize() {
-      starMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
-    }
+    scene,
+    camera,
+    renderer,
+    onFrame: null
   };
 }
