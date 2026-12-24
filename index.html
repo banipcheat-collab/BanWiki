@@ -30,15 +30,32 @@
     justify-content:space-between;padding:clamp(14px,2.6vh,30px) clamp(14px,3vw,34px);gap:12px;}
   .title-wrap{flex:1 1 auto;display:flex;justify-content:center;}
   .title-block{text-align:center;max-width:78vw;}
-  h1{font-size:clamp(19px,4.1vw,50px);font-weight:800;letter-spacing:.16em;line-height:1.05;
-    background:linear-gradient(180deg,#fff 0%,#bfe6ff 52%,#4fa8ff 100%);
+
+  /* Ровный заголовок */
+  h1{
+    font-size:clamp(18px,3.6vw,44px);
+    font-weight:800;
+    letter-spacing:.12em;
+    line-height:1.15;
+    background:linear-gradient(180deg,#ffffff 0%,#bfe6ff 52%,#4fa8ff 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 22px rgba(90,180,255,.55)) drop-shadow(0 0 44px rgba(60,140,255,.28));
-    white-space:nowrap;}
-  .subtitle{margin-top:clamp(6px,1.2vh,14px);font-size:clamp(8px,1.35vw,14px);
-    letter-spacing:.34em;font-weight:600;color:rgba(160,205,255,.72);
-    text-transform:uppercase;text-shadow:0 0 16px rgba(70,150,255,.45);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    white-space:nowrap;
+    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    text-rendering:geometricPrecision;
+  }
+
+  .subtitle{
+    margin-top:clamp(6px,1.2vh,14px);
+    font-size:clamp(8px,1.3vw,13px);
+    letter-spacing:.32em;
+    font-weight:600;
+    color:rgba(160,205,255,.72);
+    text-transform:uppercase;
+    text-shadow:0 0 16px rgba(70,150,255,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  }
 
   .toggle{flex:0 0 auto;display:flex;gap:4px;padding:4px;border-radius:999px;
     background:rgba(10,22,48,.55);border:1px solid rgba(96,180,255,.28);
@@ -174,10 +191,9 @@ import { initPlanet } from './planet.js';
 import { initRocket } from './rocket.js';
 import { initInfo } from './info.js';
 
-// ============ ОБЩЕЕ СОСТОЯНИЕ ============
 const app = {
   state: {
-    mode: 'idle',       // idle | launch | explode | done
+    mode: 'idle',
     night: 0,
     nightTarget: 0,
     time: 0,
@@ -189,7 +205,6 @@ const app = {
 };
 window.app = app;
 
-// ============ РЕНДЕРЕР ============
 const canvas = document.getElementById('scene');
 app.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -200,27 +215,24 @@ app.renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 2000);
 
-// ============ СВЕТ ============
 scene.add(new THREE.AmbientLight(0x8fb8ff, 1.05));
 scene.add(new THREE.HemisphereLight(0xbcdcff, 0x1a2540, 0.75));
 const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(6.5, 5, 6); scene.add(sun);
 const fill = new THREE.DirectionalLight(0x4fa8ff, 0.9); fill.position.set(-5, -3, 6); scene.add(fill);
 const rim = new THREE.PointLight(0x66c8ff, 5, 12, 2); rim.position.set(-2.4, -1.6, 4.2); scene.add(rim);
 
-// ============ ИНИЦИАЛИЗАЦИЯ МОДУЛЕЙ ============
 const bg = initBackground(THREE, scene, app);
 const planetMod = initPlanet(THREE, scene, app, camera);
 const rocketMod = initRocket(THREE, scene, camera, app, planetMod);
 const info = initInfo(app);
 
-// ============ ВОЗВРАТ СЦЕНЫ ПОСЛЕ ОКНА ============
+// Возврат сцены после закрытия инфо-окна
 app.resetScene = () => {
   if (planetMod && planetMod.reset) planetMod.reset();
   if (rocketMod && rocketMod.reset) rocketMod.reset();
   console.log('[APP] scene reset');
 };
 
-// ============ LAYOUT ============
 function layout() {
   const w = window.innerWidth, h = window.innerHeight, aspect = w / Math.max(h, 1);
   camera.aspect = aspect;
@@ -239,7 +251,6 @@ function layout() {
 layout();
 window.addEventListener('resize', layout);
 
-// ============ ЦИКЛ ============
 let lastTime = performance.now();
 function tick(now) {
   requestAnimationFrame(tick);
@@ -258,7 +269,6 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ============ СКРЫТЬ ЗАГРУЗКУ ============
 setTimeout(() => {
   document.getElementById('loader').classList.add('hide');
   setTimeout(() => {
