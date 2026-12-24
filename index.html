@@ -1,282 +1,195 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Полезная информация от BanCheat</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{width:100%;height:100%;overflow:hidden;background:#010208;
-    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#dceaff;
-    -webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent;}
-
-  #bg-day,#bg-night{position:fixed;inset:0;z-index:0;transition:opacity 1.5s ease;}
-  #bg-day{background:
-    radial-gradient(ellipse 90% 65% at 50% 42%,rgba(64,120,215,.38),rgba(0,0,0,0) 70%),
-    radial-gradient(ellipse 65% 55% at 18% 18%,rgba(125,62,205,.24),rgba(0,0,0,0) 70%),
-    radial-gradient(ellipse 75% 62% at 84% 82%,rgba(28,92,190,.24),rgba(0,0,0,0) 72%),
-    linear-gradient(180deg,#0a1330 0%,#060b1d 48%,#02030a 100%);}
-  #bg-night{opacity:0;background:
-    radial-gradient(ellipse 90% 65% at 50% 42%,rgba(74,52,190,.40),rgba(0,0,0,0) 70%),
-    radial-gradient(ellipse 65% 55% at 22% 18%,rgba(150,52,200,.28),rgba(0,0,0,0) 70%),
-    radial-gradient(ellipse 75% 62% at 80% 84%,rgba(18,58,168,.30),rgba(0,0,0,0) 72%),
-    linear-gradient(180deg,#060a24 0%,#03040f 55%,#010207 100%);}
-  body.night #bg-night{opacity:1;}
-
-  #scene{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;}
-
-  #hud{position:fixed;inset:0;z-index:10;pointer-events:none;}
-  #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;
-    justify-content:space-between;padding:clamp(14px,2.6vh,30px) clamp(14px,3vw,34px);gap:12px;}
-  .title-wrap{flex:1 1 auto;display:flex;justify-content:center;}
-  .title-block{text-align:center;max-width:78vw;}
-
-  /* Ровный заголовок */
-  h1{
-    font-size:clamp(18px,3.6vw,44px);
-    font-weight:800;
-    letter-spacing:.12em;
-    line-height:1.15;
-    background:linear-gradient(180deg,#ffffff 0%,#bfe6ff 52%,#4fa8ff 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 22px rgba(90,180,255,.55)) drop-shadow(0 0 44px rgba(60,140,255,.28));
-    white-space:nowrap;
-    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
-    text-rendering:geometricPrecision;
-  }
-
-  .subtitle{
-    margin-top:clamp(6px,1.2vh,14px);
-    font-size:clamp(8px,1.3vw,13px);
-    letter-spacing:.32em;
-    font-weight:600;
-    color:rgba(160,205,255,.72);
-    text-transform:uppercase;
-    text-shadow:0 0 16px rgba(70,150,255,.45);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
-  }
-
-  .toggle{flex:0 0 auto;display:flex;gap:4px;padding:4px;border-radius:999px;
-    background:rgba(10,22,48,.55);border:1px solid rgba(96,180,255,.28);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,210,255,.14);
-    pointer-events:auto;}
-  .toggle button{border:0;outline:0;cursor:pointer;font-family:inherit;
-    font-size:clamp(10px,1.25vw,14px);font-weight:700;letter-spacing:.06em;
-    padding:clamp(7px,1.1vh,11px) clamp(12px,1.6vw,20px);border-radius:999px;
-    background:transparent;color:rgba(150,195,245,.62);
-    transition:color .3s,background .35s,box-shadow .35s,transform .2s;white-space:nowrap;}
-  .toggle button:hover{color:#d8ecff;}
-  .toggle button:active{transform:scale(.95);}
-  .toggle button.active{color:#061024;background:linear-gradient(180deg,#a9e2ff,#4aa6ff);
-    box-shadow:0 0 18px rgba(80,175,255,.65),inset 0 1px 0 rgba(255,255,255,.5);}
-
-  .launch-wrap{position:absolute;left:0;right:0;bottom:clamp(18px,4.2vh,46px);
-    display:flex;justify-content:center;pointer-events:none;}
-  #btnLaunch{pointer-events:auto;border:1px solid rgba(110,200,255,.42);outline:0;cursor:pointer;
-    font-family:inherit;font-size:clamp(11px,1.5vw,17px);font-weight:800;letter-spacing:.24em;
-    padding:clamp(11px,1.7vh,17px) clamp(22px,3.2vw,44px);border-radius:999px;color:#cdeaff;
-    background:linear-gradient(180deg,rgba(36,88,168,.62),rgba(12,30,72,.62));
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 0 0 1px rgba(120,205,255,.10),0 10px 34px rgba(0,10,40,.6),
-      0 0 26px rgba(70,160,255,.34),inset 0 1px 0 rgba(190,235,255,.30);
-    text-shadow:0 0 14px rgba(90,180,255,.75);
-    transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s,opacity .5s,color .3s;
-    white-space:nowrap;}
-  #btnLaunch:hover{transform:translateY(-2px) scale(1.045);color:#fff;
-    box-shadow:0 0 0 1px rgba(150,225,255,.22),0 14px 42px rgba(0,10,50,.65),
-      0 0 46px rgba(90,185,255,.62),inset 0 1px 0 rgba(220,245,255,.45);}
-  #btnLaunch:active{transform:scale(.97);}
-  #btnLaunch.hidden{opacity:0;pointer-events:none;transform:translateY(14px) scale(.94);}
-
-  #modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-    padding:20px;background:radial-gradient(circle at 50% 50%,rgba(8,16,40,.55),rgba(1,2,10,.88));
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    opacity:0;pointer-events:none;transition:opacity .5s ease;}
-  #modal.visible{opacity:1;pointer-events:auto;}
-  .modal-card{position:relative;width:min(460px,92vw);
-    padding:clamp(26px,4vw,42px) clamp(22px,3.6vw,40px) clamp(22px,3.4vw,34px);
-    border-radius:26px;text-align:center;
-    background:radial-gradient(ellipse 120% 80% at 50% 0%,rgba(52,110,220,.30),rgba(0,0,0,0) 68%),
-      linear-gradient(180deg,#0d1a3c 0%,#081228 55%,#050b1c 100%);
-    border:1px solid rgba(96,190,255,.42);
-    box-shadow:0 0 0 1px rgba(90,180,255,.10),0 0 44px rgba(60,150,255,.34),
-      0 0 100px rgba(40,110,240,.22),0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(160,225,255,.28);
-    transform:scale(.78) translateY(26px);opacity:0;
-    transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .45s;}
-  #modal.visible .modal-card{transform:scale(1) translateY(0);opacity:1;}
-  .planet-icon{width:clamp(64px,9vw,88px);height:clamp(64px,9vw,88px);margin:0 auto clamp(16px,2.4vw,24px);
-    border-radius:50%;background:radial-gradient(circle at 32% 27%,#9ceaff 0%,#45a8ee 26%,#1d63c4 58%,#0a2f6d 82%,#05193d 100%);
-    box-shadow:0 0 28px rgba(90,200,255,.62),0 0 60px rgba(60,150,255,.32),
-      inset -9px -11px 22px rgba(0,0,0,.55),inset 7px 9px 18px rgba(190,245,255,.35);}
-  .modal-card h2{font-size:clamp(20px,2.8vw,30px);font-weight:800;letter-spacing:.08em;margin-bottom:12px;
-    background:linear-gradient(180deg,#fff,#8fd2ff 70%,#48a2ff);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 18px rgba(90,180,255,.55));}
-  .modal-card p{font-size:clamp(12.5px,1.5vw,15.5px);line-height:1.62;
-    color:rgba(168,205,248,.82);margin-bottom:clamp(20px,3vw,30px);font-weight:500;}
-  #modalClose{border:0;outline:0;cursor:pointer;font-family:inherit;
-    font-size:clamp(12px,1.5vw,15px);font-weight:800;letter-spacing:.16em;
-    padding:clamp(11px,1.5vw,15px) clamp(30px,4vw,52px);border-radius:999px;color:#041226;
-    background:linear-gradient(180deg,#b6e8ff,#4aa8ff 60%,#2b7fe0);
-    box-shadow:0 0 26px rgba(80,180,255,.6),inset 0 1px 0 rgba(255,255,255,.65),0 10px 26px rgba(0,0,0,.45);
-    transition:transform .22s cubic-bezier(.2,.9,.3,1.5),box-shadow .3s;}
-  #modalClose:hover{transform:translateY(-2px) scale(1.05);}
-  #modalClose:active{transform:scale(.96);}
-
-  #flash{position:fixed;inset:0;z-index:40;pointer-events:none;
-    background:radial-gradient(circle at 50% 45%,#fff,#cfe9ff 30%,rgba(140,200,255,0) 72%);opacity:0;}
-
-  #loader{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:20px;
-    background:radial-gradient(circle at 50% 50%,#0a1430,#010208 70%);
-    transition:opacity .7s,visibility .7s;}
-  #loader.hide{opacity:0;visibility:hidden;}
-  .loader-ring{width:56px;height:56px;border-radius:50%;
-    border:3px solid rgba(90,175,255,.18);border-top-color:#5ab4ff;
-    animation:spin 1s linear infinite;box-shadow:0 0 30px rgba(80,170,255,.5);}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  #loader span{font-size:13px;letter-spacing:.3em;color:rgba(150,200,255,.7);
-    text-transform:uppercase;font-weight:600;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новая вселенная</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #030511;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #space {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ui {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      text-align: center;
+      padding: 38px 15px 0;
+      z-index: 2;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 64px);
+      letter-spacing: 8px;
+      text-shadow: 0 0 25px #668cff;
+    }
+    header p {
+      color: #aeb9e9;
+      letter-spacing: 4px;
+      font-size: 12px;
+      margin-top: 15px;
+    }
+    .controls {
+      position: absolute;
+      bottom: 45px;
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      border: 1px solid rgba(140,170,255,.55);
+      background: rgba(15,24,55,.8);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 30px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-size: 13px;
+      transition: .25s;
+      backdrop-filter: blur(10px);
+    }
+    button:hover {
+      background: #435cba;
+      box-shadow: 0 0 25px #526fff;
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+      transform: none;
+    }
+    #modeButtons {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    #modeButtons button {
+      padding: 10px 17px;
+      font-size: 12px;
+    }
+    #infoOverlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(1,3,15,.75);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+      padding: 20px;
+    }
+    #infoOverlay.visible { display: flex; }
+    .info-box {
+      width: min(440px, 100%);
+      padding: 40px 30px;
+      text-align: center;
+      border: 1px solid rgba(135,165,255,.5);
+      border-radius: 22px;
+      background: linear-gradient(145deg,#151d42,#080d20);
+      box-shadow: 0 0 70px rgba(65,105,255,.25);
+    }
+    .info-box h2 {
+      font-size: 28px;
+      margin-top: 0;
+    }
+    .info-box p {
+      color: #bac5ed;
+      line-height: 1.7;
+    }
+    .info-box button { margin-top: 20px; }
+    @media(max-width:600px) {
+      header { padding-top: 90px; }
+      h1 { letter-spacing: 4px; }
+      header p { letter-spacing: 2px; }
+      #modeButtons { top: 15px; right: 15px; }
+      .controls { bottom: 25px; }
+    }
+  </style>
 </head>
 <body>
-<div id="bg-day"></div>
-<div id="bg-night"></div>
-<canvas id="scene"></canvas>
+  <canvas id="space"></canvas>
 
-<div id="hud">
-  <div id="topbar">
-    <div class="title-wrap">
-      <div class="title-block">
-        <h1>Полезная информация от BanCheat</h1>
-        <p class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
-      </div>
+  <div class="ui">
+    <header>
+      <h1>НОВАЯ ВСЕЛЕННАЯ</h1>
+      <p>ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
+    </header>
+
+    <div id="modeButtons">
+      <button id="dayButton">☀ День</button>
+      <button id="nightButton">☾ Ночь</button>
     </div>
-    <div class="toggle">
-      <button id="btnDay" class="active">☀ День</button>
-      <button id="btnNight">☾ Ночь</button>
+
+    <div class="controls">
+      <button id="launchButton">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
     </div>
   </div>
-  <div class="launch-wrap">
-    <button id="btnLaunch">ЗАПУСТИТЬ РАКЕТУ</button>
+
+  <div id="infoOverlay">
+    <div class="info-box">
+      <h2>В разработке</h2>
+      <p>Новая вселенная скоро откроет свои тайны. Следи за обновлениями!</p>
+      <button id="closeInfo">Понятно</button>
+    </div>
   </div>
-</div>
 
-<div id="flash"></div>
-<div id="modal">
-  <div class="modal-card">
-    <div class="planet-icon"></div>
-    <h2>В разработке</h2>
-    <p>Новая вселенная скоро откроет свои тайны.<br>Следи за обновлениями!</p>
-    <button id="modalClose">ПОНЯТНО</button>
-  </div>
-</div>
+  <script type="module">
+    import { createBackground } from './background.js';
+    import { createPlanet } from './planet.js';
+    import { createRocket } from './rocket.js';
+    import { showInfo, hideInfo } from './info.js';
 
-<div id="loader"><div class="loader-ring"></div><span>Загрузка вселенной…</span></div>
+    const canvas = document.getElementById('space');
+    const sceneObjects = createBackground(canvas);
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
+    const planet = createPlanet(sceneObjects.scene);
+    const rocket = createRocket(sceneObjects.scene, planet);
 
-<script type="module">
-import * as THREE from 'three';
-import { initBackground } from './background.js';
-import { initPlanet } from './planet.js';
-import { initRocket } from './rocket.js';
-import { initInfo } from './info.js';
+    document.getElementById('dayButton').addEventListener('click', () => {
+      planet.setMode('day');
+    });
 
-const app = {
-  state: {
-    mode: 'idle',
-    night: 0,
-    nightTarget: 0,
-    time: 0,
-    launchTime: 0
-  },
-  renderer: null,
-  onExplosionDone: null,
-  resetScene: null
-};
-window.app = app;
+    document.getElementById('nightButton').addEventListener('click', () => {
+      planet.setMode('night');
+    });
 
-const canvas = document.getElementById('scene');
-app.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-app.renderer.setSize(window.innerWidth, window.innerHeight, false);
-app.renderer.setClearColor(0x000000, 0);
-app.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.getElementById('launchButton').addEventListener('click', async () => {
+      const button = document.getElementById('launchButton');
+      if (button.disabled) return;
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 2000);
+      button.disabled = true;
+      button.textContent = 'РАКЕТА ЗАПУЩЕНА...';
 
-scene.add(new THREE.AmbientLight(0x8fb8ff, 1.05));
-scene.add(new THREE.HemisphereLight(0xbcdcff, 0x1a2540, 0.75));
-const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(6.5, 5, 6); scene.add(sun);
-const fill = new THREE.DirectionalLight(0x4fa8ff, 0.9); fill.position.set(-5, -3, 6); scene.add(fill);
-const rim = new THREE.PointLight(0x66c8ff, 5, 12, 2); rim.position.set(-2.4, -1.6, 4.2); scene.add(rim);
+      try {
+        await rocket.launch();
+        showInfo();
+      } finally {
+        button.textContent = 'ПЛАНЕТА УНИЧТОЖЕНА';
+      }
+    });
 
-const bg = initBackground(THREE, scene, app);
-const planetMod = initPlanet(THREE, scene, app, camera);
-const rocketMod = initRocket(THREE, scene, camera, app, planetMod);
-const info = initInfo(app);
-
-// Возврат сцены после закрытия инфо-окна
-app.resetScene = () => {
-  if (planetMod && planetMod.reset) planetMod.reset();
-  if (rocketMod && rocketMod.reset) rocketMod.reset();
-  console.log('[APP] scene reset');
-};
-
-function layout() {
-  const w = window.innerWidth, h = window.innerHeight, aspect = w / Math.max(h, 1);
-  camera.aspect = aspect;
-  const halfTan = Math.tan(THREE.MathUtils.degToRad(42 / 2));
-  let d = Math.max(6.5, planetMod.PLANET_R / (0.80 * halfTan * Math.max(aspect, 0.32)));
-  d = Math.min(d, 26);
-  camera.position.set(0, 0, d);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  app.renderer.setSize(w, h, false);
-  bg.onResize();
-  rocketMod.layout(d);
-}
-layout();
-window.addEventListener('resize', layout);
-
-let lastTime = performance.now();
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-  app.state.time += dt;
-
-  bg.update(dt, app.state.time);
-  planetMod.update(dt);
-  rocketMod.update(dt, app.state.time);
-
-  camera.updateMatrixWorld();
-  planetMod.sunDirView.copy(planetMod.sunDirWorld).transformDirection(camera.matrixWorldInverse);
-
-  app.renderer.render(scene, camera);
-}
-requestAnimationFrame(tick);
-
-setTimeout(() => {
-  document.getElementById('loader').classList.add('hide');
-  setTimeout(() => {
-    const l = document.getElementById('loader');
-    if (l && l.parentNode) l.parentNode.removeChild(l);
-  }, 800);
-  console.log('[BOOT] всё готово');
-}, 300);
-</script>
+    document.getElementById('closeInfo').addEventListener('click', hideInfo);
+  </script>
 </body>
 </html>
