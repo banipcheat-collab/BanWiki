@@ -1,4 +1,4 @@
-// Ракета внизу экрана + полёт снаружи + взрыв Солнца
+// Ракета + полёт снаружи (камера следует за ракетой) + взрыв Солнца
 export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCorona1, sunCorona2, sunLight) {
   const rocketGroup = new THREE.Group();
   scene.add(rocketGroup);
@@ -215,7 +215,7 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   }, { passive: true });
 
   /* ============================================================
-     ПОЛЁТ СНАРУЖИ (камера следует за ракетой)
+     ПОЛЁТ СНАРУЖИ
      ============================================================ */
   let flightT = 0;
   let flightDuration = 4.5;
@@ -226,12 +226,9 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
   let baseCamPos = new THREE.Vector3(0, 0, 0);
   let baseCamQuat = new THREE.Quaternion();
 
-  // Точка, из которой камера смотрит на ракету (сзади-снизу)
-  const camOffset = new THREE.Vector3(0, 0.4, 3.0);
-
   function startLaunch() {
     if (app.state.mode !== 'main') return;
-    app.state.mode = 'cockpit'; // используем это имя, но теперь это «полёт снаружи»
+    app.state.mode = 'cockpit';
     flightT = 0;
     exploded = false;
     explosionT = 0;
@@ -239,7 +236,6 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
     baseCamPos.copy(camera.position);
     baseCamQuat.copy(camera.quaternion);
 
-    // Ракета остаётся видимой — она летит
     rocketGroup.visible = true;
   }
 
@@ -453,41 +449,32 @@ export function initRocket(THREE, scene, camera, app, sunGroup, sunMesh, sunCoro
         const t = Math.min(flightT / flightDuration, 1);
         const ease = t * t * (3 - 2 * t);
 
-        // Ракета летит к Солнцу
         const sunPos = sunGroup.position;
         const start = new THREE.Vector3(0, -1.2, 4.5);
         const end = sunPos.clone().add(new THREE.Vector3(0, 0, 6.5));
         const rPos = start.clone().lerp(end, ease);
         rocketGroup.position.copy(rPos);
 
-        // Ракета смотрит на Солнце
         rocketGroup.lookAt(sunPos);
-        // Нос ракеты должен смотреть вперёд (модель построена вдоль +Y, поэтому разворачиваем)
         rocketGroup.rotateX(Math.PI / 2);
 
-        // Масштаб ракеты (чтобы была видна)
         rocketGroup.scale.setScalar(0.55);
 
-        // Пламя усиливается
         flameMat.uniforms.uTime.value = time;
         flame.scale.set(1.2, 1.7 + Math.sin(time * 32) * 0.2, 1.2);
         glow.material.opacity = 0.9;
         glow.scale.set(4.2, 4.2, 1);
 
-        // Камера следует за ракетой сзади-снизу
         const followPos = rPos.clone().add(
           new THREE.Vector3(0, 0.6, 3.4).applyQuaternion(camera.quaternion)
         );
-        // Плавно подводим камеру
         camera.position.lerp(followPos, Math.min(1, dt * 6));
         camera.lookAt(sunPos);
 
-        // Лёгкая тряска
         const shakeAmt = 0.015 + ease * 0.05;
         camera.position.x += (Math.random() - 0.5) * shakeAmt;
         camera.position.y += (Math.random() - 0.5) * shakeAmt;
 
-        // Долетели — взрыв
         if (t >= 1 && !exploded) {
           exploded = true;
           app.state.mode = 'explode';
