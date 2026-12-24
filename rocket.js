@@ -1,6 +1,3 @@
-// ============================================================
-// ФАЙЛ 3: РАКЕТА + ВЗРЫВ ПЛАНЕТЫ
-// ============================================================
 export function initRocket(THREE, scene, camera, app, planetMod) {
   const ROCKET_Z = 1.8;
   const rocketHome = new THREE.Vector3(0, -1.1, ROCKET_Z);
@@ -35,7 +32,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
   glowTex = makeGlowTexture('rgba(120,200,255,0.95)', 'rgba(60,140,255,0.35)', 'rgba(20,60,160,0)');
   ringTex = makeRingTexture();
 
-  // --- Построение ракеты ---
   rocket = new THREE.Group();
   scene.add(rocket);
 
@@ -93,7 +89,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
   rocket.position.copy(rocketHome);
   rocket.scale.setScalar(baseRocketScale);
 
-  // --- События ---
   window.addEventListener('pointermove', (e) => {
     pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -110,7 +105,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
     startLaunch();
   });
 
-  // --- Запуск ---
   function startLaunch() {
     if (app.state.mode !== 'idle') return;
     app.state.mode = 'launch';
@@ -125,7 +119,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
     console.log('[ROCKET] launch');
   }
 
-  // --- Взрыв ---
   function createExplosion(impact) {
     const group = new THREE.Group(); scene.add(group);
     const ex = { group, t: 0, items: [] };
@@ -138,7 +131,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
 
     const pl = new THREE.PointLight(0xffd9a0, 0, 30, 2); pl.position.copy(impact); group.add(pl); ex.light = pl;
 
-    // Осколки
     const COUNT = 600;
     const debGeo = new THREE.IcosahedronGeometry(1, 0);
     const debMat = new THREE.ShaderMaterial({
@@ -167,7 +159,7 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
 
     const data = []; const color = new THREE.Color();
     const dayImg = planetMod.getDayImageData();
-    const TEX_W = planetMod.TEX_W, TEX_H = planetMod.TEX_H;
+    const TEX_W = 1024, TEX_H = 512;
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     for (let i = 0; i < COUNT; i++) {
       const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2;
@@ -196,7 +188,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     ex.debris = inst; ex.debMat = debMat; ex.data = data; ex.count = COUNT;
 
-    // Частицы
     const PN = 1200;
     const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3);
     for (let i = 0; i < PN; i++) {
@@ -223,7 +214,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
 
     explosion = ex;
 
-    // Флеш экрана
     const flashEl = document.getElementById('flash');
     flashEl.style.transition = 'none'; flashEl.style.opacity = '0.95';
     requestAnimationFrame(() => { flashEl.style.transition = 'opacity 0.75s ease'; flashEl.style.opacity = '0'; });
@@ -283,7 +273,6 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
       ex.debMat.dispose(); ex.pMat.dispose();
       explosion = null;
       app.state.mode = 'done';
-      // Сообщаем info-модулю
       if (app.onExplosionDone) app.onExplosionDone();
       console.log('[ROCKET] explosion done -> info');
     }
@@ -300,6 +289,26 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
 
   return {
     ROCKET_Z,
+    reset() {
+      app.state.mode = 'idle';
+      app.state.launchTime = 0;
+      if (rocket) {
+        rocket.visible = true;
+        rocket.position.copy(rocketHome);
+        rocket.rotation.set(0, 0, 0);
+        rocket.scale.setScalar(baseRocketScale);
+      }
+      if (flameMat) flameMat.uniforms.uIntensity.value = 1.0;
+      if (explosion) {
+        scene.remove(explosion.group);
+        explosion = null;
+      }
+      shake = 0;
+      hovered = false;
+      hoverAmt = 0;
+      document.getElementById('btnLaunch').classList.remove('hidden');
+      console.log('[ROCKET] reset');
+    },
     layout(d) {
       const halfTan = Math.tan(THREE.MathUtils.degToRad(42 / 2));
       baseRocketScale = (d - ROCKET_Z) * 0.108;
@@ -363,27 +372,4 @@ export function initRocket(THREE, scene, camera, app, planetMod) {
       }
     }
   };
-}
-// В конце rocket.js, внутри return { ... } добавь:
-
-reset() {
-  // Возвращаем всё в исходное состояние
-  app.state.mode = 'idle';
-  app.state.launchTime = 0;
-  if (rocket) {
-    rocket.visible = true;
-    rocket.position.copy(rocketHome);
-    rocket.rotation.set(0, 0, 0);
-    rocket.scale.setScalar(baseRocketScale);
-  }
-  if (flameMat) flameMat.uniforms.uIntensity.value = 1.0;
-  if (explosion) {
-    scene.remove(explosion.group);
-    explosion = null;
-  }
-  shake = 0;
-  hovered = false;
-  hoverAmt = 0;
-  document.getElementById('btnLaunch').classList.remove('hidden');
-  console.log('[ROCKET] reset');
 }
