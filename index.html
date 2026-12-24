@@ -1,218 +1,261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050817">
-<title>Новая вселенная</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>НОВАЯ ВСЕЛЕННАЯ</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--cyan:#69e4ff;--blue:#368dff;--ink:#071126}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030611;color:#fff;font-family:Manrope,system-ui,sans-serif}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
-.space-wash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(27,65,123,.22),transparent 44%),radial-gradient(ellipse at 15% 80%,rgba(61,23,113,.16),transparent 42%),linear-gradient(180deg,rgba(3,7,20,.32),rgba(3,6,17,.06) 45%,rgba(3,6,17,.5))}
-header{position:fixed;z-index:3;top:6.5%;left:0;width:100%;text-align:center;pointer-events:none;padding:0 16px}
-h1{margin:0;font-size:clamp(29px,5vw,62px);font-weight:800;letter-spacing:.13em;text-shadow:0 4px 30px rgba(90,190,255,.32)}
-.subtitle{margin-top:13px;font-size:clamp(9px,1.15vw,12px);letter-spacing:.32em;color:#a8c8e8;font-weight:700}
-.mode-switch{position:fixed;z-index:5;right:clamp(14px,4vw,48px);top:clamp(14px,4vh,36px);display:flex;padding:5px;border:1px solid rgba(146,205,255,.22);border-radius:30px;background:rgba(7,17,39,.62);backdrop-filter:blur(16px);box-shadow:0 8px 30px #0005}
-.mode-switch button{border:0;border-radius:24px;padding:10px 15px;background:transparent;color:#9eb8d4;font:700 12px Manrope;cursor:pointer;transition:.3s}
-.mode-switch button.active{background:linear-gradient(135deg,#fff1ad,#ffb94e);color:#32234a;box-shadow:0 0 22px #ffc66a66}
-.mode-switch button[data-mode="night"].active{background:linear-gradient(135deg,#7edfff,#8d83ff);color:#09162d;box-shadow:0 0 22px #6ddfff66}
-.launch-area{position:fixed;z-index:4;bottom:5.2%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
-.launch-button{position:relative;width:116px;height:116px;border:1px solid rgba(156,226,255,.52);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#315f8d,#102747 55%,#08152d);box-shadow:0 0 0 8px rgba(85,185,255,.055),0 0 38px rgba(66,185,255,.34),inset 0 4px 14px #bceaff33;cursor:pointer;transition:transform .28s,box-shadow .28s;animation:float 3s ease-in-out infinite}
-.launch-button:hover{transform:translateY(-5px) scale(1.09);box-shadow:0 0 0 12px #64cfff12,0 0 62px #50cfff88,inset 0 4px 18px #d8f6ff66}
-.launch-button:active{transform:scale(.97)}
-.launch-button:disabled{cursor:default;opacity:.5}
-.launch-label{font-size:11px;letter-spacing:.25em;font-weight:800;color:#c5eaff;text-shadow:0 0 18px #55caff}
-.rocket-icon{width:72px;height:84px;filter:drop-shadow(0 8px 8px #0008)}
-@keyframes float{0%,100%{translate:0 0}50%{translate:0 -7px}}
-.hint{position:fixed;z-index:2;bottom:2.2%;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;color:#7190b2;white-space:nowrap;opacity:.75}
-.modal-backdrop{position:fixed;z-index:10;inset:0;display:none;place-items:center;padding:22px;background:rgba(2,6,18,.68);backdrop-filter:blur(9px)}
-.modal-backdrop.show{display:grid;animation:fade .45s}
-.modal{width:min(440px,100%);text-align:center;padding:36px 30px 30px;border:1px solid rgba(101,218,255,.65);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#1b4770,#0a1934 55%,#071126);box-shadow:0 0 0 1px #8ce7ff18,0 0 55px #3acaff35,inset 0 1px #ffffff18;animation:pop .55s cubic-bezier(.16,1.3,.4,1)}
-.modal-planet{font-size:52px;filter:drop-shadow(0 0 18px #63dfff);margin-bottom:13px}
-.modal h2{margin:0 0 12px;font-size:27px}
-.modal p{margin:0 auto 25px;max-width:330px;color:#b5cbe4;line-height:1.7;font-size:14px}
-.modal button{border:0;border-radius:30px;padding:12px 32px;background:linear-gradient(135deg,#8beaff,#438cff);color:#06152d;font:800 13px Manrope;cursor:pointer;box-shadow:0 8px 25px #3baeff45;transition:.2s}
-.modal button:hover{transform:translateY(-2px);filter:brightness(1.1)}
-@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:scale(.78) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
-@media(max-height:650px){header{top:4%}.launch-area{bottom:2%}.launch-button{width:88px;height:88px}.rocket-icon{width:58px;height:66px}}
-@media(max-width:600px){.subtitle{letter-spacing:.18em}.mode-switch button{padding:9px 11px}.launch-button{width:100px;height:100px}}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#010208;
+    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#dceaff;
+    -webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent;}
+
+  #bg-day,#bg-night{position:fixed;inset:0;z-index:0;transition:opacity 1.5s ease;}
+  #bg-day{background:
+    radial-gradient(ellipse 90% 65% at 50% 42%,rgba(64,120,215,.38),rgba(0,0,0,0) 70%),
+    radial-gradient(ellipse 65% 55% at 18% 18%,rgba(125,62,205,.24),rgba(0,0,0,0) 70%),
+    radial-gradient(ellipse 75% 62% at 84% 82%,rgba(28,92,190,.24),rgba(0,0,0,0) 72%),
+    linear-gradient(180deg,#0a1330 0%,#060b1d 48%,#02030a 100%);}
+  #bg-night{opacity:0;background:
+    radial-gradient(ellipse 90% 65% at 50% 42%,rgba(74,52,190,.40),rgba(0,0,0,0) 70%),
+    radial-gradient(ellipse 65% 55% at 22% 18%,rgba(150,52,200,.28),rgba(0,0,0,0) 70%),
+    radial-gradient(ellipse 75% 62% at 80% 84%,rgba(18,58,168,.30),rgba(0,0,0,0) 72%),
+    linear-gradient(180deg,#060a24 0%,#03040f 55%,#010207 100%);}
+  body.night #bg-night{opacity:1;}
+
+  #scene{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;}
+
+  #hud{position:fixed;inset:0;z-index:10;pointer-events:none;}
+  #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;
+    justify-content:space-between;padding:clamp(14px,2.6vh,30px) clamp(14px,3vw,34px);gap:12px;}
+  .title-wrap{flex:1 1 auto;display:flex;justify-content:center;}
+  .title-block{text-align:center;max-width:78vw;}
+  h1{font-size:clamp(19px,4.1vw,50px);font-weight:800;letter-spacing:.16em;line-height:1.05;
+    background:linear-gradient(180deg,#fff 0%,#bfe6ff 52%,#4fa8ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 22px rgba(90,180,255,.55)) drop-shadow(0 0 44px rgba(60,140,255,.28));
+    white-space:nowrap;}
+  .subtitle{margin-top:clamp(6px,1.2vh,14px);font-size:clamp(8px,1.35vw,14px);
+    letter-spacing:.34em;font-weight:600;color:rgba(160,205,255,.72);
+    text-transform:uppercase;text-shadow:0 0 16px rgba(70,150,255,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .toggle{flex:0 0 auto;display:flex;gap:4px;padding:4px;border-radius:999px;
+    background:rgba(10,22,48,.55);border:1px solid rgba(96,180,255,.28);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,210,255,.14);
+    pointer-events:auto;}
+  .toggle button{border:0;outline:0;cursor:pointer;font-family:inherit;
+    font-size:clamp(10px,1.25vw,14px);font-weight:700;letter-spacing:.06em;
+    padding:clamp(7px,1.1vh,11px) clamp(12px,1.6vw,20px);border-radius:999px;
+    background:transparent;color:rgba(150,195,245,.62);
+    transition:color .3s,background .35s,box-shadow .35s,transform .2s;white-space:nowrap;}
+  .toggle button:hover{color:#d8ecff;}
+  .toggle button:active{transform:scale(.95);}
+  .toggle button.active{color:#061024;background:linear-gradient(180deg,#a9e2ff,#4aa6ff);
+    box-shadow:0 0 18px rgba(80,175,255,.65),inset 0 1px 0 rgba(255,255,255,.5);}
+
+  .launch-wrap{position:absolute;left:0;right:0;bottom:clamp(18px,4.2vh,46px);
+    display:flex;justify-content:center;pointer-events:none;}
+  #btnLaunch{pointer-events:auto;border:1px solid rgba(110,200,255,.42);outline:0;cursor:pointer;
+    font-family:inherit;font-size:clamp(11px,1.5vw,17px);font-weight:800;letter-spacing:.24em;
+    padding:clamp(11px,1.7vh,17px) clamp(22px,3.2vw,44px);border-radius:999px;color:#cdeaff;
+    background:linear-gradient(180deg,rgba(36,88,168,.62),rgba(12,30,72,.62));
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 0 0 1px rgba(120,205,255,.10),0 10px 34px rgba(0,10,40,.6),
+      0 0 26px rgba(70,160,255,.34),inset 0 1px 0 rgba(190,235,255,.30);
+    text-shadow:0 0 14px rgba(90,180,255,.75);
+    transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s,opacity .5s,color .3s;
+    white-space:nowrap;}
+  #btnLaunch:hover{transform:translateY(-2px) scale(1.045);color:#fff;
+    box-shadow:0 0 0 1px rgba(150,225,255,.22),0 14px 42px rgba(0,10,50,.65),
+      0 0 46px rgba(90,185,255,.62),inset 0 1px 0 rgba(220,245,255,.45);}
+  #btnLaunch:active{transform:scale(.97);}
+  #btnLaunch.hidden{opacity:0;pointer-events:none;transform:translateY(14px) scale(.94);}
+
+  #modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:radial-gradient(circle at 50% 50%,rgba(8,16,40,.55),rgba(1,2,10,.88));
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .5s ease;}
+  #modal.visible{opacity:1;pointer-events:auto;}
+  .modal-card{position:relative;width:min(460px,92vw);
+    padding:clamp(26px,4vw,42px) clamp(22px,3.6vw,40px) clamp(22px,3.4vw,34px);
+    border-radius:26px;text-align:center;
+    background:radial-gradient(ellipse 120% 80% at 50% 0%,rgba(52,110,220,.30),rgba(0,0,0,0) 68%),
+      linear-gradient(180deg,#0d1a3c 0%,#081228 55%,#050b1c 100%);
+    border:1px solid rgba(96,190,255,.42);
+    box-shadow:0 0 0 1px rgba(90,180,255,.10),0 0 44px rgba(60,150,255,.34),
+      0 0 100px rgba(40,110,240,.22),0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(160,225,255,.28);
+    transform:scale(.78) translateY(26px);opacity:0;
+    transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .45s;}
+  #modal.visible .modal-card{transform:scale(1) translateY(0);opacity:1;}
+  .planet-icon{width:clamp(64px,9vw,88px);height:clamp(64px,9vw,88px);margin:0 auto clamp(16px,2.4vw,24px);
+    border-radius:50%;background:radial-gradient(circle at 32% 27%,#9ceaff 0%,#45a8ee 26%,#1d63c4 58%,#0a2f6d 82%,#05193d 100%);
+    box-shadow:0 0 28px rgba(90,200,255,.62),0 0 60px rgba(60,150,255,.32),
+      inset -9px -11px 22px rgba(0,0,0,.55),inset 7px 9px 18px rgba(190,245,255,.35);}
+  .modal-card h2{font-size:clamp(20px,2.8vw,30px);font-weight:800;letter-spacing:.08em;margin-bottom:12px;
+    background:linear-gradient(180deg,#fff,#8fd2ff 70%,#48a2ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(90,180,255,.55));}
+  .modal-card p{font-size:clamp(12.5px,1.5vw,15.5px);line-height:1.62;
+    color:rgba(168,205,248,.82);margin-bottom:clamp(20px,3vw,30px);font-weight:500;}
+  #modalClose{border:0;outline:0;cursor:pointer;font-family:inherit;
+    font-size:clamp(12px,1.5vw,15px);font-weight:800;letter-spacing:.16em;
+    padding:clamp(11px,1.5vw,15px) clamp(30px,4vw,52px);border-radius:999px;color:#041226;
+    background:linear-gradient(180deg,#b6e8ff,#4aa8ff 60%,#2b7fe0);
+    box-shadow:0 0 26px rgba(80,180,255,.6),inset 0 1px 0 rgba(255,255,255,.65),0 10px 26px rgba(0,0,0,.45);
+    transition:transform .22s cubic-bezier(.2,.9,.3,1.5),box-shadow .3s;}
+  #modalClose:hover{transform:translateY(-2px) scale(1.05);}
+  #modalClose:active{transform:scale(.96);}
+
+  #flash{position:fixed;inset:0;z-index:40;pointer-events:none;
+    background:radial-gradient(circle at 50% 45%,#fff,#cfe9ff 30%,rgba(140,200,255,0) 72%);opacity:0;}
+
+  #loader{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:20px;
+    background:radial-gradient(circle at 50% 50%,#0a1430,#010208 70%);
+    transition:opacity .7s,visibility .7s;}
+  #loader.hide{opacity:0;visibility:hidden;}
+  .loader-ring{width:56px;height:56px;border-radius:50%;
+    border:3px solid rgba(90,175,255,.18);border-top-color:#5ab4ff;
+    animation:spin 1s linear infinite;box-shadow:0 0 30px rgba(80,170,255,.5);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #loader span{font-size:13px;letter-spacing:.3em;color:rgba(150,200,255,.7);
+    text-transform:uppercase;font-weight:600;}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas><div class="space-wash"></div>
-<header><h1>НОВАЯ ВСЕЛЕННАЯ</h1><div class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</div></header>
-<div class="mode-switch"><button id="dayBtn" data-mode="day" class="active">☀ День</button><button id="nightBtn" data-mode="night">☾ Ночь</button></div>
-<div class="launch-area"><button class="launch-button" id="launchBtn" aria-label="Запустить ракету">
-<svg class="rocket-icon" viewBox="0 0 90 110" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="body" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d9e8f4"/><stop offset="1" stop-color="#8caac5"/></linearGradient><linearGradient id="fire" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff9b0"/><stop offset=".45" stop-color="#ffb23e"/><stop offset="1" stop-color="#ff4b37" stop-opacity="0"/></linearGradient></defs>
-<path d="M37 78 Q45 108 45 108 Q45 108 53 78Z" fill="url(#fire)"/><path d="M40 77 Q45 96 50 77Z" fill="#fff5c2"/>
-<path d="M31 70 L15 87 Q14 90 19 89 L37 82Z" fill="#d84c55" stroke="#ff9da0" stroke-width="1.5"/><path d="M59 70 L75 87 Q76 90 71 89 L53 82Z" fill="#d84c55" stroke="#ff9da0" stroke-width="1.5"/>
-<path d="M45 5 C26 20 25 48 31 79 Q45 89 59 79 C65 48 64 20 45 5Z" fill="url(#body)" stroke="#fff" stroke-width="1.5"/>
-<path d="M45 5 C35 17 34 29 34 37 L56 37 C56 25 53 14 45 5Z" fill="#e84f5b"/>
-<circle cx="45" cy="49" r="10.5" fill="#3c9ec9" stroke="#f4fcff" stroke-width="4"/><circle cx="41" cy="45" r="3" fill="#d8fbff" opacity=".8"/>
-<path d="M31 68 Q45 76 59 68" fill="none" stroke="#d64c59" stroke-width="5"/><path d="M39 79 L39 85 M51 79 L51 85" stroke="#e9f8ff" stroke-width="3"/>
-</svg></button><div class="launch-label">ЗАПУСТИТЬ РАКЕТУ</div></div>
-<div class="hint">ПЕРЕКЛЮЧАЙ ДЕНЬ И НОЧЬ · ИССЛЕДУЙ КОСМОС</div>
-<div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-planet">🪐</div><h2>В разработке</h2><p>Новая вселенная скоро откроет свои тайны. Следи за обновлениями!</p><button id="closeModal">Понятно</button></div></div>
+<div id="bg-day"></div>
+<div id="bg-night"></div>
+<canvas id="scene"></canvas>
+
+<div id="hud">
+  <div id="topbar">
+    <div class="title-wrap">
+      <div class="title-block">
+        <h1>НОВАЯ ВСЕЛЕННАЯ</h1>
+        <p class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
+      </div>
+    </div>
+    <div class="toggle">
+      <button id="btnDay" class="active">☀ День</button>
+      <button id="btnNight">☾ Ночь</button>
+    </div>
+  </div>
+  <div class="launch-wrap">
+    <button id="btnLaunch">ЗАПУСТИТЬ РАКЕТУ</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="modal">
+  <div class="modal-card">
+    <div class="planet-icon"></div>
+    <h2>В разработке</h2>
+    <p>Новая вселенная скоро откроет свои тайны.<br>Следи за обновлениями!</p>
+    <button id="modalClose">ПОНЯТНО</button>
+  </div>
+</div>
+
+<div id="loader"><div class="loader-ring"></div><span>Загрузка вселенной…</span></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import { initBackground } from './background.js';
+import { initPlanet } from './planet.js';
+import { initRocket } from './rocket.js';
+import { initInfo } from './info.js';
 
-const canvas=document.querySelector('#scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x030611);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);camera.position.set(0,0,13.8);
-const root=new THREE.Group();scene.add(root);
-const ambient=new THREE.HemisphereLight(0xb7dfff,0x10142b,1.25);scene.add(ambient);
-const sun=new THREE.DirectionalLight(0xfff1d5,3.0);sun.position.set(-5,5,8);scene.add(sun);
-const rim=new THREE.PointLight(0x387dff,18,30);rim.position.set(5,-2,-4);scene.add(rim);
+// ============ ОБЩЕЕ СОСТОЯНИЕ ============
+const app = {
+  state: {
+    mode: 'idle',       // idle | launch | explode | done
+    night: 0,
+    nightTarget: 0,
+    time: 0,
+    launchTime: 0
+  },
+  renderer: null,
+  onExplosionDone: null
+};
+window.app = app;
 
-function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-const rand=rng(28);
-function makeStarfield(){
- const n=5200,positions=new Float32Array(n*3),sizes=new Float32Array(n),colors=new Float32Array(n*3);
- const palette=[new THREE.Color('#8acbff'),new THREE.Color('#ffffff'),new THREE.Color('#ffc98c'),new THREE.Color('#b5a5ff')];
- for(let i=0;i<n;i++){let r=rand()*65+18,a=rand()*Math.PI*2,z=rand()*2-1,q=Math.sqrt(1-z*z);positions[i*3]=r*q*Math.cos(a);positions[i*3+1]=r*z;positions[i*3+2]=r*q*Math.sin(a)-15;sizes[i]=rand()*.85+.25;const c=palette[Math.floor(rand()*palette.length)];colors.set(c.toArray(),i*3)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(positions,3));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setAttribute('size',new THREE.BufferAttribute(sizes,1));
- const m=new THREE.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.95, sizeAttenuation:true,depthWrite:false});
- const stars=new THREE.Points(g,m);scene.add(stars);return stars;
+// ============ РЕНДЕРЕР ============
+const canvas = document.getElementById('scene');
+app.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+app.renderer.setSize(window.innerWidth, window.innerHeight, false);
+app.renderer.setClearColor(0x000000, 0);
+app.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 2000);
+
+// ============ СВЕТ ============
+scene.add(new THREE.AmbientLight(0x8fb8ff, 1.05));
+scene.add(new THREE.HemisphereLight(0xbcdcff, 0x1a2540, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(6.5, 5, 6); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x4fa8ff, 0.9); fill.position.set(-5, -3, 6); scene.add(fill);
+const rim = new THREE.PointLight(0x66c8ff, 5, 12, 2); rim.position.set(-2.4, -1.6, 4.2); scene.add(rim);
+
+// ============ ИНИЦИАЛИЗАЦИЯ МОДУЛЕЙ ============
+const bg = initBackground(THREE, scene, app);
+const planetMod = initPlanet(THREE, scene, app, camera);
+const rocketMod = initRocket(THREE, scene, camera, app, planetMod);
+const info = initInfo(app);
+
+// ============ LAYOUT ============
+function layout() {
+  const w = window.innerWidth, h = window.innerHeight, aspect = w / Math.max(h, 1);
+  camera.aspect = aspect;
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(42 / 2));
+  let d = Math.max(6.5, planetMod.PLANET_R / (0.80 * halfTan * Math.max(aspect, 0.32)));
+  d = Math.min(d, 26);
+  camera.position.set(0, 0, d);
+  camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  app.renderer.setSize(w, h, false);
+  bg.onResize();
+  rocketMod.layout(d);
 }
-const stars=makeStarfield();
-const nebulaGroup=new THREE.Group();scene.add(nebulaGroup);
-for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:[0x153b79,0x32165c,0x0d536b][i%3],transparent:true,opacity:.045,depthWrite:false}));m.position.set((rand()-.5)*42,(rand()-.5)*24,-24-rand()*12);m.scale.set(3+rand()*5,1.5+rand()*3,.25);nebulaGroup.add(m)}
+layout();
+window.addEventListener('resize', layout);
 
-function createPlanetTexture(night=false){
- const c=document.createElement('canvas');c.width=2048;c.height=1024;const ctx=c.getContext('2d');
- const grad=ctx.createLinearGradient(0,0,0,1024);grad.addColorStop(0,night?'#08254c':'#087b9e');grad.addColorStop(.5,night?'#06385b':'#12a9c5');grad.addColorStop(1,night?'#071d42':'#075d87');ctx.fillStyle=grad;ctx.fillRect(0,0,2048,1024);
- // Procedural continent silhouettes: smooth layered polygon blobs with smaller islands.
- const continents=[
- [[180,260],[260,180],[390,155],[470,210],[450,300],[520,355],[460,450],[400,510],[340,470],[300,390],[220,380],[160,320]],
- [[520,550],[610,520],[690,560],[710,650],[660,760],[600,810],[550,720],[500,640]],
- [[900,180],[1010,140],[1120,180],[1180,260],[1130,330],[1050,350],[990,300],[920,280]],
- [[1120,410],[1240,370],[1370,420],[1430,510],[1380,620],[1300,700],[1210,660],[1160,560]],
- [[1510,210],[1640,180],[1770,230],[1820,330],[1740,390],[1630,360],[1550,300]],
- [[1700,600],[1800,570],[1880,620],[1850,710],[1760,750],[1680,690]]
- ];
- function blob(points,fill){ctx.beginPath();points.forEach((p,i)=>{const prev=points[(i+points.length-1)%points.length],mid=[(prev[0]+p[0])/2,(prev[1]+p[1])/2];if(i===0)ctx.moveTo(mid[0],mid[1]);ctx.quadraticCurveTo(prev[0],prev[1],(prev[0]+p[0])/2,(prev[1]+p[1])/2)});ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
- for(let k=0;k<continents.length;k++){
-  const pts=continents[k];blob(pts,night?'#183a40':'#278b54');
-  ctx.save();ctx.globalAlpha=.72;for(let j=0;j<90;j++){const x=pts[0][0]+(rand()-.5)*260,y=pts[0][1]+(rand()-.5)*260;ctx.beginPath();ctx.ellipse(x,y,rand()*30+4,rand()*18+3,rand()*3,0,Math.PI*2);ctx.fillStyle=night?['#1b4848','#244b4b','#34564a'][j%3]:['#287a45','#4ba65b','#8b9b4c','#b2a36a'][j%4];ctx.fill()}ctx.restore();
-  // sandy shore highlight
-  ctx.strokeStyle=night?'#b18c59':'#e9d39a';ctx.lineWidth=night?5:9;ctx.globalAlpha=night?.25:.8;ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();ctx.globalAlpha=1;
- }
- // mountains, snow caps, lakes
- for(let i=0;i<260;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.moveTo(x-12,y+10);ctx.lineTo(x,y- rand()*25-5);ctx.lineTo(x+14,y+10);ctx.closePath();ctx.fillStyle=night?'#38535a':['#9b9b85','#d8e0d0','#f4f4e8'][i%3];ctx.globalAlpha=night?.48:.8;ctx.fill()}
- ctx.globalAlpha=1;
- for(let i=0;i<75;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.ellipse(x,y,rand()*24+3,rand()*10+2,rand()*3,0,Math.PI*2);ctx.fillStyle=night?'#0c6171':'#25c3d1';ctx.globalAlpha=.65;ctx.fill()}ctx.globalAlpha=1;
- // subtle cloud wisps on texture
- if(!night){ctx.globalAlpha=.25;for(let i=0;i<220;i++){const x=rand()*2048,y=rand()*1024;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y,rand()*40+10,rand()*5+2,rand()*.5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
- // city lights
- if(night){for(let i=0;i<1250;i++){const x=rand()*2048,y=rand()*1024;ctx.fillStyle=i%4?'#ffd88a':'#fff1c1';ctx.globalAlpha=.45+rand()*.55;ctx.beginPath();ctx.arc(x,y,rand()*1.7+.35,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex;
+// ============ ЦИКЛ ============
+let lastTime = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  app.state.time += dt;
+
+  bg.update(dt, app.state.time);
+  planetMod.update(dt);
+  rocketMod.update(dt, app.state.time);
+
+  camera.updateMatrixWorld();
+  planetMod.sunDirView.copy(planetMod.sunDirWorld).transformDirection(camera.matrixWorldInverse);
+
+  app.renderer.render(scene, camera);
 }
-const planetGeo=new THREE.SphereGeometry(3.35,96,72);
-const dayMat=new THREE.MeshStandardMaterial({map:createPlanetTexture(false),roughness:.88,metalness:.02});
-const nightMat=new THREE.MeshStandardMaterial({map:createPlanetTexture(true),roughness:.95,metalness:.01});
-const planet=new THREE.Mesh(planetGeo,dayMat);planet.position.set(0,-.15,0);root.add(planet);
-const clouds=new THREE.Group();root.add(clouds);
-const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:1,depthWrite:false});
-for(let i=0;i<145;i++){
- const u=rand()*Math.PI*2,v=Math.acos(2*rand()-1),r=3.39;
- const x=r*Math.sin(v)*Math.cos(u),y=r*Math.cos(v),z=r*Math.sin(v)*Math.sin(u);
- const puff=new THREE.Mesh(new THREE.SphereGeometry(.10+rand()*.13,9,7),cloudMat);
- puff.position.set(x,y,z);puff.scale.set(1.8+rand()*2,.55+rand()*.4,1);puff.lookAt(x*2,y*2,z*2);clouds.add(puff);
-}
-const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(3.53,64,48),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,depthWrite:false,uniforms:{uColor:{value:new THREE.Color(0x52cfff)},uPower:{value:3.1}},vertexShader:`varying vec3 vNormal;varying vec3 vView;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,fragmentShader:`uniform vec3 uColor;uniform float uPower;varying vec3 vNormal;varying vec3 vView;void main(){float rim=pow(1.-max(dot(normalize(vNormal),normalize(vView)),0.),uPower);gl_FragColor=vec4(uColor,rim*.72);}`}});root.add(atmosphere);
-const nightAtmosphere=atmosphere.material.uniforms.uColor;
-const moon=new THREE.Mesh(new THREE.SphereGeometry(.55,32,24),new THREE.MeshStandardMaterial({color:0x9caecb,roughness:1}));moon.position.set(-7,4,-8);scene.add(moon);
-const moonLight=new THREE.DirectionalLight(0x8dbbff,.35);moonLight.position.copy(moon.position);scene.add(moonLight);
+requestAnimationFrame(tick);
 
-// Decorative orbit ring
-const orbit=new THREE.Mesh(new THREE.TorusGeometry(4.35,.012,8,180),new THREE.MeshBasicMaterial({color:0x5caeff,transparent:true,opacity:.23}));orbit.rotation.x=1.18;orbit.rotation.y=-.25;root.add(orbit);
-
-// Rocket model assembled entirely from Three.js geometry.
-function buildRocket(){
- const g=new THREE.Group();const white=new THREE.MeshStandardMaterial({color:0xeaf4ff,metalness:.25,roughness:.28});const red=new THREE.MeshStandardMaterial({color:0xd83e50,metalness:.18,roughness:.32});const glass=new THREE.MeshPhysicalMaterial({color:0x49cfff,metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.05});
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,1.18,32),white);body.position.y=.12;g.add(body);
- const nose=new THREE.Mesh(new THREE.ConeGeometry(.19,.48,32),red);nose.position.y=.95;g.add(nose);
- const band=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.12,32),red);band.position.y=-.3;g.add(band);
- const window=new THREE.Mesh(new THREE.SphereGeometry(.135,24,16),glass);window.scale.set(1,.95,.42);window.position.set(0,.27,.205);g.add(window);
- for(const side of [-1,1]){const fin=new THREE.Mesh(new THREE.BoxGeometry(.13,.43,.13),red);fin.position.set(side*.24,-.43,0);fin.rotation.z=side*-.45;g.add(fin)}
- const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,.22,24),new THREE.MeshStandardMaterial({color:0x647b93,metalness:.8,roughness:.3}));nozzle.position.y=-.62;g.add(nozzle);
- const flameMat=new THREE.MeshBasicMaterial({color:0xff9a35,transparent:true,opacity:.9});
- const flame=new THREE.Mesh(new THREE.ConeGeometry(.14,.72,24),flameMat);flame.position.y=-1.05;flame.rotation.z=Math.PI;g.add(flame);
- const core=new THREE.Mesh(new THREE.ConeGeometry(.075,.5,20),new THREE.MeshBasicMaterial({color:0xfff2b1,transparent:true,opacity:.95}));core.position.y=-1.02;core.rotation.z=Math.PI;g.add(core);
- g.userData.flame=flame;g.userData.core=core;g.scale.setScalar(.78);return g;
-}
-const rocket=buildRocket();rocket.position.set(0,-4.55,3.5);rocket.rotation.z=-.12;scene.add(rocket);
-
-let mode='day',launching=false,exploded=false,modalShown=false,elapsed=0;
-const dayBtn=document.querySelector('#dayBtn'),nightBtn=document.querySelector('#nightBtn'),launchBtn=document.querySelector('#launchBtn'),modal=document.querySelector('#modal');
-function setMode(m){mode=m;dayBtn.classList.toggle('active',m==='day');nightBtn.classList.toggle('active',m==='night');planet.material=m==='day'?dayMat:nightMat;clouds.visible=m==='day';sun.intensity=m==='day'?3:1.0;ambient.intensity=m==='day'?1.25:.48;nightAtmosphere.value.set(m==='day'?0x52cfff:0x927dff);atmosphere.material.uniforms.uPower.value=m==='day'?3.1:2.4;atmosphere.material.uniforms.uColor.value.set(m==='day'?0x52cfff:0x776bff);rim.color.set(m==='day'?0x387dff:0x9b58ff)}
-dayBtn.addEventListener('click',()=>!launching&&setMode('day'));nightBtn.addEventListener('click',()=>!launching&&setMode('night'));
-document.querySelector('#closeModal').addEventListener('click',()=>modal.classList.remove('show'));
-
-// Procedural explosion: hundreds of independently animated triangular surface fragments.
-let shards=[],particles=[],flash=null,shock=null;
-const shardMaterial=new THREE.MeshStandardMaterial({color:0x3da9c5,roughness:.65,metalness:.08,flatShading:true,side:THREE.DoubleSide});
-function makeExplosion(){
- root.remove(planet);root.remove(clouds);root.remove(atmosphere);root.remove(orbit);
- const count=390,geo=new THREE.IcosahedronGeometry(3.35,2),pos=geo.attributes.position;
- const worldVerts=[];for(let i=0;i<pos.count;i++){worldVerts.push(new THREE.Vector3().fromBufferAttribute(pos,i))}
- for(let i=0;i<count;i++){
-  const a=rand()*pos.count,b=rand()*pos.count,c=rand()*pos.count;
-  const center=worldVerts[Math.floor(a)].clone().add(worldVerts[Math.floor(b)]).add(worldVerts[Math.floor(c)]).multiplyScalar(1/3);
-  const geom=new THREE.BufferGeometry();const verts=[worldVerts[Math.floor(a)],worldVerts[Math.floor(b)],worldVerts[Math.floor(c)]];
-  geom.setFromPoints(verts);geom.computeVertexNormals();
-  const mat=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.48+rand()*.12,.55,.35+rand()*.25),roughness:.7,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:1});
-  const mesh=new THREE.Mesh(geom,mat);mesh.position.copy(center);mesh.position.add(new THREE.Vector3(0,-.15,0));
-  const dir=center.clone().normalize().add(new THREE.Vector3((rand()-.5)*.8,(rand()-.5)*.8,(rand()-.5)*.8)).normalize();
-  mesh.userData={v:dir.multiplyScalar(2.2+rand()*4.2),rot:new THREE.Vector3((rand()-.5)*7,(rand()-.5)*7,(rand()-.5)*7),life:2.2+rand()*2.2,age:0};root.add(mesh);shards.push(mesh);
- }
- // Debris sparks and glowing dust
- const pgeo=new THREE.BufferGeometry(),pcount=1050,p=new Float32Array(pcount*3);
- for(let i=0;i<pcount;i++){const d=new THREE.Vector3(rand()-.5,rand()-.5,rand()-.5).normalize().multiplyScalar(rand()*3.5);p.set([d.x,d.y,d.z],i*3)}
- pgeo.setAttribute('position',new THREE.BufferAttribute(p,3));
- const pm=new THREE.PointsMaterial({color:0x8beaff,size:.055,transparent:true,opacity:.95,depthWrite:false});const dust=new THREE.Points(pgeo,pm);root.add(dust);particles.push({obj:dust,age:0,life:4,kind:'dust'});
- flash=new THREE.PointLight(0x9beaff,45,24);flash.position.set(0,-.15,1);scene.add(flash);
- const shockGeo=new THREE.SphereGeometry(1,32,24);shock=new THREE.Mesh(shockGeo,new THREE.MeshBasicMaterial({color:0xb8f4ff,transparent:true,opacity:.75,side:THREE.BackSide}));shock.position.set(0,-.15,0);shock.scale.setScalar(.2);scene.add(shock);
- exploded=true;
-}
-function startLaunch(){if(launching||exploded)return;launching=true;launchBtn.disabled=true;document.querySelector('.launch-label').textContent='ЗАПУСК...';elapsed=0}
-launchBtn.addEventListener('click',startLaunch);
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
- stars.rotation.y+=dt*.003;stars.material.opacity=.82+Math.sin(t*1.6)*.12;
- nebulaGroup.rotation.y= t*.003;moon.rotation.y+=dt*.04;
- if(!exploded){planet.rotation.y+=dt*.075;clouds.rotation.y+=dt*.095;orbit.rotation.z+=dt*.025;atmosphere.rotation.y=planet.rotation.y;
-  if(!launching){rocket.position.y=-4.55+Math.sin(t*1.5)*.09;rocket.position.x=Math.sin(t*.6)*.06;rocket.userData.flame.scale.y=.85+Math.sin(t*18)*.15}
- }
- if(launching&&!exploded){
-  elapsed+=dt;const duration=2.7,u=Math.min(elapsed/duration,1),ease=u*u*(3-2*u);
-  const start=new THREE.Vector3(0,-4.55,3.5),end=new THREE.Vector3(-.25,-.1,3.55);
-  rocket.position.lerpVectors(start,end,ease);rocket.position.y+=Math.sin(elapsed*18)*.025;rocket.rotation.z=-.12-u*.25;
-  rocket.userData.flame.scale.set(1,1+Math.sin(t*35)*.25,1);rocket.userData.core.scale.y=1+Math.sin(t*40)*.3;
-  if(u>=1){rocket.visible=false;makeExplosion();document.querySelector('.launch-label').textContent='МИССИЯ ВЫПОЛНЕНА'}
- }
- if(exploded){
-  for(let i=shards.length-1;i>=0;i--){const s=shards[i],d=s.userData;d.age+=dt;s.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.pow(.985,dt*60));s.rotation.x+=d.rot.x*dt;s.rotation.y+=d.rot.y*dt;s.rotation.z+=d.rot.z*dt;const fade=THREE.MathUtils.clamp(1-d.age/d.life,0,1);s.material.opacity=fade;s.scale.setScalar(.8+fade*.2);if(fade<=0){root.remove(s);s.geometry.dispose();s.material.dispose();shards.splice(i,1)}}
-  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.age+=dt;if(q.kind==='dust'){q.obj.rotation.y+=dt*.18;q.obj.rotation.x+=dt*.09;q.obj.material.opacity=Math.max(0,1-q.age/q.life)}if(q.age>q.life){root.remove(q.obj);q.obj.geometry.dispose();q.obj.material.dispose();particles.splice(i,1)}}
-  if(flash){flash.intensity=Math.max(0,flash.intensity-dt*18);if(flash.intensity===0){scene.remove(flash);flash=null}}
-  if(shock){const s=shock.scale.x+dt*5.2;shock.scale.setScalar(s);shock.material.opacity=Math.max(0,.75-s*.09);if(s>8){scene.remove(shock);shock.geometry.dispose();shock.material.dispose();shock=null}}
-  if(shards.length===0&&!modalShown){modalShown=true;setTimeout(()=>modal.classList.add('show'),350)}
- }
- renderer.render(scene,camera);
-}
-animate();
-function resize(){camera.aspect=innerWidth/innerHeight;camera.position.z=innerWidth<600?16.2:13.8;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))}
-addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getDelta()});
+// ============ СКРЫТЬ ЗАГРУЗКУ ============
+setTimeout(() => {
+  document.getElementById('loader').classList.add('hide');
+  setTimeout(() => document.getElementById('loader').remove(), 800);
+  console.log('[BOOT] всё готово');
+}, 300);
 </script>
 </body>
 </html>
