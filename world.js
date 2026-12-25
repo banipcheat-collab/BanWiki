@@ -118,7 +118,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     roofTile: createPixelTexture(16, (ctx) => {
       ctx.fillStyle = '#521d14';
       ctx.fillRect(0, 0, 16, 16);
-      const rows =;
+      const rows = new Array(0, 4, 8, 12);
       rows.forEach((y, idx) => {
         const shift = (idx % 2) * 4;
         for (let x = -4; x < 16; x += 8) {
