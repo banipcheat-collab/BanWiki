@@ -17,7 +17,7 @@
     image-rendering:pixelated;
   }
 
-  /* Прицел (пиксельный, как в Minecraft) */
+  /* Прицел */
   #crosshair{
     position:fixed;top:50%;left:50%;width:18px;height:18px;z-index:10;
     transform:translate(-50%,-50%);pointer-events:none;
@@ -30,7 +30,7 @@
   #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
   #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
 
-  /* Хотбар в стиле Minecraft */
+  /* Хотбар Minecraft */
   #hotbar{
     position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
     z-index:10;display:flex;gap:0;padding:2px;
@@ -145,7 +145,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { initWorld } from './world.js?v=5';
+import { initWorld } from './world.js?v=4';
 
 /* ============================================================
    СОСТОЯНИЕ
@@ -159,36 +159,27 @@ const app = {
 window.app = app;
 
 /* ============================================================
-   ПИКСЕЛЬНАЯ ИКОНКА АЛМАЗНОГО МЕЧА (16×16, Minecraft-стиль)
+   ПИКСЕЛЬНАЯ ИКОНКА АЛМАЗНОГО МЕЧА (16×16)
    ============================================================ */
 (function makeSwordIcon() {
   const c = document.createElement('canvas');
   c.width = 16; c.height = 16;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-
   const P = (px, py, col) => { x.fillStyle = col; x.fillRect(px, py, 1, 1); };
 
-  // Рукоять (коричневая, снизу-слева)
+  // Рукоять
   P(3, 13, '#4a2a12'); P(4, 12, '#6b3f1d'); P(5, 11, '#6b3f1d'); P(6, 10, '#6b3f1d');
   P(4, 13, '#3a1f0c'); P(5, 12, '#3a1f0c');
-
-  // Гарда (голубая)
+  // Гарда
   P(2, 11, '#2fa8ff'); P(3, 11, '#2fa8ff'); P(4, 11, '#1d7fe0');
   P(5, 10, '#1d7fe0'); P(6, 9, '#2fa8ff'); P(7, 8, '#2fa8ff');
-
-  // Клинок (алмазный, диагональ вверх-вправо)
-  const blade = [
-    [5, 9], [6, 8], [7, 7], [8, 6], [9, 5], [10, 4], [11, 3]
-  ];
+  // Клинок
+  const blade = [[5,9],[6,8],[7,7],[8,6],[9,5],[10,4],[11,3]];
   for (const [bx, by] of blade) {
-    P(bx, by, '#7fe6ff');
-    P(bx + 1, by, '#4fc4e8');
-    P(bx, by - 1, '#bdf6ff');
+    P(bx, by, '#7fe6ff'); P(bx+1, by, '#4fc4e8'); P(bx, by-1, '#bdf6ff');
   }
-  P(12, 2, '#e8fbff');
-  P(11, 2, '#bdf6ff');
-  P(12, 3, '#4fc4e8');
+  P(12, 2, '#e8fbff'); P(11, 2, '#bdf6ff'); P(12, 3, '#4fc4e8');
   P(8, 5, '#2b8fb8'); P(9, 4, '#2b8fb8'); P(10, 3, '#2b8fb8');
 
   document.getElementById('swordIcon').src = c.toDataURL();
