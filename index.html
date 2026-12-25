@@ -390,13 +390,17 @@
 
     const renderer = new THREE.WebGLRenderer({
       antialias: false,
-      powerPreference: 'high-performance'
+      powerPreference: 'low-power',
+      stencil: false
     });
-    renderer.setPixelRatio(1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.BasicShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     container.appendChild(renderer.domElement);
+
     const modal = document.getElementById('info-modal');
     const modalTitle = document.getElementById('mc-title');
     const modalIframe = document.getElementById('mc-iframe');
@@ -505,7 +509,7 @@
       });
     });
 
-    const worldApi = initWorld(THREE, scene, camera, app, renderer.domElement);
+    const worldApi = initWorld(THREE, scene, camera, app, renderer);
 
     document.getElementById('btn-attack').addEventListener('touchstart', (e) => {
       e.preventDefault();
@@ -515,13 +519,16 @@
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(1);
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
+      if (document.hidden || app.isModalOpen) {
+        clock.getDelta();
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       if (worldApi && worldApi.update) {
         worldApi.update(dt);
