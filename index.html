@@ -27,11 +27,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      cursor: grab;
-    }
-
-    #canvas-container:active {
-      cursor: grabbing;
+      cursor: crosshair;
     }
 
     #crosshair {
@@ -65,6 +61,22 @@
       left: 9px;
       width: 2px;
       height: 20px;
+    }
+
+    #bind-hint {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: rgba(20, 20, 20, 0.72);
+      border: 2px solid #111111;
+      box-shadow: inset 0 0 0 1px #555555;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000000;
+      z-index: 15;
+      pointer-events: none;
     }
     #hotbar {
       position: fixed;
@@ -259,6 +271,9 @@
       #mobile-controls {
         display: flex;
       }
+      #bind-hint {
+        display: none;
+      }
       .slot {
         width: 48px;
         height: 48px;
@@ -273,6 +288,7 @@
 <body>
   <div id="canvas-container"></div>
   <div id="crosshair"></div>
+  <div id="bind-hint">[B] Курсор</div>
 
   <div id="mobile-controls">
     <div class="dpad">
@@ -307,9 +323,9 @@
   </div>
 
   <script type="module">
-    const threeUrl = ['https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js'].join('/');
+    const threeUrl = new Array('https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js').join('/');
     const THREE = await import(threeUrl);
-    const { initWorld } = await import('./world.js?v=9');
+    const { initWorld } = await import('./world.js?v=8');
 
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
@@ -328,7 +344,7 @@
         'H': '#493615'
       };
 
-      const sprite = [
+      const sprite = new Array(
         '.............OOO',
         '............OLCO',
         '...........OLCDO',
@@ -345,7 +361,7 @@
         '.HWW...GG.......',
         'GGG.............',
         'GBG.............'
-      ];
+      );
 
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
@@ -387,13 +403,18 @@
     const modalTitle = document.getElementById('mc-title');
     const modalIframe = document.getElementById('mc-iframe');
     const closeBtn = document.getElementById('mc-close');
+    const bindHint = document.getElementById('bind-hint');
 
     const app = {
       isModalOpen: false,
+      cursorUnlocked: false,
       keys: {},
       openInfo(title, url) {
         this.isModalOpen = true;
         this.keys = {};
+        if (document.pointerLockElement) {
+          document.exitPointerLock();
+        }
         modalTitle.textContent = title;
         modalIframe.src = url;
         modal.classList.add('open');
@@ -403,8 +424,34 @@
         this.isModalOpen = false;
         modal.classList.remove('open');
         modalIframe.src = 'about:blank';
+        if (!this.cursorUnlocked && renderer.domElement.requestPointerLock) {
+          renderer.domElement.requestPointerLock();
+        }
+      },
+      toggleCursor() {
+        if (this.isModalOpen) return;
+        if (document.pointerLockElement === renderer.domElement) {
+          this.cursorUnlocked = true;
+          document.exitPointerLock();
+          bindHint.textContent = '[B] Скрыть курсор';
+        } else {
+          this.cursorUnlocked = false;
+          if (renderer.domElement.requestPointerLock) {
+            renderer.domElement.requestPointerLock();
+          }
+          bindHint.textContent = '[B] Показать курсор';
+        }
       }
     };
+
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement === renderer.domElement) {
+        app.cursorUnlocked = false;
+        bindHint.textContent = '[B] Показать курсор';
+      } else {
+        bindHint.textContent = '[B] Скрыть курсор';
+      }
+    });
 
     closeBtn.addEventListener('click', () => app.closeInfo());
     modal.addEventListener('click', (e) => {
@@ -415,6 +462,14 @@
       if (e.code === 'Escape') {
         app.closeInfo();
         return;
+      }
+      if (e.code === 'KeyB') {
+        app.toggleCursor();
+        return;
+      }
+      if (e.code === 'Space' && !app.isModalOpen) {
+        e.preventDefault();
+        if (worldApi && worldApi.triggerJump) worldApi.triggerJump();
       }
       if (!app.isModalOpen) {
         app.keys[e.code] = true;
