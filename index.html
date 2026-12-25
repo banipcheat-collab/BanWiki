@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>BanWiki — Minecraft-сайт в одном чанке</title>
+  <title>BanWiki</title>
   <style>
     * {
       box-sizing: border-box;
@@ -34,15 +34,17 @@
       cursor: grabbing;
     }
 
+    /* Прицел в стиле Minecraft */
     #crosshair {
       position: fixed;
       top: 50%;
       left: 50%;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 10;
+      mix-blend-mode: difference;
     }
 
     #crosshair::before,
@@ -50,90 +52,68 @@
       content: "";
       position: absolute;
       background: #ffffff;
-      box-shadow:
-        -2px 0 0 #000,
-         2px 0 0 #000,
-         0 -2px 0 #000,
-         0  2px 0 #000;
     }
 
     #crosshair::before {
       top: 9px;
       left: 0;
-      width: 22px;
-      height: 4px;
+      width: 20px;
+      height: 2px;
     }
 
     #crosshair::after {
       top: 0;
       left: 9px;
-      width: 4px;
-      height: 22px;
+      width: 2px;
+      height: 20px;
     }
-
-    #hud-hint {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      background: rgba(20, 20, 20, 0.72);
-      border: 3px solid #111;
-      box-shadow: inset 0 0 0 2px #555;
-      padding: 8px 12px;
-      font-size: 13px;
-      line-height: 1.45;
-      z-index: 10;
-      pointer-events: none;
-      text-shadow: 2px 2px 0 #000;
-    }
+    /* Классический хотбар Minecraft */
     #hotbar {
       position: fixed;
-      bottom: 18px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 4px;
-      padding: 4px;
-      background: #2b2b2b;
-      border: 4px solid #111111;
+      background: #1e1e1e;
+      border: 3px solid #000000;
       box-shadow:
-        inset 2px 2px 0 #5a5a5a,
-        inset -2px -2px 0 #181818,
-        0 6px 16px rgba(0, 0, 0, 0.45);
+        inset 0 0 0 2px #555555,
+        0 4px 12px rgba(0, 0, 0, 0.5);
       z-index: 15;
     }
 
     .slot {
       position: relative;
-      width: 56px;
-      height: 56px;
-      background: #8b8b8b;
-      border: 3px solid #373737;
-      box-shadow:
-        inset 3px 3px 0 #555555,
-        inset -3px -3px 0 #c6c6c6;
+      width: 54px;
+      height: 54px;
+      background: rgba(139, 139, 139, 0.72);
+      border-top: 3px solid #373737;
+      border-left: 3px solid #373737;
+      border-right: 3px solid #c6c6c6;
+      border-bottom: 3px solid #c6c6c6;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .slot.active {
-      outline: 4px solid #ffffff;
-      outline-offset: -2px;
-      z-index: 2;
+      z-index: 3;
+      background: rgba(165, 165, 165, 0.85);
       box-shadow:
-        inset 3px 3px 0 #666666,
-        inset -3px -3px 0 #dcdcdc,
-        0 0 10px rgba(255, 255, 255, 0.5);
+        0 0 0 3px #dcdcdc,
+        0 0 0 5px #222222,
+        inset 2px 2px 0 #ffffff,
+        inset -2px -2px 0 #555555;
     }
 
     .slot-num {
       position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 12px;
+      bottom: 2px;
+      right: 4px;
+      font-size: 11px;
       font-weight: bold;
       color: #ffffff;
-      text-shadow: 1px 1px 0 #000;
+      text-shadow: 1px 1px 0 #3f3f3f;
       pointer-events: none;
     }
 
@@ -143,6 +123,7 @@
       image-rendering: pixelated;
     }
 
+    /* Модальное окно Minecraft */
     #info-modal {
       position: fixed;
       inset: 0;
@@ -236,7 +217,7 @@
     #mobile-controls {
       display: none;
       position: fixed;
-      bottom: 88px;
+      bottom: 84px;
       left: 14px;
       right: 14px;
       justify-content: space-between;
@@ -290,24 +271,12 @@
         width: 34px;
         height: 34px;
       }
-      #hud-hint {
-        font-size: 11px;
-        padding: 6px 8px;
-      }
     }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
   <div id="crosshair"></div>
-
-  <div id="hud-hint">
-    <b>BanWiki</b> — Чанк 16×16<br />
-    WASD — движение<br />
-    Зажать ЛКМ + мышь — обзор<br />
-    Клик ЛКМ — удар мечом<br />
-    ESC — закрыть окно
-  </div>
 
   <div id="mobile-controls">
     <div class="dpad">
@@ -344,8 +313,9 @@
   <script type="module">
     const threeUrl = ['https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js'].join('/');
     const THREE = await import(threeUrl);
-    const { initWorld } = await import('./world.js?v=4');
+    const { initWorld } = await import('./world.js?v=5');
 
+    // Точный спрайт алмазного меча из Minecraft 16x16
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
       const ctx = canvas.getContext('2d');
@@ -353,33 +323,33 @@
 
       const palette = {
         '.': null,
-        'O': '#0b2530',
-        'C': '#4ee2ec',
-        'L': '#a6f9ff',
-        'D': '#249ea8',
-        'G': '#1a5276',
-        'B': '#2e86c1',
-        'W': '#6e3b1e',
-        'H': '#4a2511'
+        'O': '#0e3f44', // тёмный контур клинка
+        'D': '#1e8c93', // тень клинка
+        'C': '#33ebcb', // основной алмазный цвет
+        'L': '#9efcf0', // светлый блик лезвия
+        'G': '#145a60', // тёмная гарда
+        'B': '#25a7b0', // светлая гарда
+        'W': '#684e1e', // рукоять
+        'H': '#493615'  // тёмная рукоять
       };
 
       const sprite = [
-        '............OOO.',
-        '...........OLLO.',
-        '..........OLLCO.',
-        '.........OLLCO..',
-        '........OLLCO...',
-        '.......OLLCO....',
-        '......OLLCO.....',
-        '..GG.OLLCO......',
-        '.GBBOLLCO.......',
-        '.GBBLLCO........',
-        '..GGBBO.........',
-        '..HWGBBO........',
-        '.HWW.GGBO.......',
-        'HWW...GG........',
-        'WW..............',
-        '................'
+        '.............OOO',
+        '............OLCO',
+        '...........OLCDO',
+        '..........OLCDO.',
+        '.........OLCDO..',
+        '........OLCDO...',
+        '.......OLCDO....',
+        '..GG..OLCDO.....',
+        '.GBBGOLCDO......',
+        '..GBBLCDO.......',
+        '...GGBBO........',
+        '...HWGBBG.......',
+        '..HWW.GBBG......',
+        '.HWW...GG.......',
+        'GGG.............',
+        'GBG.............'
       ];
 
       for (let y = 0; y < 16; y++) {
@@ -398,7 +368,7 @@
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87b8e8);
-    scene.fog = new THREE.Fog(0x87b8e8, 12, 34);
+    scene.fog = new THREE.Fog(0x87b8e8, 14, 38);
 
     const camera = new THREE.PerspectiveCamera(
       72,
