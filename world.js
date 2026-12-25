@@ -20,7 +20,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return n - Math.floor(n);
   }
 
-  // Чёткие 16x16 текстуры в стиле Minecraft с границами пикселей, чтобы блоки не сливались
   const textures = {
     grassTop: createPixelTexture(16, (ctx) => {
       const shades = ['#5d9c3a', '#68ad41', '#528c32', '#73bd49'];
@@ -303,7 +302,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   }
 
   const banWikiSprite = buildBanWikiBanner();
-  // Ровный аккуратный колодец в центре
   function buildWell() {
     const well = new THREE.Group();
     const rimCoords = [
@@ -517,9 +515,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   swordPivot.position.set(0.46, -0.36, -0.65);
   camera.add(swordPivot);
   scene.add(camera);
-  // =========================================================================
-  // АУТЕНТИЧНЫЕ МОДЕЛИ МОБОВ ИЗ MINECRAFT
-  // =========================================================================
   function createFaceTexture(type) {
     return createPixelTexture(8, (ctx) => {
       if (type === 'zombie') {
@@ -688,8 +683,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return sprite;
   }
 
-  const mobs = new Array();
-  const mobHitboxes = new Array();
+  const mobs = [];
+  const mobHitboxes = [];
   function spawnMob(config) {
     const root = new THREE.Group();
     root.position.set(config.x, 0, config.z);
@@ -700,7 +695,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     bodyGroup.scale.setScalar(scale);
     root.add(bodyGroup);
 
-    const materialsList = new Array();
+    const materialsList = [];
     function regMat(tex) {
       const m = new THREE.MeshLambertMaterial({ map: tex });
       materialsList.push(m);
@@ -1056,6 +1051,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     }
     return false;
   }
+
   const raycaster = new THREE.Raycaster();
   const centerNDC = new THREE.Vector2(0, 0);
   let swingTime = 0;
