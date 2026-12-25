@@ -34,7 +34,6 @@
       cursor: grabbing;
     }
 
-    /* Прицел в стиле Minecraft */
     #crosshair {
       position: fixed;
       top: 50%;
@@ -67,7 +66,6 @@
       width: 2px;
       height: 20px;
     }
-    /* Классический хотбар Minecraft */
     #hotbar {
       position: fixed;
       bottom: 14px;
@@ -122,8 +120,6 @@
       height: 40px;
       image-rendering: pixelated;
     }
-
-    /* Модальное окно Minecraft */
     #info-modal {
       position: fixed;
       inset: 0;
@@ -152,6 +148,7 @@
       flex-direction: column;
       overflow: hidden;
     }
+
     .mc-header {
       height: 46px;
       background: #8b8b8b;
@@ -199,7 +196,6 @@
         inset -2px -2px 0 #e06666,
         inset 2px 2px 0 #5c1414;
     }
-
     .mc-body {
       flex: 1;
       padding: 8px;
@@ -313,9 +309,8 @@
   <script type="module">
     const threeUrl = ['https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js'].join('/');
     const THREE = await import(threeUrl);
-    const { initWorld } = await import('./world.js?v=7');
+    const { initWorld } = await import('./world.js?v=6');
 
-    // Точный спрайт алмазного меча из Minecraft 16x16
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
       const ctx = canvas.getContext('2d');
@@ -323,14 +318,14 @@
 
       const palette = {
         '.': null,
-        'O': '#0e3f44', // тёмный контур клинка
-        'D': '#1e8c93', // тень клинка
-        'C': '#33ebcb', // основной алмазный цвет
-        'L': '#9efcf0', // светлый блик лезвия
-        'G': '#145a60', // тёмная гарда
-        'B': '#25a7b0', // светлая гарда
-        'W': '#684e1e', // рукоять
-        'H': '#493615'  // тёмная рукоять
+        'O': '#0e3f44',
+        'D': '#1e8c93',
+        'C': '#33ebcb',
+        'L': '#9efcf0',
+        'G': '#145a60',
+        'B': '#25a7b0',
+        'W': '#684e1e',
+        'H': '#493615'
       };
 
       const sprite = [
