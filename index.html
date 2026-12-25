@@ -29,7 +29,6 @@
       height: 100%;
       cursor: crosshair;
     }
-
     #crosshair {
       position: fixed;
       top: 50%;
@@ -325,8 +324,7 @@
   <script type="module">
     const threeUrl = new Array('https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js').join('/');
     const THREE = await import(threeUrl);
-    const { initWorld } = await import('./world.js?v=10');
-
+    const { initWorld } = await import('./world.js?v=11');
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
       const ctx = canvas.getContext('2d');
@@ -376,16 +374,17 @@
     }
 
     drawSwordIcon();
+
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87b8e8);
-    scene.fog = new THREE.Fog(0x87b8e8, 14, 38);
+    scene.fog = new THREE.Fog(0x87b8e8, 16, 52);
 
     const camera = new THREE.PerspectiveCamera(
       72,
       window.innerWidth / window.innerHeight,
       0.1,
-      100
+      120
     );
     camera.rotation.order = 'YXZ';
 
@@ -398,7 +397,6 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.BasicShadowMap;
     container.appendChild(renderer.domElement);
-
     const modal = document.getElementById('info-modal');
     const modalTitle = document.getElementById('mc-title');
     const modalIframe = document.getElementById('mc-iframe');
