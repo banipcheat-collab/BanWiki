@@ -1,334 +1,537 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>BanWiki — Minecraft</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{
-    width:100%;height:100%;overflow:hidden;background:#0b0e13;
-    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
-    color:#f0f0f0;user-select:none;-webkit-tap-highlight-color:transparent;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>BanWiki — Minecraft-сайт в одном чанке</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-  #scene{
-    position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;
-    image-rendering:pixelated;
-  }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #87b8e8;
+      font-family: "Courier New", Consolas, monospace;
+      color: #fff;
+    }
 
-  /* Прицел */
-  #crosshair{
-    position:fixed;top:50%;left:50%;width:18px;height:18px;z-index:10;
-    transform:translate(-50%,-50%);pointer-events:none;
-    image-rendering:pixelated;
-  }
-  #crosshair::before,#crosshair::after{
-    content:'';position:absolute;background:#ffffff;
-    box-shadow:0 0 0 1px rgba(0,0,0,.9);
-  }
-  #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
-  #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
 
-  /* Хотбар Minecraft */
-  #hotbar{
-    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
-    z-index:10;display:flex;gap:0;padding:2px;
-    background:#2b2b33;
-    border:2px solid #1a1a1f;
-    box-shadow:0 0 0 2px #0a0a0d, 0 10px 28px rgba(0,0,0,.7);
-    image-rendering:pixelated;
-    pointer-events:none;
-  }
-  .slot{
-    width:56px;height:56px;position:relative;
-    background:#8b8b8b;
-    border:2px solid #373737;
-    box-shadow:inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555555;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .slot.active{
-    border-color:#ffffff;
-    box-shadow:0 0 0 2px #ffffff, inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555555;
-  }
-  .slot .num{
-    position:absolute;top:2px;left:4px;font-size:10px;color:#ffffff;
-    font-weight:800;text-shadow:2px 2px 0 #000000;font-family:monospace;
-  }
-  .slot .icon{
-    width:36px;height:36px;image-rendering:pixelated;
-    filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5));
-  }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
 
-  /* Инфо-окно */
-  #infoOverlay{
-    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-    padding:20px;
-    background:rgba(0,0,0,.72);
-    opacity:0;pointer-events:none;transition:opacity .35s ease;
-  }
-  #infoOverlay.visible{opacity:1;pointer-events:auto;}
+    /* Прицел */
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
 
-  #infoFrame{
-    width:min(720px,96vw);height:min(560px,88vh);
-    border:3px solid #6a6a78;border-radius:0;overflow:hidden;
-    background:#101014;
-    box-shadow:0 0 40px rgba(0,0,0,.8), inset 0 0 0 2px #2a2a32;
-    transform:scale(.92);transition:transform .35s cubic-bezier(.16,1,.3,1);
-    display:flex;flex-direction:column;
-    image-rendering:pixelated;
-  }
-  #infoOverlay.visible #infoFrame{transform:scale(1);}
+    #crosshair::before,
+    #crosshair::after {
+      content: "";
+      position: absolute;
+      background: #ffffff;
+      box-shadow:
+        -2px 0 0 #000,
+         2px 0 0 #000,
+         0 -2px 0 #000,
+         0  2px 0 #000;
+    }
 
-  #infoHeader{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:10px 14px;background:#3a3a46;
-    border-bottom:3px solid #16161c;
-  }
-  #infoHeader .t{
-    font-size:15px;font-weight:800;letter-spacing:.06em;color:#ffe07a;
-    text-shadow:2px 2px 0 #000;
-  }
-  #infoClose{
-    border:0;outline:0;cursor:pointer;font-family:inherit;
-    background:#5a5a68;color:#fff;font-weight:800;
-    width:32px;height:32px;border-radius:0;font-size:16px;
-    box-shadow:inset 2px 2px 0 rgba(255,255,255,.15), inset -2px -2px 0 rgba(0,0,0,.4);
-  }
-  #infoClose:hover{background:#7a7a8a;}
+    #crosshair::before {
+      top: 9px;
+      left: 0;
+      width: 22px;
+      height: 4px;
+    }
 
-  #infoIframe{flex:1;width:100%;border:0;background:#0d0d11;}
+    #crosshair::after {
+      top: 0;
+      left: 9px;
+      width: 4px;
+      height: 22px;
+    }
 
-  #hint{
-    position:fixed;top:14px;left:14px;z-index:10;
-    font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-    color:rgba(220,235,255,.75);pointer-events:none;
-    text-shadow:2px 2px 0 rgba(0,0,0,.85);
-    font-family:monospace;
-  }
-</style>
+    /* Подсказка управления */
+    #hud-hint {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: rgba(20, 20, 20, 0.72);
+      border: 3px solid #111;
+      box-shadow: inset 0 0 0 2px #555;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      z-index: 10;
+      pointer-events: none;
+      text-shadow: 2px 2px 0 #000;
+    }
+    /* Хотбар */
+    #hotbar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: #2b2b2b;
+      border: 4px solid #111111;
+      box-shadow:
+        inset 2px 2px 0 #5a5a5a,
+        inset -2px -2px 0 #181818,
+        0 6px 16px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+    }
+
+    .slot {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      background: #8b8b8b;
+      border: 3px solid #373737;
+      box-shadow:
+        inset 3px 3px 0 #555555,
+        inset -3px -3px 0 #c6c6c6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot.active {
+      outline: 4px solid #ffffff;
+      outline-offset: -2px;
+      z-index: 2;
+      box-shadow:
+        inset 3px 3px 0 #666666,
+        inset -3px -3px 0 #dcdcdc,
+        0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .slot-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+    }
+
+    .slot canvas {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+    }
+
+    /* Модальное окно Minecraft */
+    #info-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    #info-modal.open {
+      display: flex;
+    }
+
+    .mc-window {
+      width: min(760px, 95vw);
+      height: min(520px, 86vh);
+      background: #c6c6c6;
+      border: 4px solid #000000;
+      box-shadow:
+        inset 4px 4px 0 #ffffff,
+        inset -4px -4px 0 #555555,
+        0 14px 40px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mc-header {
+      height: 46px;
+      background: #8b8b8b;
+      border-bottom: 4px solid #373737;
+      box-shadow: inset 0 2px 0 #b8b8b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    #mc-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #222222;
+      letter-spacing: 0.5px;
+    }
+
+    #mc-close {
+      width: 34px;
+      height: 34px;
+      background: #a83232;
+      border: 3px solid #1b1b1b;
+      box-shadow:
+        inset 2px 2px 0 #e06666,
+        inset -2px -2px 0 #5c1414;
+      color: #fff;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    #mc-close:hover {
+      background: #c43b3b;
+    }
+
+    #mc-close:active {
+      box-shadow:
+        inset -2px -2px 0 #e06666,
+        inset 2px 2px 0 #5c1414;
+    }
+
+    .mc-body {
+      flex: 1;
+      padding: 8px;
+      background: #8b8b8b;
+    }
+
+    #mc-iframe {
+      width: 100%;
+      height: 100%;
+      border: 4px solid #373737;
+      box-shadow: inset 3px 3px 0 #1e1e1e;
+      background: #1a1a1a;
+    }
+
+    /* Мобильные кнопки управления */
+    #mobile-controls {
+      display: none;
+      position: fixed;
+      bottom: 88px;
+      left: 14px;
+      right: 14px;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .mob-btn {
+      background: rgba(45, 45, 45, 0.78);
+      border: 3px solid #111;
+      box-shadow: inset 2px 2px 0 #777;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .mob-btn:active {
+      background: rgba(90, 90, 90, 0.9);
+    }
+
+    #btn-attack {
+      width: 72px;
+      height: 72px;
+      pointer-events: auto;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      #mobile-controls {
+        display: flex;
+      }
+      .slot {
+        width: 48px;
+        height: 48px;
+      }
+      .slot canvas {
+        width: 34px;
+        height: 34px;
+      }
+      #hud-hint {
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com"
+      }
+    }
+  </script>
 </head>
 <body>
+  <div id="canvas-container"></div>
+  <div id="crosshair"></div>
 
-<canvas id="scene"></canvas>
-<div id="crosshair"></div>
-<div id="hint">WASD — ходьба · мышь — обзор · ЛКМ — удар</div>
-
-<div id="hotbar">
-  <div class="slot active">
-    <span class="num">1</span>
-    <img class="icon" id="swordIcon" alt="">
+  <div id="hud-hint">
+    <b>BanWiki</b> — Чанк 16×16<br />
+    WASD — движение<br />
+    Зажать ЛКМ + мышь — обзор<br />
+    Клик ЛКМ — удар мечом<br />
+    ESC — закрыть окно
   </div>
-  <div class="slot"><span class="num">2</span></div>
-  <div class="slot"><span class="num">3</span></div>
-  <div class="slot"><span class="num">4</span></div>
-  <div class="slot"><span class="num">5</span></div>
-</div>
 
-<div id="infoOverlay">
-  <div id="infoFrame">
-    <div id="infoHeader">
-      <div class="t" id="infoTitle">Информация</div>
-      <button id="infoClose">✕</button>
+  <div id="mobile-controls">
+    <div class="dpad">
+      <div></div>
+      <button class="mob-btn" data-key="KeyW">W</button>
+      <div></div>
+      <button class="mob-btn" data-key="KeyA">A</button>
+      <button class="mob-btn" data-key="KeyS">S</button>
+      <button class="mob-btn" data-key="KeyD">D</button>
     </div>
-    <iframe id="infoIframe" title="Информация"></iframe>
+    <button class="mob-btn" id="btn-attack">УДАР</button>
   </div>
-</div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
+  <div id="hotbar">
+    <div class="slot active" data-slot="0"><span class="slot-num">1</span><canvas id="sword-icon" width="16" height="16"></canvas></div>
+    <div class="slot" data-slot="1"><span class="slot-num">2</span></div>
+    <div class="slot" data-slot="2"><span class="slot-num">3</span></div>
+    <div class="slot" data-slot="3"><span class="slot-num">4</span></div>
+    <div class="slot" data-slot="4"><span class="slot-num">5</span></div>
+  </div>
 
-<script type="module">
-import * as THREE from 'three';
-import { initWorld } from './world.js?v=6';
+  <div id="info-modal" role="dialog" aria-modal="true">
+    <div class="mc-window">
+      <div class="mc-header">
+        <div id="mc-title">Информация</div>
+        <button id="mc-close" title="Закрыть (ESC)">✕</button>
+      </div>
+      <div class="mc-body">
+        <iframe id="mc-iframe" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
 
-/* ============================================================
-   СОСТОЯНИЕ
-   ============================================================ */
-const app = {
-  state: { mode: 'play', time: 0 },
-  renderer: null, camera: null, scene: null,
-  controls: { yaw: 0, pitch: 0, keys: {} },
-  onOpenInfo: null
-};
-window.app = app;
+  <script type="module">
+    import * as THREE from 'three';
+    import { initWorld } from './world.js?v=1';
 
-/* ============================================================
-   ПИКСЕЛЬНАЯ ИКОНКА АЛМАЗНОГО МЕЧА (16×16)
-   ============================================================ */
-(function makeSwordIcon() {
-  const c = document.createElement('canvas');
-  c.width = 16; c.height = 16;
-  const x = c.getContext('2d');
-  x.imageSmoothingEnabled = false;
-  const P = (px, py, col) => { x.fillStyle = col; x.fillRect(px, py, 1, 1); };
+    // Отрисовка пиксельной 16x16 иконки алмазного меча в хотбар
+    function drawSwordIcon() {
+      const canvas = document.getElementById('sword-icon');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
 
-  // Рукоять
-  P(3, 13, '#4a2a12'); P(4, 12, '#6b3f1d'); P(5, 11, '#6b3f1d'); P(6, 10, '#6b3f1d');
-  P(4, 13, '#3a1f0c'); P(5, 12, '#3a1f0c');
-  // Гарда
-  P(2, 11, '#2fa8ff'); P(3, 11, '#2fa8ff'); P(4, 11, '#1d7fe0');
-  P(5, 10, '#1d7fe0'); P(6, 9, '#2fa8ff'); P(7, 8, '#2fa8ff');
-  // Клинок
-  const blade = [[5,9],[6,8],[7,7],[8,6],[9,5],[10,4],[11,3]];
-  for (const [bx, by] of blade) {
-    P(bx, by, '#7fe6ff'); P(bx+1, by, '#4fc4e8'); P(bx, by-1, '#bdf6ff');
-  }
-  P(12, 2, '#e8fbff'); P(11, 2, '#bdf6ff'); P(12, 3, '#4fc4e8');
-  P(8, 5, '#2b8fb8'); P(9, 4, '#2b8fb8'); P(10, 3, '#2b8fb8');
+      const palette = {
+        '.': null,
+        'O': '#0b2530',
+        'C': '#4ee2ec',
+        'L': '#a6f9ff',
+        'D': '#249ea8',
+        'G': '#1a5276',
+        'B': '#2e86c1',
+        'W': '#6e3b1e',
+        'H': '#4a2511'
+      };
 
-  document.getElementById('swordIcon').src = c.toDataURL();
-})();
+      const sprite = [
+        '............OOO.',
+        '...........OLLO.',
+        '..........OLLCO.',
+        '.........OLLCO..',
+        '........OLLCO...',
+        '.......OLLCO....',
+        '......OLLCO.....',
+        '..GG.OLLCO......',
+        '.GBBOLLCO.......',
+        '.GBBLLCO........',
+        '..GGBBO.........',
+        '..HWGBBO........',
+        '.HWW.GGBO.......',
+        'HWW...GG........',
+        'WW..............',
+        '................'
+      ];
 
-/* ============================================================
-   РЕНДЕРЕР
-   ============================================================ */
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: false, alpha: false, powerPreference: 'high-performance'
-});
-renderer.setPixelRatio(1);
-renderer.setSize(window.innerWidth, window.innerHeight, false);
-renderer.setClearColor(0x87b8e8, 1);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.BasicShadowMap;
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const ch = sprite[y][x];
+          const color = palette[ch];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 400);
-camera.rotation.order = 'YXZ';
+    drawSwordIcon();
+    // Настройка сцены и рендера без сглаживания
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87b8e8);
+    scene.fog = new THREE.Fog(0x87b8e8, 12, 34);
 
-app.renderer = renderer;
-app.camera = camera;
-app.scene = scene;
+    const camera = new THREE.PerspectiveCamera(
+      72,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.rotation.order = 'YXZ';
 
-/* ============================================================
-   МИР
-   ============================================================ */
-const world = initWorld(THREE, scene, camera, app);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+    container.appendChild(renderer.domElement);
 
-/* ============================================================
-   УПРАВЛЕНИЕ
-   ============================================================ */
-const controls = app.controls;
+    // Модальное окно и управление интерфейсом
+    const modal = document.getElementById('info-modal');
+    const modalTitle = document.getElementById('mc-title');
+    const modalIframe = document.getElementById('mc-iframe');
+    const closeBtn = document.getElementById('mc-close');
 
-window.addEventListener('keydown', (e) => {
-  controls.keys[e.code] = true;
-  if (e.code === 'Escape' && app.state.mode === 'info') closeInfo();
-});
-window.addEventListener('keyup', (e) => {
-  controls.keys[e.code] = false;
-});
+    const app = {
+      isModalOpen: false,
+      keys: {},
+      openInfo(title, url) {
+        this.isModalOpen = true;
+        this.keys = {};
+        modalTitle.textContent = title;
+        modalIframe.src = url;
+        modal.classList.add('open');
+      },
+      closeInfo() {
+        if (!this.isModalOpen) return;
+        this.isModalOpen = false;
+        modal.classList.remove('open');
+        modalIframe.src = 'about:blank';
+      }
+    };
 
-let dragging = false, lastX = 0, lastY = 0;
-let dragMoved = 0;
-let dragStartTime = 0;
+    closeBtn.addEventListener('click', () => app.closeInfo());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) app.closeInfo();
+    });
 
-canvas.addEventListener('pointerdown', (e) => {
-  if (app.state.mode !== 'play') return;
-  dragging = true;
-  lastX = e.clientX; lastY = e.clientY;
-  dragMoved = 0;
-  dragStartTime = performance.now();
-  try { canvas.setPointerCapture(e.pointerId); } catch(_) {}
-});
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        app.closeInfo();
+        return;
+      }
+      if (!app.isModalOpen) {
+        app.keys[e.code] = true;
+      }
+    });
 
-canvas.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  const dx = e.clientX - lastX;
-  const dy = e.clientY - lastY;
-  lastX = e.clientX; lastY = e.clientY;
-  dragMoved += Math.abs(dx) + Math.abs(dy);
+    window.addEventListener('keyup', (e) => {
+      app.keys[e.code] = false;
+    });
 
-  controls.yaw   -= dx * 0.0028;
-  controls.pitch -= dy * 0.0028;
-  controls.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, controls.pitch));
-});
+    window.addEventListener('blur', () => {
+      app.keys = {};
+    });
 
-canvas.addEventListener('pointerup', (e) => {
-  const wasClick = dragging && dragMoved < 12 && (performance.now() - dragStartTime) < 350;
-  dragging = false;
-  try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
-  if (wasClick && app.state.mode === 'play') {
-    world.attack();
-  }
-});
-canvas.addEventListener('pointercancel', () => { dragging = false; });
+    // Мобильные кнопки
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      const code = btn.dataset.key;
+      const setKey = (val) => {
+        if (!app.isModalOpen) app.keys[code] = val;
+      };
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); setKey(true); }, { passive: false });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); setKey(false); }, { passive: false });
+      btn.addEventListener('mousedown', () => setKey(true));
+      btn.addEventListener('mouseup', () => setKey(false));
+      btn.addEventListener('mouseleave', () => setKey(false));
+    });
 
-/* ============================================================
-   ИНФО-ОКНО
-   ============================================================ */
-const overlay = document.getElementById('infoOverlay');
-const iframe  = document.getElementById('infoIframe');
-const titleEl = document.getElementById('infoTitle');
+    // Хотбар переключение
+    const slots = document.querySelectorAll('.slot');
+    slots.forEach((slot, idx) => {
+      slot.addEventListener('click', () => {
+        slots.forEach(s => s.classList.remove('active'));
+        slot.classList.add('active');
+        if (worldApi && worldApi.setActiveSlot) {
+          worldApi.setActiveSlot(idx);
+        }
+      });
+    });
 
-const INFO_PAGES = {
-  zombie:   { title: 'Информация ReallyWorld', url: './info/info_zombie.html' },
-  villager: { title: 'Скоро будет',             url: './info/info_villager.html' },
-  golem:    { title: 'Скоро будет',             url: './info/info_golem.html' },
-  creeper:  { title: 'Скоро будет',             url: './info/info_creeper.html' }
-};
+    // Инициализация мира
+    const worldApi = initWorld(THREE, scene, camera, app, renderer.domElement);
 
-function openInfo(key) {
-  const page = INFO_PAGES[key];
-  if (!page) return;
-  titleEl.textContent = page.title;
-  iframe.src = page.url;
-  overlay.classList.add('visible');
-  app.state.mode = 'info';
-  dragging = false;
-}
-function closeInfo() {
-  overlay.classList.remove('visible');
-  app.state.mode = 'play';
-}
-document.getElementById('infoClose').addEventListener('click', closeInfo);
-overlay.addEventListener('pointerdown', (e) => {
-  if (e.target === overlay) closeInfo();
-});
+    document.getElementById('btn-attack').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (worldApi && worldApi.triggerAttack) worldApi.triggerAttack();
+    }, { passive: false });
 
-app.onOpenInfo = openInfo;
+    // Ресайз окна
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(1);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
-/* ============================================================
-   РЕСАЙЗ
-   ============================================================ */
-function onResize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  camera.aspect = w / Math.max(h, 1);
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(1);
-  renderer.setSize(w, h, false);
-}
-onResize();
-window.addEventListener('resize', onResize);
+    // Главный цикл
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (worldApi && worldApi.update) {
+        worldApi.update(dt);
+      }
+      renderer.render(scene, camera);
+    }
 
-/* ============================================================
-   ЦИКЛ
-   ============================================================ */
-let lastTime = performance.now();
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-  app.state.time += dt;
-
-  if (app.state.mode === 'play') {
-    camera.rotation.y = controls.yaw;
-    camera.rotation.x = controls.pitch;
-    camera.rotation.z = 0;
-    world.update(dt, app.state.time);
-  } else {
-    world.update(dt, app.state.time, true);
-  }
-
-  renderer.render(scene, camera);
-}
-requestAnimationFrame(tick);
-</script>
+    animate();
+  </script>
 </body>
 </html>
