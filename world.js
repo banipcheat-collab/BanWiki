@@ -22,7 +22,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   const textures = {
     grassTop: createPixelTexture(16, (ctx) => {
-      const shades = ['#5d9c3a', '#68ad41', '#528c32', '#73bd49'];
+      const shades = new Array('#5d9c3a', '#68ad41', '#528c32', '#73bd49');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = shades[Math.floor(hash(x, y, 1) * shades.length)];
@@ -34,8 +34,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       ctx.fillRect(0, 0, 1, 16);
     }),
     grassSide: createPixelTexture(16, (ctx) => {
-      const dirt = ['#866043', '#79553a', '#966c4c', '#694931'];
-      const grass = ['#5d9c3a', '#68ad41', '#4f8730'];
+      const dirt = new Array('#866043', '#79553a', '#966c4c', '#694931');
+      const grass = new Array('#5d9c3a', '#68ad41', '#4f8730');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           const grassDepth = 3 + Math.floor(hash(x, 0, 2) * 3);
@@ -51,7 +51,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }),
     dirt: createPixelTexture(16, (ctx) => {
-      const dirt = ['#866043', '#79553a', '#966c4c', '#694931'];
+      const dirt = new Array('#866043', '#79553a', '#966c4c', '#694931');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = dirt[Math.floor(hash(x, y, 5) * dirt.length)];
@@ -60,7 +60,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }),
     pathTop: createPixelTexture(16, (ctx) => {
-      const tones = ['#d7c187', '#c7b075', '#e3ce96', '#b8a065'];
+      const tones = new Array('#d7c187', '#c7b075', '#e3ce96', '#b8a065');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = tones[Math.floor(hash(x, y, 6) * tones.length)];
@@ -74,25 +74,25 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     cobble: createPixelTexture(16, (ctx) => {
       ctx.fillStyle = '#5c5c5c';
       ctx.fillRect(0, 0, 16, 16);
-      const stones = [
-        [1, 1, 6, 4, '#8c8c8c', '#a3a3a3'],
-        [8, 1, 7, 5, '#7a7a7a', '#969696'],
-        [1, 6, 4, 4, '#7d7d7d', '#999999'],
-        [6, 7, 5, 4, '#8f8f8f', '#ababab'],
-        [12, 7, 3, 4, '#737373', '#8c8c8c'],
-        [1, 11, 7, 4, '#858585', '#9e9e9e'],
-        [9, 12, 6, 3, '#787878', '#919191']
-      ];
-      stones.forEach(([x, y, w, h, main, hi]) => {
-        ctx.fillStyle = main;
-        ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = hi;
-        ctx.fillRect(x, y, w, 1);
-        ctx.fillRect(x, y, 1, h);
+      const stones = new Array(
+        new Array(1, 1, 6, 4, '#8c8c8c', '#a3a3a3'),
+        new Array(8, 1, 7, 5, '#7a7a7a', '#969696'),
+        new Array(1, 6, 4, 4, '#7d7d7d', '#999999'),
+        new Array(6, 7, 5, 4, '#8f8f8f', '#ababab'),
+        new Array(12, 7, 3, 4, '#737373', '#8c8c8c'),
+        new Array(1, 11, 7, 4, '#858585', '#9e9e9e'),
+        new Array(9, 12, 6, 3, '#787878', '#919191')
+      );
+      stones.forEach((s) => {
+        ctx.fillStyle = s[4];
+        ctx.fillRect(s[0], s[1], s[2], s[3]);
+        ctx.fillStyle = s[5];
+        ctx.fillRect(s[0], s[1], s[2], 1);
+        ctx.fillRect(s[0], s[1], 1, s[3]);
       });
     }),
     planks: createPixelTexture(16, (ctx) => {
-      const tones = ['#ba9156', '#ab8349', '#c79e61', '#9c763f'];
+      const tones = new Array('#ba9156', '#ab8349', '#c79e61', '#9c763f');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = tones[Math.floor(hash(x, y, 8) * tones.length)];
@@ -129,19 +129,49 @@ export function initWorld(THREE, scene, camera, app, domElement) {
         }
       });
     }),
-    door: createPixelTexture(16, (ctx) => {
-      ctx.fillStyle = '#543518';
+    // Верхняя половина настоящей двери Minecraft (с 4 окошками и петлями)
+    doorTop: createPixelTexture(16, (ctx) => {
+      ctx.fillStyle = '#8c5c2b';
       ctx.fillRect(0, 0, 16, 16);
-      ctx.fillStyle = '#85582c';
-      ctx.fillRect(1, 1, 14, 14);
+      // Тёмная рама по краям (кроме низа, где стык с нижней половиной)
       ctx.fillStyle = '#543518';
-      ctx.fillRect(3, 2, 10, 5);
-      ctx.fillRect(3, 9, 10, 5);
+      ctx.fillRect(0, 0, 16, 2);
+      ctx.fillRect(0, 0, 2, 16);
+      ctx.fillRect(14, 0, 2, 16);
+      // Окошки в верхней части двери
+      ctx.fillStyle = '#472c12';
+      ctx.fillRect(3, 3, 4, 4);
+      ctx.fillRect(9, 3, 4, 4);
+      ctx.fillRect(3, 8, 4, 4);
+      ctx.fillRect(9, 8, 4, 4);
+      ctx.fillStyle = '#a8d8ea';
+      ctx.fillRect(4, 4, 2, 2);
+      ctx.fillRect(10, 4, 2, 2);
+      ctx.fillRect(4, 9, 2, 2);
+      ctx.fillRect(10, 9, 2, 2);
+      // Поперечина и ручка у самого низа верхней створки
+      ctx.fillStyle = '#6e4720';
+      ctx.fillRect(2, 13, 12, 3);
+      ctx.fillStyle = '#3b3b3b';
+      ctx.fillRect(11, 14, 2, 2);
+      ctx.fillStyle = '#d4af37';
+      ctx.fillRect(12, 14, 1, 2);
+    }),
+    // Нижняя половина настоящей двери Minecraft (филёнка без ручки)
+    doorBottom: createPixelTexture(16, (ctx) => {
+      ctx.fillStyle = '#8c5c2b';
+      ctx.fillRect(0, 0, 16, 16);
+      ctx.fillStyle = '#543518';
+      ctx.fillRect(0, 0, 2, 16);
+      ctx.fillRect(14, 0, 2, 16);
+      ctx.fillRect(0, 14, 16, 2);
+      // Две деревянные филёнки
+      ctx.fillStyle = '#6e4720';
+      ctx.fillRect(3, 1, 10, 5);
+      ctx.fillRect(3, 8, 10, 5);
       ctx.fillStyle = '#a36e39';
-      ctx.fillRect(4, 3, 8, 3);
-      ctx.fillRect(4, 10, 8, 3);
-      ctx.fillStyle = '#f2cf5b';
-      ctx.fillRect(12, 8, 2, 2);
+      ctx.fillRect(4, 2, 8, 3);
+      ctx.fillRect(4, 9, 8, 3);
     }),
     windowGlass: createPixelTexture(16, (ctx) => {
       ctx.fillStyle = '#543518';
@@ -156,7 +186,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       ctx.fillRect(10, 10, 2, 2);
     }),
     water: createPixelTexture(16, (ctx) => {
-      const tones = ['#2a66c7', '#367ae6', '#2155ab', '#488df5'];
+      const tones = new Array('#2a66c7', '#367ae6', '#2155ab', '#488df5');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = tones[Math.floor(hash(x, y, 10) * tones.length)];
@@ -165,7 +195,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }),
     log: createPixelTexture(16, (ctx) => {
-      const tones = ['#634726', '#4f381d', '#75552f'];
+      const tones = new Array('#634726', '#4f381d', '#75552f');
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           ctx.fillStyle = (x % 4 === 0) ? '#3d2a14' : tones[Math.floor(hash(x, y, 11) * tones.length)];
@@ -194,35 +224,36 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   sunLight.shadow.bias = -0.001;
   scene.add(sunLight);
 
-  const colliders = [];
+  const colliders = new Array();
   function addCollider(minX, maxX, minZ, maxZ) {
     colliders.push({ minX, maxX, minZ, maxZ });
   }
 
   const CHUNK_HALF = 8.0;
 
-  const grassMaterials = [
+  const grassMaterials = new Array(
     new THREE.MeshLambertMaterial({ map: textures.grassSide }),
     new THREE.MeshLambertMaterial({ map: textures.grassSide }),
     new THREE.MeshLambertMaterial({ map: textures.grassTop }),
     new THREE.MeshLambertMaterial({ map: textures.dirt }),
     new THREE.MeshLambertMaterial({ map: textures.grassSide }),
     new THREE.MeshLambertMaterial({ map: textures.grassSide })
-  ];
+  );
 
-  const pathMaterials = [
+  const pathMaterials = new Array(
     new THREE.MeshLambertMaterial({ map: textures.dirt }),
     new THREE.MeshLambertMaterial({ map: textures.dirt }),
     new THREE.MeshLambertMaterial({ map: textures.pathTop }),
     new THREE.MeshLambertMaterial({ map: textures.dirt }),
     new THREE.MeshLambertMaterial({ map: textures.dirt }),
     new THREE.MeshLambertMaterial({ map: textures.dirt })
-  ];
+  );
 
   const matCobble = new THREE.MeshLambertMaterial({ map: textures.cobble });
   const matPlanks = new THREE.MeshLambertMaterial({ map: textures.planks });
   const matRoof = new THREE.MeshLambertMaterial({ map: textures.roofTile });
-  const matDoor = new THREE.MeshLambertMaterial({ map: textures.door });
+  const matDoorTop = new THREE.MeshLambertMaterial({ map: textures.doorTop });
+  const matDoorBottom = new THREE.MeshLambertMaterial({ map: textures.doorBottom });
   const matWindow = new THREE.MeshLambertMaterial({ map: textures.windowGlass });
   const matWater = new THREE.MeshLambertMaterial({ map: textures.water });
   const matLog = new THREE.MeshLambertMaterial({ map: textures.log });
@@ -304,13 +335,15 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   const banWikiSprite = buildBanWikiBanner();
   function buildWell() {
     const well = new THREE.Group();
-    const rimCoords = [
-      [-1, -1], [0, -1],
-      [-1,  0], [0,  0]
-    ];
-    rimCoords.forEach(([bx, bz]) => {
+    const rimCoords = new Array(
+      new Array(-1, -1),
+      new Array(0, -1),
+      new Array(-1, 0),
+      new Array(0, 0)
+    );
+    rimCoords.forEach((c) => {
       const base = new THREE.Mesh(boxGeo, matCobble);
-      base.position.set(bx + 0.5, 0.35, bz + 0.5);
+      base.position.set(c[0] + 0.5, 0.35, c[1] + 0.5);
       base.scale.set(1, 0.7, 1);
       base.castShadow = true;
       base.receiveShadow = true;
@@ -325,15 +358,15 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     well.add(waterMesh);
 
     const postGeo = new THREE.BoxGeometry(0.24, 1.9, 0.24);
-    const posts = [
-      [-0.86, 1.55, -0.86],
-      [ 0.86, 1.55, -0.86],
-      [-0.86, 1.55,  0.86],
-      [ 0.86, 1.55,  0.86]
-    ];
-    posts.forEach(([px, py, pz]) => {
+    const posts = new Array(
+      new Array(-0.86, 1.55, -0.86),
+      new Array(0.86, 1.55, -0.86),
+      new Array(-0.86, 1.55, 0.86),
+      new Array(0.86, 1.55, 0.86)
+    );
+    posts.forEach((p) => {
       const post = new THREE.Mesh(postGeo, matLog);
-      post.position.set(px, py, pz);
+      post.position.set(p[0], p[1], p[2]);
       post.castShadow = true;
       well.add(post);
     });
@@ -386,7 +419,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
           let mat = isCorner ? matLog : matPlanks;
 
           if (x === doorPos.x && z === doorPos.z) {
-            mat = matDoor;
+            mat = (y === 2) ? matDoorTop : matDoorBottom;
           } else if (y === 2 && x === winPos.x && z === winPos.z) {
             mat = matWindow;
           }
@@ -400,7 +433,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }
 
-    const frontBackZ = [0, dLen - 1];
+    const frontBackZ = new Array(0, dLen - 1);
     for (let i = 0; i < frontBackZ.length; i++) {
       const z = frontBackZ[i];
       for (let x = 1; x <= 2; x++) {
@@ -456,10 +489,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   buildHouse(-7,  3, 'north');
   buildHouse( 3,  3, 'north');
 
+  // 3D Алмазный меч от первого лица как в Minecraft
   const swordPivot = new THREE.Group();
   const swordVoxelGroup = new THREE.Group();
 
-  const swordGrid = [
+  const swordGrid = new Array(
     '.............OOO',
     '............OLCO',
     '...........OLCDO',
@@ -476,7 +510,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     '.HWW...GG.......',
     'GGG.............',
     'GBG.............'
-  ];
+  );
 
   const swordColorMap = {
     'O': 0x0e3f44,
@@ -489,8 +523,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     'H': 0x493615
   };
 
-  const pixelSize = 0.042;
-  const pixelGeo = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize * 1.1);
+  const pixelSize = 0.036;
+  const pixelGeo = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize * 0.9);
   const matCache = {};
 
   for (let y = 0; y < 16; y++) {
@@ -502,110 +536,221 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
       const voxel = new THREE.Mesh(pixelGeo, matCache[ch]);
       voxel.position.set(
-        (x - 2) * pixelSize,
-        (14 - y) * pixelSize,
+        (x - 3) * pixelSize,
+        (13 - y) * pixelSize,
         0
       );
       swordVoxelGroup.add(voxel);
     }
   }
 
-  swordVoxelGroup.rotation.set(0.12, -0.65, 0.18);
+  // Классический наклон меча в правой руке в Minecraft (лезвием вперёд и вверх)
+  swordVoxelGroup.rotation.set(0.18, -1.25, 0.32);
   swordPivot.add(swordVoxelGroup);
-  swordPivot.position.set(0.46, -0.36, -0.65);
+  swordPivot.position.set(0.52, -0.34, -0.62);
   camera.add(swordPivot);
   scene.add(camera);
+  // Детализированные текстуры мобов 16x16
   function createFaceTexture(type) {
-    return createPixelTexture(8, (ctx) => {
+    return createPixelTexture(16, (ctx) => {
       if (type === 'zombie') {
-        const bg = ['#4d7c3f', '#588c48', '#416b34', '#639952'];
-        for (let y = 0; y < 8; y++) {
-          for (let x = 0; x < 8; x++) {
+        const bg = new Array('#4f7e40', '#5a8f49', '#436e36', '#659e53', '#3b612f');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             ctx.fillStyle = bg[Math.floor(hash(x, y, 41) * bg.length)];
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        ctx.fillStyle = '#141414';
-        ctx.fillRect(1, 3, 2, 2);
-        ctx.fillRect(5, 3, 2, 2);
+        // Тёмная тень над бровями
+        ctx.fillStyle = '#335428';
+        ctx.fillRect(2, 5, 4, 1);
+        ctx.fillRect(10, 5, 4, 1);
+        // Глазницы + красные глаза 2x2
+        ctx.fillStyle = '#181818';
+        ctx.fillRect(2, 6, 4, 2);
+        ctx.fillRect(10, 6, 4, 2);
         ctx.fillStyle = '#ff2424';
-        ctx.fillRect(1, 3, 2, 1);
-        ctx.fillRect(5, 3, 2, 1);
-        ctx.fillStyle = '#385c2d';
-        ctx.fillRect(3, 5, 2, 1);
-        ctx.fillRect(2, 6, 4, 1);
+        ctx.fillRect(3, 6, 2, 2);
+        ctx.fillRect(11, 6, 2, 2);
+        // Нос и рот
+        ctx.fillStyle = '#36592b';
+        ctx.fillRect(6, 9, 4, 2);
+        ctx.fillStyle = '#294520';
+        ctx.fillRect(5, 12, 6, 2);
       } else if (type === 'creeper') {
-        const bg = ['#41a832', '#52c240', '#348c27', '#63d450', '#2b7820'];
-        for (let y = 0; y < 8; y++) {
-          for (let x = 0; x < 8; x++) {
+        const bg = new Array('#3ea32f', '#4ec43d', '#318725', '#61d94e', '#28701d', '#73e861');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             ctx.fillStyle = bg[Math.floor(hash(x, y, 42) * bg.length)];
             ctx.fillRect(x, y, 1, 1);
           }
         }
+        // Глаза крипера (4x4 с красными зрачками 2x2 по заданию)
+        ctx.fillStyle = '#0d0d0d';
+        ctx.fillRect(2, 4, 4, 4);
+        ctx.fillRect(10, 4, 4, 4);
         ctx.fillStyle = '#ff1e1e';
-        ctx.fillRect(1, 2, 2, 2);
-        ctx.fillRect(5, 2, 2, 2);
-        ctx.fillStyle = '#111111';
-        ctx.fillRect(3, 4, 2, 1);
-        ctx.fillRect(2, 5, 4, 2);
-        ctx.fillRect(2, 7, 1, 1);
-        ctx.fillRect(5, 7, 1, 1);
+        ctx.fillRect(3, 5, 2, 2);
+        ctx.fillRect(11, 5, 2, 2);
+        // Классический грустный рот крипера
+        ctx.fillStyle = '#0d0d0d';
+        ctx.fillRect(6, 8, 4, 2);
+        ctx.fillRect(4, 10, 8, 4);
+        ctx.fillRect(4, 14, 2, 2);
+        ctx.fillRect(10, 14, 2, 2);
       } else if (type === 'villager') {
-        const bg = ['#c89b7b', '#ba8d6e', '#d4a686'];
-        for (let y = 0; y < 8; y++) {
-          for (let x = 0; x < 8; x++) {
+        const bg = new Array('#c99c7b', '#ba8d6e', '#d6a887', '#ad8062');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             ctx.fillStyle = bg[Math.floor(hash(x, y, 43) * bg.length)];
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        ctx.fillStyle = '#4a321f';
-        ctx.fillRect(1, 3, 6, 1);
+        // Складки на лбу
+        ctx.fillStyle = '#9e7254';
+        ctx.fillRect(3, 3, 10, 1);
+        // Сросшаяся бровь
+        ctx.fillStyle = '#472f1c';
+        ctx.fillRect(2, 6, 12, 2);
+        // Глаза жителя (белок + зелёно-тёмный зрачок)
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(1, 4, 2, 1);
-        ctx.fillRect(5, 4, 2, 1);
-        ctx.fillStyle = '#26170d';
-        ctx.fillRect(2, 4, 1, 1);
-        ctx.fillRect(5, 4, 1, 1);
+        ctx.fillRect(2, 8, 4, 2);
+        ctx.fillRect(10, 8, 4, 2);
+        ctx.fillStyle = '#1f140c';
+        ctx.fillRect(4, 8, 2, 2);
+        ctx.fillRect(10, 8, 2, 2);
       } else if (type === 'golem') {
-        const bg = ['#cfcfcf', '#bdbdbd', '#dedede', '#aba9a4'];
-        for (let y = 0; y < 8; y++) {
-          for (let x = 0; x < 8; x++) {
+        const bg = new Array('#d4d4d4', '#c2c2c2', '#e3e3e3', '#b3b0aa');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             ctx.fillStyle = bg[Math.floor(hash(x, y, 44) * bg.length)];
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        ctx.fillStyle = '#8f8f8f';
-        ctx.fillRect(1, 3, 6, 1);
+        // Трещины на лице голема
+        ctx.fillStyle = '#8c8c8c';
+        ctx.fillRect(2, 1, 1, 4);
+        ctx.fillRect(13, 10, 1, 5);
+        // Надбровная дуга
+        ctx.fillStyle = '#858585';
+        ctx.fillRect(2, 6, 12, 2);
+        // Голубые светящиеся глаза
+        ctx.fillStyle = '#1e1e1e';
+        ctx.fillRect(2, 8, 4, 2);
+        ctx.fillRect(10, 8, 4, 2);
         ctx.fillStyle = '#29b6f6';
-        ctx.fillRect(1, 4, 2, 1);
-        ctx.fillRect(5, 4, 2, 1);
-        ctx.fillStyle = '#4e8a35';
-        ctx.fillRect(6, 0, 2, 3);
+        ctx.fillRect(3, 8, 2, 2);
+        ctx.fillRect(11, 8, 2, 2);
+        // Лиана на голове
+        ctx.fillStyle = '#4a8532';
+        ctx.fillRect(12, 0, 3, 5);
+        ctx.fillStyle = '#63ad45';
+        ctx.fillRect(13, 1, 1, 3);
       }
     });
   }
 
-  function createNoiseTex(colors, seed, withVine = false) {
+  function createDetailedBodyTex(style) {
     return createPixelTexture(16, (ctx) => {
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          ctx.fillStyle = colors[Math.floor(hash(x, y, seed) * colors.length)];
-          ctx.fillRect(x, y, 1, 1);
+      if (style === 'zombieSkin') {
+        const c = new Array('#4f7e40', '#5a8f49', '#436e36', '#659e53');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 51) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
         }
-      }
-      if (withVine) {
-        ctx.fillStyle = '#4c8c32';
-        ctx.fillRect(3, 1, 2, 9);
-        ctx.fillRect(4, 5, 3, 4);
-        ctx.fillStyle = '#63ad45';
-        ctx.fillRect(3, 2, 1, 5);
+      } else if (style === 'zombieShirt') {
+        const c = new Array('#298a80', '#21736a', '#32a195', '#1b5e57');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 52) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        // Воротник и потёртости рубашки
+        ctx.fillStyle = '#4f7e40';
+        ctx.fillRect(5, 0, 6, 2);
+        ctx.fillStyle = '#174f49';
+        ctx.fillRect(2, 11, 3, 3);
+        ctx.fillRect(11, 7, 2, 4);
+      } else if (style === 'zombiePants') {
+        const c = new Array('#3a3e8a', '#2f3373', '#454aa1', '#26295e');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 53) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        ctx.fillStyle = '#242424';
+        ctx.fillRect(0, 14, 16, 2);
+      } else if (style === 'creeperBody') {
+        const c = new Array('#3ea32f', '#4ec43d', '#318725', '#61d94e', '#28701d', '#73e861');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 61) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        // Тёмные коготки на лапах
+        ctx.fillStyle = '#183b12';
+        ctx.fillRect(1, 14, 3, 2);
+        ctx.fillRect(6, 14, 4, 2);
+        ctx.fillRect(12, 14, 3, 2);
+      } else if (style === 'villagerSkin') {
+        const c = new Array('#c99c7b', '#ba8d6e', '#d6a887', '#ad8062');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 71) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      } else if (style === 'villagerRobe') {
+        const c = new Array('#6e4627', '#5c391f', '#80522e', '#4d2f19');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 72) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        // Вертикальные складки и пояс жителя
+        ctx.fillStyle = '#422714';
+        ctx.fillRect(4, 0, 1, 16);
+        ctx.fillRect(11, 0, 1, 16);
+        ctx.fillStyle = '#331d0e';
+        ctx.fillRect(0, 10, 16, 2);
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(7, 10, 2, 2);
+      } else if (style === 'golemIron' || style === 'golemChest') {
+        const c = new Array('#d4d4d4', '#c2c2c2', '#e3e3e3', '#b3b0aa');
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            ctx.fillStyle = c[Math.floor(hash(x, y, 81) * c.length)];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        // Швы железных пластин
+        ctx.fillStyle = '#8f8f8f';
+        ctx.fillRect(0, 0, 16, 1);
+        ctx.fillRect(0, 15, 16, 1);
+        ctx.fillRect(0, 0, 1, 16);
+        ctx.fillRect(15, 0, 1, 16);
+        if (style === 'golemChest') {
+          ctx.fillStyle = '#4a8532';
+          ctx.fillRect(3, 1, 2, 10);
+          ctx.fillRect(4, 5, 3, 5);
+          ctx.fillStyle = '#63ad45';
+          ctx.fillRect(3, 2, 1, 6);
+          ctx.fillStyle = '#e53935';
+          ctx.fillRect(5, 8, 2, 2);
+        }
       }
     });
   }
 
   function createHeartTexture() {
     return createPixelTexture(8, (ctx) => {
-      const grid = [
+      const grid = new Array(
         '.RR..RR.',
         'RRRRRRRR',
         'RWRRRRRR',
@@ -614,7 +759,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
         '..RRRR..',
         '...RR...',
         '........'
-      ];
+      );
       for (let y = 0; y < 8; y++) {
         for (let x = 0; x < 8; x++) {
           const c = grid[y][x];
@@ -683,8 +828,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return sprite;
   }
 
-  const mobs = [];
-  const mobHitboxes = [];
+  const mobs = new Array();
+  const mobHitboxes = new Array();
   function spawnMob(config) {
     const root = new THREE.Group();
     root.position.set(config.x, 0, config.z);
@@ -695,7 +840,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     bodyGroup.scale.setScalar(scale);
     root.add(bodyGroup);
 
-    const materialsList = [];
+    const materialsList = new Array();
     function regMat(tex) {
       const m = new THREE.MeshLambertMaterial({ map: tex });
       materialsList.push(m);
@@ -706,13 +851,13 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     let topY = 2.0;
 
     if (config.type === 'zombie') {
-      const skinMat = regMat(createNoiseTex(['#4d7c3f', '#588c48', '#416b34'], 51));
-      const shirtMat = regMat(createNoiseTex(['#2a8c82', '#23756d', '#32a196'], 52));
-      const pantsMat = regMat(createNoiseTex(['#3b3f8c', '#303475', '#464ba3'], 53));
+      const skinMat = regMat(createDetailedBodyTex('zombieSkin'));
+      const shirtMat = regMat(createDetailedBodyTex('zombieShirt'));
+      const pantsMat = regMat(createDetailedBodyTex('zombiePants'));
 
       const head = new THREE.Mesh(
         new THREE.BoxGeometry(0.5, 0.5, 0.5),
-        [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]
+        new Array(skinMat, skinMat, skinMat, skinMat, faceMat, skinMat)
       );
       head.position.set(0, 1.75, 0);
       head.castShadow = true;
@@ -745,10 +890,10 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       topY = 2.05;
 
     } else if (config.type === 'creeper') {
-      const skinMat = regMat(createNoiseTex(['#41a832', '#52c240', '#348c27', '#63d450'], 61));
+      const skinMat = regMat(createDetailedBodyTex('creeperBody'));
       const head = new THREE.Mesh(
         new THREE.BoxGeometry(0.5, 0.5, 0.5),
-        [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]
+        new Array(skinMat, skinMat, skinMat, skinMat, faceMat, skinMat)
       );
       head.position.set(0, 1.5, 0);
       head.castShadow = true;
@@ -760,28 +905,27 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       bodyGroup.add(torso);
 
       const footGeo = new THREE.BoxGeometry(0.24, 0.4, 0.26);
-      const feetCoords = [
-        [-0.13, 0.2,  0.22],
-        [ 0.13, 0.2,  0.22],
-        [-0.13, 0.2, -0.22],
-        [ 0.13, 0.2, -0.22]
-      ];
-      feetCoords.forEach(([fx, fy, fz]) => {
+      const feetCoords = new Array(
+        new Array(-0.13, 0.2, 0.22),
+        new Array(0.13, 0.2, 0.22),
+        new Array(-0.13, 0.2, -0.22),
+        new Array(0.13, 0.2, -0.22)
+      );
+      feetCoords.forEach((f) => {
         const foot = new THREE.Mesh(footGeo, skinMat);
-        foot.position.set(fx, fy, fz);
+        foot.position.set(f[0], f[1], f[2]);
         foot.castShadow = true;
         bodyGroup.add(foot);
       });
       topY = 1.8;
 
     } else if (config.type === 'villager') {
-      const skinMat = regMat(createNoiseTex(['#c89b7b', '#ba8d6e', '#d4a686'], 71));
-      const robeMat = regMat(createNoiseTex(['#6b4426', '#59371e', '#7d502d'], 72));
-      const beltMat = regMat(createNoiseTex(['#3b2312', '#4a2d18'], 73));
+      const skinMat = regMat(createDetailedBodyTex('villagerSkin'));
+      const robeMat = regMat(createDetailedBodyTex('villagerRobe'));
 
       const head = new THREE.Mesh(
         new THREE.BoxGeometry(0.5, 0.62, 0.5),
-        [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]
+        new Array(skinMat, skinMat, skinMat, skinMat, faceMat, skinMat)
       );
       head.position.set(0, 1.81, 0);
       head.castShadow = true;
@@ -792,15 +936,10 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       nose.castShadow = true;
       bodyGroup.add(nose);
 
-      const robe = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.15, 0.34), robeMat);
-      robe.position.set(0, 0.92, 0);
+      const robe = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.5, 0.34), robeMat);
+      robe.position.set(0, 0.75, 0);
       robe.castShadow = true;
       bodyGroup.add(robe);
-
-      const hem = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.35, 0.34), beltMat);
-      hem.position.set(0, 0.175, 0);
-      hem.castShadow = true;
-      bodyGroup.add(hem);
 
       const sideArmGeo = new THREE.BoxGeometry(0.22, 0.46, 0.22);
       const lArm = new THREE.Mesh(sideArmGeo, robeMat);
@@ -819,13 +958,12 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       topY = 2.15;
 
     } else if (config.type === 'golem') {
-      const ironMat = regMat(createNoiseTex(['#cfcfcf', '#bdbdbd', '#dedede', '#b0aeaa'], 81));
-      const chestMat = regMat(createNoiseTex(['#cfcfcf', '#bdbdbd', '#dedede', '#b0aeaa'], 82, true));
-      const waistMat = regMat(createNoiseTex(['#9e9e9e', '#8c8c8c', '#ababab'], 83));
+      const ironMat = regMat(createDetailedBodyTex('golemIron'));
+      const chestMat = regMat(createDetailedBodyTex('golemChest'));
 
       const head = new THREE.Mesh(
         new THREE.BoxGeometry(0.46, 0.56, 0.46),
-        [ironMat, ironMat, ironMat, ironMat, faceMat, ironMat]
+        new Array(ironMat, ironMat, ironMat, ironMat, faceMat, ironMat)
       );
       head.position.set(0, 1.98, 0.06);
       head.castShadow = true;
@@ -838,13 +976,13 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
       const chest = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.72, 0.55),
-        [ironMat, ironMat, ironMat, ironMat, chestMat, ironMat]
+        new Array(ironMat, ironMat, ironMat, ironMat, chestMat, ironMat)
       );
       chest.position.set(0, 1.36, 0);
       chest.castShadow = true;
       bodyGroup.add(chest);
 
-      const waist = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.32, 0.36), waistMat);
+      const waist = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.32, 0.36), ironMat);
       waist.position.set(0, 0.84, 0);
       waist.castShadow = true;
       bodyGroup.add(waist);
@@ -952,52 +1090,65 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     url: 'info/info_creeper.html'
   });
 
+  // Игрок: позиция, прыжок, обзор мышью без зажатия (Pointer Lock)
   const player = {
-    pos: new THREE.Vector3(0.0, 1.62, 6.4),
+    pos: new THREE.Vector3(0.0, 0.0, 6.4),
+    eyeHeight: 1.62,
+    velY: 0,
+    onGround: true,
     yaw: 0,
     pitch: 0,
     radius: 0.34,
     speed: 4.6
   };
-  camera.position.copy(player.pos);
+  camera.position.set(player.pos.x, player.pos.y + player.eyeHeight, player.pos.z);
 
   let isDragging = false;
-  let dragDistance = 0;
   let prevX = 0;
   let prevY = 0;
 
   domElement.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || app.isModalOpen) return;
+
+    // Если курсор ещё не захвачен — захватываем его и совершаем удар
+    if (document.pointerLockElement !== domElement && !app.cursorUnlocked && domElement.requestPointerLock) {
+      domElement.requestPointerLock();
+    }
+    triggerAttack();
+
     isDragging = true;
-    dragDistance = 0;
     prevX = e.clientX;
     prevY = e.clientY;
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (!isDragging || app.isModalOpen) return;
-    const dx = e.clientX - prevX;
-    const dy = e.clientY - prevY;
-    prevX = e.clientX;
-    prevY = e.clientY;
-    dragDistance += Math.abs(dx) + Math.abs(dy);
+    if (app.isModalOpen) return;
 
-    const sens = 0.0042;
-    player.yaw -= dx * sens;
-    player.pitch -= dy * sens;
+    if (document.pointerLockElement === domElement) {
+      const sens = 0.0024;
+      player.yaw -= (e.movementX || 0) * sens;
+      player.pitch -= (e.movementY || 0) * sens;
+    } else if (isDragging) {
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      const sens = 0.0042;
+      player.yaw -= dx * sens;
+      player.pitch -= dy * sens;
+    }
+
     const limit = Math.PI / 2 - 0.05;
     player.pitch = Math.max(-limit, Math.min(limit, player.pitch));
   });
 
-  window.addEventListener('mouseup', (e) => {
-    if (e.button !== 0) return;
-    if (isDragging && dragDistance < 8 && !app.isModalOpen) {
-      triggerAttack();
-    }
+  window.addEventListener('mouseup', () => {
     isDragging = false;
   });
 
+  // Сенсорное управление
   let touchId = null;
+  let dragDistance = 0;
   domElement.addEventListener('touchstart', (e) => {
     if (app.isModalOpen || touchId !== null) return;
     const t = e.changedTouches[0];
@@ -1037,6 +1188,14 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }
   });
+
+  function triggerJump() {
+    if (app.isModalOpen) return;
+    if (player.onGround) {
+      player.velY = 7.4;
+      player.onGround = false;
+    }
+  }
 
   function checkCollision(nx, nz) {
     const r = player.radius;
@@ -1094,6 +1253,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       if (app.keys['KeyS'] || app.keys['ArrowDown']) forward -= 1;
       if (app.keys['KeyA'] || app.keys['ArrowLeft']) strafe -= 1;
       if (app.keys['KeyD'] || app.keys['ArrowRight']) strafe += 1;
+      if (app.keys['Space']) triggerJump();
     }
 
     const moving = (forward !== 0 || strafe !== 0);
@@ -1114,40 +1274,60 @@ export function initWorld(THREE, scene, camera, app, domElement) {
         player.pos.z += vz;
       }
 
-      bobTime += dt * 10;
+      if (player.onGround) {
+        bobTime += dt * 10;
+      }
     } else {
       bobTime += dt * 2.2;
     }
 
-    const headBob = moving ? Math.sin(bobTime) * 0.045 : 0;
-    camera.position.set(player.pos.x, player.pos.y + headBob, player.pos.z);
+    // Физика прыжка и гравитации
+    if (!player.onGround || player.pos.y > 0) {
+      player.velY -= 21.0 * dt;
+      player.pos.y += player.velY * dt;
+      if (player.pos.y <= 0) {
+        player.pos.y = 0;
+        player.velY = 0;
+        player.onGround = true;
+      }
+    }
 
-    const idleSwayX = Math.cos(bobTime * 0.5) * (moving ? 0.022 : 0.008);
-    const idleSwayY = Math.abs(Math.sin(bobTime * 0.5)) * (moving ? 0.025 : 0.008);
+    const headBob = (moving && player.onGround) ? Math.sin(bobTime) * 0.045 : 0;
+    camera.position.set(player.pos.x, player.pos.y + player.eyeHeight + headBob, player.pos.z);
+
+    // Покачивание и взмах меча как в Minecraft
+    const idleSwayX = Math.cos(bobTime * 0.5) * (moving ? 0.024 : 0.008);
+    const idleSwayY = Math.abs(Math.sin(bobTime * 0.5)) * (moving ? 0.026 : 0.008);
 
     let swingRotX = 0;
     let swingRotY = 0;
+    let swingRotZ = 0;
+    let swingPosX = 0;
+    let swingPosY = 0;
     let swingPosZ = 0;
 
     if (isSwinging) {
-      swingTime += dt * 5.2;
+      swingTime += dt * 5.8;
       if (swingTime >= 1) {
         isSwinging = false;
         swingTime = 0;
       } else {
         const s = Math.sin(swingTime * Math.PI);
-        swingRotX = -s * 1.15;
-        swingRotY = s * 0.45;
+        swingRotX = -s * 1.1;
+        swingRotY = s * 0.55;
+        swingRotZ = s * 0.45;
+        swingPosX = -s * 0.16;
+        swingPosY = -s * 0.08;
         swingPosZ = -s * 0.14;
       }
     }
 
     swordPivot.position.set(
-      0.46 + idleSwayX,
-      -0.36 - idleSwayY,
-      -0.65 + swingPosZ
+      0.52 + idleSwayX + swingPosX,
+      -0.34 - idleSwayY + swingPosY,
+      -0.62 + swingPosZ
     );
-    swordPivot.rotation.set(swingRotX, swingRotY, 0);
+    swordPivot.rotation.set(swingRotX, swingRotY, swingRotZ);
 
     const now = performance.now() * 0.002;
     if (banWikiSprite) {
@@ -1187,6 +1367,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   return {
     update,
     triggerAttack,
+    triggerJump,
     setActiveSlot
   };
 }
