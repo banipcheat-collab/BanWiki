@@ -195,7 +195,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   sunLight.shadow.bias = -0.001;
   scene.add(sunLight);
 
-  const colliders = new Array();
+  const colliders = [];
   function addCollider(minX, maxX, minZ, maxZ) {
     colliders.push({ minX, maxX, minZ, maxZ });
   }
@@ -230,7 +230,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 
-  // Земля 16x16 + дорожка-крест
   const groundGroup = new THREE.Group();
   for (let gx = -8; gx < 8; gx++) {
     for (let gz = -8; gz < 8; gz++) {
@@ -243,7 +242,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   }
   scene.add(groundGroup);
 
-  // Большой 3D-логотип "BanWiki" в красно-чёрном стиле Minecraft над центром деревни
   function buildBanWikiBanner() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -265,19 +263,16 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
 
-    // Глубокая чёрная объёмная тень снизу
     for (let offset = 10; offset >= 1; offset--) {
       ctx.fillStyle = '#0d0000';
       ctx.fillText(text, cx + offset * 0.5, cy + offset);
     }
 
-    // Толстая чёрная обводка
     ctx.lineWidth = 14;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#0a0a0a';
     ctx.strokeText(text, cx, cy);
 
-    // Красно-чёрный градиент заливки
     const grad = ctx.createLinearGradient(0, cy - fontSize * 0.45, 0, cy + fontSize * 0.45);
     grad.addColorStop(0.0, '#ff3b3b');
     grad.addColorStop(0.55, '#c91414');
@@ -285,7 +280,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     ctx.fillStyle = grad;
     ctx.fillText(text, cx, cy);
 
-    // Тонкий светло-красный верхний блик
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#ff8080';
     ctx.strokeText(text, cx, cy - 1);
