@@ -17,48 +17,47 @@
     image-rendering:pixelated;
   }
 
-  /* Прицел (пиксельный) */
+  /* Прицел (пиксельный, как в Minecraft) */
   #crosshair{
-    position:fixed;top:50%;left:50%;width:16px;height:16px;z-index:10;
+    position:fixed;top:50%;left:50%;width:18px;height:18px;z-index:10;
     transform:translate(-50%,-50%);pointer-events:none;
     image-rendering:pixelated;
   }
   #crosshair::before,#crosshair::after{
     content:'';position:absolute;background:#ffffff;
-    box-shadow:0 0 0 1px rgba(0,0,0,.85);
+    box-shadow:0 0 0 1px rgba(0,0,0,.9);
   }
   #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
   #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
 
   /* Хотбар в стиле Minecraft */
   #hotbar{
-    position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
-    z-index:10;display:flex;gap:2px;padding:3px;
-    background:rgba(30,30,36,.78);
-    border:2px solid #2b2b33;
-    box-shadow:0 0 0 2px #0e0e12, 0 8px 26px rgba(0,0,0,.7);
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+    z-index:10;display:flex;gap:0;padding:2px;
+    background:#2b2b33;
+    border:2px solid #1a1a1f;
+    box-shadow:0 0 0 2px #0a0a0d, 0 10px 28px rgba(0,0,0,.7);
     image-rendering:pixelated;
     pointer-events:none;
   }
   .slot{
-    width:54px;height:54px;position:relative;
-    background:#4a4a54;
-    border:2px solid #2a2a32;
-    box-shadow:inset 2px 2px 0 rgba(255,255,255,.08), inset -2px -2px 0 rgba(0,0,0,.35);
+    width:56px;height:56px;position:relative;
+    background:#8b8b8b;
+    border:2px solid #373737;
+    box-shadow:inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555555;
     display:flex;align-items:center;justify-content:center;
   }
   .slot.active{
     border-color:#ffffff;
-    box-shadow:0 0 0 2px #b9b9c4, inset 0 0 0 2px rgba(255,255,255,.28);
-    background:#5c5c66;
+    box-shadow:0 0 0 2px #ffffff, inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555555;
   }
   .slot .num{
-    position:absolute;top:2px;left:4px;font-size:10px;color:#e6e6ee;
-    font-weight:800;text-shadow:2px 2px 0 #000;font-family:monospace;
+    position:absolute;top:2px;left:4px;font-size:10px;color:#ffffff;
+    font-weight:800;text-shadow:2px 2px 0 #000000;font-family:monospace;
   }
   .slot .icon{
     width:36px;height:36px;image-rendering:pixelated;
-    filter:drop-shadow(2px 2px 0 rgba(0,0,0,.55));
+    filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5));
   }
 
   /* Инфо-окно */
@@ -72,17 +71,18 @@
 
   #infoFrame{
     width:min(720px,96vw);height:min(560px,88vh);
-    border:3px solid #6a6a78;border-radius:4px;overflow:hidden;
+    border:3px solid #6a6a78;border-radius:0;overflow:hidden;
     background:#101014;
     box-shadow:0 0 40px rgba(0,0,0,.8), inset 0 0 0 2px #2a2a32;
     transform:scale(.92);transition:transform .35s cubic-bezier(.16,1,.3,1);
     display:flex;flex-direction:column;
+    image-rendering:pixelated;
   }
   #infoOverlay.visible #infoFrame{transform:scale(1);}
 
   #infoHeader{
     display:flex;align-items:center;justify-content:space-between;
-    padding:10px 14px;background:linear-gradient(180deg,#3a3a46,#24242c);
+    padding:10px 14px;background:#3a3a46;
     border-bottom:3px solid #16161c;
   }
   #infoHeader .t{
@@ -92,7 +92,7 @@
   #infoClose{
     border:0;outline:0;cursor:pointer;font-family:inherit;
     background:#5a5a68;color:#fff;font-weight:800;
-    width:32px;height:32px;border-radius:2px;font-size:16px;
+    width:32px;height:32px;border-radius:0;font-size:16px;
     box-shadow:inset 2px 2px 0 rgba(255,255,255,.15), inset -2px -2px 0 rgba(0,0,0,.4);
   }
   #infoClose:hover{background:#7a7a8a;}
@@ -102,7 +102,7 @@
   #hint{
     position:fixed;top:14px;left:14px;z-index:10;
     font-size:12px;letter-spacing:.1em;text-transform:uppercase;
-    color:rgba(220,235,255,.7);pointer-events:none;
+    color:rgba(220,235,255,.75);pointer-events:none;
     text-shadow:2px 2px 0 rgba(0,0,0,.85);
     font-family:monospace;
   }
@@ -145,7 +145,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { initWorld } from './world.js?v=3';
+import { initWorld } from './world.js?v=4';
 
 /* ============================================================
    СОСТОЯНИЕ
@@ -159,7 +159,7 @@ const app = {
 window.app = app;
 
 /* ============================================================
-   ПИКСЕЛЬНАЯ ИКОНКА АЛМАЗНОГО МЕЧА (16×16)
+   ПИКСЕЛЬНАЯ ИКОНКА АЛМАЗНОГО МЕЧА (16×16, Minecraft-стиль)
    ============================================================ */
 (function makeSwordIcon() {
   const c = document.createElement('canvas');
@@ -167,18 +167,17 @@ window.app = app;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
 
-  // Сетка: рукоять (коричневая), гарда (голубая), клинок (алмазный)
   const P = (px, py, col) => { x.fillStyle = col; x.fillRect(px, py, 1, 1); };
 
-  // Рукоять (снизу-слева)
-  P(3, 13, '#5a3418'); P(4, 12, '#6b3f1d'); P(5, 11, '#6b3f1d'); P(6, 10, '#6b3f1d');
-  P(4, 13, '#3f240f'); P(5, 12, '#3f240f');
+  // Рукоять (коричневая, снизу-слева)
+  P(3, 13, '#4a2a12'); P(4, 12, '#6b3f1d'); P(5, 11, '#6b3f1d'); P(6, 10, '#6b3f1d');
+  P(4, 13, '#3a1f0c'); P(5, 12, '#3a1f0c');
 
   // Гарда (голубая)
   P(2, 11, '#2fa8ff'); P(3, 11, '#2fa8ff'); P(4, 11, '#1d7fe0');
   P(5, 10, '#1d7fe0'); P(6, 9, '#2fa8ff'); P(7, 8, '#2fa8ff');
 
-  // Клинок (алмазный, по диагонали вверх-вправо)
+  // Клинок (алмазный, диагональ вверх-вправо)
   const blade = [
     [5, 9], [6, 8], [7, 7], [8, 6], [9, 5], [10, 4], [11, 3]
   ];
@@ -187,12 +186,9 @@ window.app = app;
     P(bx + 1, by, '#4fc4e8');
     P(bx, by - 1, '#bdf6ff');
   }
-  // Острие
   P(12, 2, '#e8fbff');
   P(11, 2, '#bdf6ff');
   P(12, 3, '#4fc4e8');
-
-  // Тёмная грань для объёма
   P(8, 5, '#2b8fb8'); P(9, 4, '#2b8fb8'); P(10, 3, '#2b8fb8');
 
   document.getElementById('swordIcon').src = c.toDataURL();
