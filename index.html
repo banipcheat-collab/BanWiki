@@ -34,7 +34,6 @@
       cursor: grabbing;
     }
 
-    /* Прицел */
     #crosshair {
       position: fixed;
       top: 50%;
@@ -72,7 +71,6 @@
       height: 22px;
     }
 
-    /* Подсказка управления */
     #hud-hint {
       position: fixed;
       top: 12px;
@@ -87,7 +85,6 @@
       pointer-events: none;
       text-shadow: 2px 2px 0 #000;
     }
-    /* Хотбар */
     #hotbar {
       position: fixed;
       bottom: 18px;
@@ -146,7 +143,6 @@
       image-rendering: pixelated;
     }
 
-    /* Модальное окно Minecraft */
     #info-modal {
       position: fixed;
       inset: 0;
@@ -237,7 +233,6 @@
       background: #1a1a1a;
     }
 
-    /* Мобильные кнопки управления */
     #mobile-controls {
       display: none;
       position: fixed;
@@ -301,14 +296,6 @@
       }
     }
   </style>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-      }
-    }
-  </script>
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -355,10 +342,10 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'three';
-    import { initWorld } from './world.js?v=1';
+    const threeUrl = ['https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js'].join('/');
+    const THREE = await import(threeUrl);
+    const { initWorld } = await import('./world.js?v=4');
 
-    // Отрисовка пиксельной 16x16 иконки алмазного меча в хотбар
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
       const ctx = canvas.getContext('2d');
@@ -408,7 +395,6 @@
     }
 
     drawSwordIcon();
-    // Настройка сцены и рендера без сглаживания
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87b8e8);
@@ -432,7 +418,6 @@
     renderer.shadowMap.type = THREE.BasicShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Модальное окно и управление интерфейсом
     const modal = document.getElementById('info-modal');
     const modalTitle = document.getElementById('mc-title');
     const modalIframe = document.getElementById('mc-iframe');
@@ -479,7 +464,6 @@
       app.keys = {};
     });
 
-    // Мобильные кнопки
     document.querySelectorAll('[data-key]').forEach((btn) => {
       const code = btn.dataset.key;
       const setKey = (val) => {
@@ -492,7 +476,6 @@
       btn.addEventListener('mouseleave', () => setKey(false));
     });
 
-    // Хотбар переключение
     const slots = document.querySelectorAll('.slot');
     slots.forEach((slot, idx) => {
       slot.addEventListener('click', () => {
@@ -504,7 +487,6 @@
       });
     });
 
-    // Инициализация мира
     const worldApi = initWorld(THREE, scene, camera, app, renderer.domElement);
 
     document.getElementById('btn-attack').addEventListener('touchstart', (e) => {
@@ -512,7 +494,6 @@
       if (worldApi && worldApi.triggerAttack) worldApi.triggerAttack();
     }, { passive: false });
 
-    // Ресайз окна
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -520,7 +501,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Главный цикл
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
