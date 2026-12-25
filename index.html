@@ -5,282 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>BanWiki</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #87b8e8; font-family: "Courier New", Consolas, monospace; color: #fff; }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #87b8e8;
-      font-family: "Courier New", Consolas, monospace;
-      color: #fff;
-    }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+    #canvas-container canvas { display: block; image-rendering: pixelated; }
 
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-    }
-    #crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 20px;
-      height: 20px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 10;
-      mix-blend-mode: difference;
-    }
+    #crosshair { position: fixed; top: 50%; left: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; mix-blend-mode: difference; }
+    #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #ffffff; }
+    #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+    #crosshair::after  { top: 0; left: 9px; width: 2px; height: 20px; }
 
-    #crosshair::before,
-    #crosshair::after {
-      content: "";
-      position: absolute;
-      background: #ffffff;
-    }
+    #bind-hint { position: fixed; top: 10px; left: 10px; background: rgba(20,20,20,.72); border: 2px solid #111; box-shadow: inset 0 0 0 1px #555; padding: 6px 10px; font-size: 13px; font-weight: bold; color: #fff; text-shadow: 1px 1px 0 #000; z-index: 15; pointer-events: none; }
 
-    #crosshair::before {
-      top: 9px;
-      left: 0;
-      width: 20px;
-      height: 2px;
-    }
+    #hotbar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; background: #1e1e1e; border: 3px solid #000; box-shadow: inset 0 0 0 2px #555, 0 4px 12px rgba(0,0,0,.5); z-index: 15; }
+    .slot { position: relative; width: 54px; height: 54px; background: rgba(139,139,139,.72); border-top: 3px solid #373737; border-left: 3px solid #373737; border-right: 3px solid #c6c6c6; border-bottom: 3px solid #c6c6c6; display: flex; align-items: center; justify-content: center; }
+    .slot.active { z-index: 3; background: rgba(165,165,165,.85); box-shadow: 0 0 0 3px #dcdcdc, 0 0 0 5px #222, inset 2px 2px 0 #fff, inset -2px -2px 0 #555; }
+    .slot-num { position: absolute; bottom: 2px; right: 4px; font-size: 11px; font-weight: bold; color: #fff; text-shadow: 1px 1px 0 #3f3f3f; pointer-events: none; }
+    .slot canvas { width: 40px; height: 40px; image-rendering: pixelated; }
 
-    #crosshair::after {
-      top: 0;
-      left: 9px;
-      width: 2px;
-      height: 20px;
-    }
+    #info-modal { position: fixed; inset: 0; background: rgba(0,0,0,.68); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    #info-modal.open { display: flex; }
+    .mc-window { width: min(760px, 95vw); height: min(520px, 86vh); background: #c6c6c6; border: 4px solid #000; box-shadow: inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 14px 40px rgba(0,0,0,.7); display: flex; flex-direction: column; overflow: hidden; }
+    .mc-header { height: 46px; background: #8b8b8b; border-bottom: 4px solid #373737; box-shadow: inset 0 2px 0 #b8b8b8; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+    #mc-title { font-size: 18px; font-weight: bold; color: #fff; text-shadow: 2px 2px 0 #222; letter-spacing: .5px; }
+    #mc-close { width: 34px; height: 34px; background: #a83232; border: 3px solid #1b1b1b; box-shadow: inset 2px 2px 0 #e06666, inset -2px -2px 0 #5c1414; color: #fff; font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; text-shadow: 1px 1px 0 #000; }
+    #mc-close:hover { background: #c43b3b; }
+    .mc-body { flex: 1; padding: 8px; background: #8b8b8b; }
+    #mc-iframe { width: 100%; height: 100%; border: 4px solid #373737; box-shadow: inset 3px 3px 0 #1e1e1e; background: #1a1a1a; }
 
-    #bind-hint {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      background: rgba(20, 20, 20, 0.72);
-      border: 2px solid #111111;
-      box-shadow: inset 0 0 0 1px #555555;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #ffffff;
-      text-shadow: 1px 1px 0 #000000;
-      z-index: 15;
-      pointer-events: none;
-    }
-    #hotbar {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      background: #1e1e1e;
-      border: 3px solid #000000;
-      box-shadow:
-        inset 0 0 0 2px #555555,
-        0 4px 12px rgba(0, 0, 0, 0.5);
-      z-index: 15;
-    }
-
-    .slot {
-      position: relative;
-      width: 54px;
-      height: 54px;
-      background: rgba(139, 139, 139, 0.72);
-      border-top: 3px solid #373737;
-      border-left: 3px solid #373737;
-      border-right: 3px solid #c6c6c6;
-      border-bottom: 3px solid #c6c6c6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .slot.active {
-      z-index: 3;
-      background: rgba(165, 165, 165, 0.85);
-      box-shadow:
-        0 0 0 3px #dcdcdc,
-        0 0 0 5px #222222,
-        inset 2px 2px 0 #ffffff,
-        inset -2px -2px 0 #555555;
-    }
-
-    .slot-num {
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-size: 11px;
-      font-weight: bold;
-      color: #ffffff;
-      text-shadow: 1px 1px 0 #3f3f3f;
-      pointer-events: none;
-    }
-
-    .slot canvas {
-      width: 40px;
-      height: 40px;
-      image-rendering: pixelated;
-    }
-    #info-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.68);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    #info-modal.open {
-      display: flex;
-    }
-
-    .mc-window {
-      width: min(760px, 95vw);
-      height: min(520px, 86vh);
-      background: #c6c6c6;
-      border: 4px solid #000000;
-      box-shadow:
-        inset 4px 4px 0 #ffffff,
-        inset -4px -4px 0 #555555,
-        0 14px 40px rgba(0, 0, 0, 0.7);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .mc-header {
-      height: 46px;
-      background: #8b8b8b;
-      border-bottom: 4px solid #373737;
-      box-shadow: inset 0 2px 0 #b8b8b8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-    }
-
-    #mc-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #ffffff;
-      text-shadow: 2px 2px 0 #222222;
-      letter-spacing: 0.5px;
-    }
-
-    #mc-close {
-      width: 34px;
-      height: 34px;
-      background: #a83232;
-      border: 3px solid #1b1b1b;
-      box-shadow:
-        inset 2px 2px 0 #e06666,
-        inset -2px -2px 0 #5c1414;
-      color: #fff;
-      font-family: inherit;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-shadow: 1px 1px 0 #000;
-    }
-
-    #mc-close:hover {
-      background: #c43b3b;
-    }
-
-    #mc-close:active {
-      box-shadow:
-        inset -2px -2px 0 #e06666,
-        inset 2px 2px 0 #5c1414;
-    }
-    .mc-body {
-      flex: 1;
-      padding: 8px;
-      background: #8b8b8b;
-    }
-
-    #mc-iframe {
-      width: 100%;
-      height: 100%;
-      border: 4px solid #373737;
-      box-shadow: inset 3px 3px 0 #1e1e1e;
-      background: #1a1a1a;
-    }
-
-    #mobile-controls {
-      display: none;
-      position: fixed;
-      bottom: 84px;
-      left: 14px;
-      right: 14px;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 4px;
-      pointer-events: auto;
-    }
-
-    .mob-btn {
-      background: rgba(45, 45, 45, 0.78);
-      border: 3px solid #111;
-      box-shadow: inset 2px 2px 0 #777;
-      color: #fff;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: manipulation;
-    }
-
-    .mob-btn:active {
-      background: rgba(90, 90, 90, 0.9);
-    }
-
-    #btn-attack {
-      width: 72px;
-      height: 72px;
-      pointer-events: auto;
-      font-size: 14px;
-    }
+    #mobile-controls { display: none; position: fixed; bottom: 84px; left: 14px; right: 14px; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 20; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 4px; pointer-events: auto; }
+    .mob-btn { background: rgba(45,45,45,.78); border: 3px solid #111; box-shadow: inset 2px 2px 0 #777; color: #fff; font-family: inherit; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+    .mob-btn:active { background: rgba(90,90,90,.9); }
+    #btn-attack { width: 72px; height: 72px; pointer-events: auto; font-size: 14px; }
 
     @media (max-width: 768px), (pointer: coarse) {
-      #mobile-controls {
-        display: flex;
-      }
-      #bind-hint {
-        display: none;
-      }
-      .slot {
-        width: 48px;
-        height: 48px;
-      }
-      .slot canvas {
-        width: 34px;
-        height: 34px;
-      }
+      #mobile-controls { display: flex; }
+      #bind-hint { display: none; }
+      .slot { width: 48px; height: 48px; }
+      .slot canvas { width: 34px; height: 34px; }
     }
   </style>
 </head>
@@ -316,33 +80,22 @@
         <button id="mc-close" title="Закрыть (ESC)">✕</button>
       </div>
       <div class="mc-body">
-        <iframe id="mc-iframe" src="about:blank"></iframe>
+        <iframe id="mc-iframe" src="about:blank" loading="lazy"></iframe>
       </div>
     </div>
   </div>
 
   <script type="module">
-    const threeUrl = new Array('https://unpkg.com', 'three@0.160.0', 'build', 'three.module.js').join('/');
+    const threeUrl = 'https://unpkg.com/three@0.160.0/build/three.module.js';
     const THREE = await import(threeUrl);
-    const { initWorld } = await import('./world.js?v=12');
+    const { initWorld } = await import('./world.js?v=13');
+
     function drawSwordIcon() {
       const canvas = document.getElementById('sword-icon');
       const ctx = canvas.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-
-      const palette = {
-        '.': null,
-        'O': '#0e3f44',
-        'D': '#1e8c93',
-        'C': '#33ebcb',
-        'L': '#9efcf0',
-        'G': '#145a60',
-        'B': '#25a7b0',
-        'W': '#684e1e',
-        'H': '#493615'
-      };
-
-      const sprite = new Array(
+      const palette = { '.': null, 'O': '#0e3f44', 'D': '#1e8c93', 'C': '#33ebcb', 'L': '#9efcf0', 'G': '#145a60', 'B': '#25a7b0', 'W': '#684e1e', 'H': '#493615' };
+      const sprite = [
         '.............OOO',
         '............OLCO',
         '...........OLCDO',
@@ -359,20 +112,14 @@
         '.HWW...GG.......',
         'GGG.............',
         'GBG.............'
-      );
-
+      ];
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
-          const ch = sprite[y][x];
-          const color = palette[ch];
-          if (color) {
-            ctx.fillStyle = color;
-            ctx.fillRect(x, y, 1, 1);
-          }
+          const c = palette[sprite[y][x]];
+          if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
         }
       }
     }
-
     drawSwordIcon();
 
     const container = document.getElementById('canvas-container');
@@ -380,20 +127,11 @@
     scene.background = new THREE.Color(0x87b8e8);
     scene.fog = new THREE.Fog(0x87b8e8, 16, 52);
 
-    const camera = new THREE.PerspectiveCamera(
-      72,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      120
-    );
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 120);
     camera.rotation.order = 'YXZ';
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      powerPreference: 'low-power',
-      stencil: false
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power', stencil: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.BasicShadowMap;
@@ -414,9 +152,7 @@
       openInfo(title, url) {
         this.isModalOpen = true;
         this.keys = {};
-        if (document.pointerLockElement) {
-          document.exitPointerLock();
-        }
+        if (document.pointerLockElement) document.exitPointerLock();
         modalTitle.textContent = title;
         modalIframe.src = url;
         modal.classList.add('open');
@@ -438,9 +174,7 @@
           bindHint.textContent = '[B] Скрыть курсор';
         } else {
           this.cursorUnlocked = false;
-          if (renderer.domElement.requestPointerLock) {
-            renderer.domElement.requestPointerLock();
-          }
+          if (renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
           bindHint.textContent = '[B] Показать курсор';
         }
       }
@@ -456,41 +190,24 @@
     });
 
     closeBtn.addEventListener('click', () => app.closeInfo());
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) app.closeInfo();
-    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) app.closeInfo(); });
 
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape') {
-        app.closeInfo();
-        return;
-      }
-      if (e.code === 'KeyB') {
-        app.toggleCursor();
-        return;
-      }
+      if (e.code === 'Escape') { app.closeInfo(); return; }
+      if (e.code === 'KeyB') { app.toggleCursor(); return; }
       if (e.code === 'Space' && !app.isModalOpen) {
         e.preventDefault();
         if (worldApi && worldApi.triggerJump) worldApi.triggerJump();
       }
-      if (!app.isModalOpen) {
-        app.keys[e.code] = true;
-      }
+      if (!app.isModalOpen) app.keys[e.code] = true;
     });
 
-    window.addEventListener('keyup', (e) => {
-      app.keys[e.code] = false;
-    });
-
-    window.addEventListener('blur', () => {
-      app.keys = {};
-    });
+    window.addEventListener('keyup', (e) => { app.keys[e.code] = false; });
+    window.addEventListener('blur', () => { app.keys = {}; });
 
     document.querySelectorAll('[data-key]').forEach((btn) => {
       const code = btn.dataset.key;
-      const setKey = (val) => {
-        if (!app.isModalOpen) app.keys[code] = val;
-      };
+      const setKey = (val) => { if (!app.isModalOpen) app.keys[code] = val; };
       btn.addEventListener('touchstart', (e) => { e.preventDefault(); setKey(true); }, { passive: false });
       btn.addEventListener('touchend', (e) => { e.preventDefault(); setKey(false); }, { passive: false });
       btn.addEventListener('mousedown', () => setKey(true));
@@ -503,9 +220,7 @@
       slot.addEventListener('click', () => {
         slots.forEach(s => s.classList.remove('active'));
         slot.classList.add('active');
-        if (worldApi && worldApi.setActiveSlot) {
-          worldApi.setActiveSlot(idx);
-        }
+        if (worldApi && worldApi.setActiveSlot) worldApi.setActiveSlot(idx);
       });
     });
 
@@ -522,21 +237,32 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // ============ ОПТИМИЗИРОВАННЫЙ ЦИКЛ ============
     const clock = new THREE.Clock();
-    function animate() {
+    let lastFrame = 0;
+    const FRAME_INTERVAL = 1000 / 30; // ограничение ~30 FPS
+    let frameCount = 0;
+
+    function animate(now) {
       requestAnimationFrame(animate);
+
+      if (now - lastFrame < FRAME_INTERVAL) return;
+      lastFrame = now;
+
       if (document.hidden || app.isModalOpen) {
         clock.getDelta();
         return;
       }
+
       const dt = Math.min(clock.getDelta(), 0.05);
+      frameCount++;
+
       if (worldApi && worldApi.update) {
-        worldApi.update(dt);
+        worldApi.update(dt, frameCount);
       }
       renderer.render(scene, camera);
     }
-
-    animate();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
