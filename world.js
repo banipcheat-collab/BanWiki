@@ -340,7 +340,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       well.add(post);
     });
 
-    // Ровная двускатная крыша колодца
     const rLow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.25, 2.3), matRoof);
     rLow.position.set(0, 2.55, 0);
     rLow.castShadow = true;
@@ -357,13 +356,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   buildWell();
 
-  // Ровный деревенский домик 4x4 (по сетке блоков, с брёвнами по углам и правильной двускатной крышей)
   function buildHouse(startX, startZ, doorSide) {
     const house = new THREE.Group();
     const w = 4;
     const dLen = 4;
 
-    // 1. Фундамент из булыжника (y = 0..1)
     for (let x = 0; x < w; x++) {
       for (let z = 0; z < dLen; z++) {
         const block = new THREE.Mesh(boxGeo, matCobble);
@@ -381,7 +378,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       winPos = { x: 2, z: 0 };
     }
 
-    // 2. Стены 2 блока высотой (y = 1..3), углы из брёвен, стены из досок
     for (let y = 1; y <= 2; y++) {
       for (let x = 0; x < w; x++) {
         for (let z = 0; z < dLen; z++) {
@@ -406,8 +402,9 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }
 
-    // 3. Фронтоны из досок под крышей на передней и задней стенах (z = 0 и z = 3)
-    for (let z of [0, dLen - 1]) {
+    const frontBackZ = [0, dLen - 1];
+    for (let i = 0; i < frontBackZ.length; i++) {
+      const z = frontBackZ[i];
       for (let x = 1; x <= 2; x++) {
         const gable = new THREE.Mesh(boxGeo, matPlanks);
         gable.position.set(startX + x + 0.5, 3.5, startZ + z + 0.5);
@@ -417,13 +414,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     }
 
-    // 4. Аккуратная двускатная крыша (ровные скаты вдоль оси Z с выносом по краям)
     const zMin = startZ - 0.35;
     const zMax = startZ + dLen + 0.35;
     const roofDepth = zMax - zMin;
     const roofCenterZ = (zMin + zMax) / 2;
 
-    // Нижние карнизы (слева и справа, y = 3.25)
     const eaveLeft = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.5, roofDepth), matRoof);
     eaveLeft.position.set(startX - 0.05, 3.25, roofCenterZ);
     eaveLeft.castShadow = true;
@@ -436,7 +431,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     eaveRight.receiveShadow = true;
     house.add(eaveRight);
 
-    // Второй ярус скатов (y = 3.75)
     const midLeft = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.5, roofDepth), matRoof);
     midLeft.position.set(startX + 0.95, 3.75, roofCenterZ);
     midLeft.castShadow = true;
@@ -449,7 +443,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     midRight.receiveShadow = true;
     house.add(midRight);
 
-    // Верхний конёк крыши (y = 4.25)
     const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, roofDepth), matRoof);
     ridge.position.set(startX + w / 2, 4.25, roofCenterZ);
     ridge.castShadow = true;
@@ -465,9 +458,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   buildHouse(-7,  3, 'north');
   buildHouse( 3,  3, 'north');
 
-  // =========================================================================
-  // ВОКСЕЛЬНЫЙ 3D АЛМАЗНЫЙ МЕЧ КАК В MINECRAFT (16x16)
-  // =========================================================================
   const swordPivot = new THREE.Group();
   const swordVoxelGroup = new THREE.Group();
 
