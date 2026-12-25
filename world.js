@@ -84,11 +84,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
         new Array(9, 12, 6, 3, '#787878', '#919191')
       );
       stones.forEach((s) => {
-        ctx.fillStyle = s[4];
-        ctx.fillRect(s[0], s[1], s[2], s[3]);
-        ctx.fillStyle = s[5];
-        ctx.fillRect(s[0], s[1], s[2], 1);
-        ctx.fillRect(s[0], s[1], 1, s[3]);
+        ctx.fillStyle = s.at(4);
+        ctx.fillRect(s.at(0), s.at(1), s.at(2), s.at(3));
+        ctx.fillStyle = s.at(5);
+        ctx.fillRect(s.at(0), s.at(1), s.at(2), 1);
+        ctx.fillRect(s.at(0), s.at(1), 1, s.at(3));
       });
     }),
     planks: createPixelTexture(16, (ctx) => {
@@ -129,16 +129,13 @@ export function initWorld(THREE, scene, camera, app, domElement) {
         }
       });
     }),
-    // Верхняя половина настоящей двери Minecraft (с 4 окошками и петлями)
     doorTop: createPixelTexture(16, (ctx) => {
       ctx.fillStyle = '#8c5c2b';
       ctx.fillRect(0, 0, 16, 16);
-      // Тёмная рама по краям (кроме низа, где стык с нижней половиной)
       ctx.fillStyle = '#543518';
       ctx.fillRect(0, 0, 16, 2);
       ctx.fillRect(0, 0, 2, 16);
       ctx.fillRect(14, 0, 2, 16);
-      // Окошки в верхней части двери
       ctx.fillStyle = '#472c12';
       ctx.fillRect(3, 3, 4, 4);
       ctx.fillRect(9, 3, 4, 4);
@@ -149,7 +146,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       ctx.fillRect(10, 4, 2, 2);
       ctx.fillRect(4, 9, 2, 2);
       ctx.fillRect(10, 9, 2, 2);
-      // Поперечина и ручка у самого низа верхней створки
       ctx.fillStyle = '#6e4720';
       ctx.fillRect(2, 13, 12, 3);
       ctx.fillStyle = '#3b3b3b';
@@ -157,7 +153,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       ctx.fillStyle = '#d4af37';
       ctx.fillRect(12, 14, 1, 2);
     }),
-    // Нижняя половина настоящей двери Minecraft (филёнка без ручки)
     doorBottom: createPixelTexture(16, (ctx) => {
       ctx.fillStyle = '#8c5c2b';
       ctx.fillRect(0, 0, 16, 16);
@@ -165,7 +160,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       ctx.fillRect(0, 0, 2, 16);
       ctx.fillRect(14, 0, 2, 16);
       ctx.fillRect(0, 14, 16, 2);
-      // Две деревянные филёнки
       ctx.fillStyle = '#6e4720';
       ctx.fillRect(3, 1, 10, 5);
       ctx.fillRect(3, 8, 10, 5);
@@ -215,14 +209,125 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   sunLight.shadow.mapSize.width = 1024;
   sunLight.shadow.mapSize.height = 1024;
   sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 55;
-  const d = 15;
+  sunLight.shadow.camera.far = 65;
+  const d = 16;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
   sunLight.shadow.camera.bottom = -d;
   sunLight.shadow.bias = -0.001;
   scene.add(sunLight);
+
+  const sunTex = createPixelTexture(16, (ctx) => {
+    ctx.fillStyle = '#ffdf4d';
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = '#fff59d';
+    ctx.fillRect(2, 2, 12, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(4, 4, 8, 8);
+  });
+
+  const moonTex = createPixelTexture(16, (ctx) => {
+    ctx.fillStyle = '#cfd8dc';
+    ctx.fillRect(2, 2, 12, 12);
+    ctx.fillStyle = '#eceff1';
+    ctx.fillRect(3, 3, 10, 10);
+    ctx.fillStyle = '#90a4ae';
+    ctx.fillRect(5, 5, 3, 2);
+    ctx.fillRect(9, 8, 3, 3);
+    ctx.fillRect(5, 10, 2, 2);
+  });
+  const celestialPivot = new THREE.Group();
+  scene.add(celestialPivot);
+
+  const sunMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 5.5),
+    new THREE.MeshBasicMaterial({ map: sunTex, fog: false, side: THREE.DoubleSide })
+  );
+  sunMesh.position.set(0, 38, 0);
+  sunMesh.rotation.x = Math.PI / 2;
+  celestialPivot.add(sunMesh);
+
+  const moonMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.5, 4.5),
+    new THREE.MeshBasicMaterial({ map: moonTex, transparent: true, fog: false, side: THREE.DoubleSide })
+  );
+  moonMesh.position.set(0, -38, 0);
+  moonMesh.rotation.x = -Math.PI / 2;
+  celestialPivot.add(moonMesh);
+
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 180;
+  const starPositions = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const theta = hash(i, 1, 91) * Math.PI * 2;
+    const phi = hash(i, 2, 92) * Math.PI * 0.48;
+    const rad = 46;
+    starPositions[i * 3] = Math.cos(theta) * Math.sin(phi) * rad;
+    starPositions[i * 3 + 1] = Math.cos(phi) * rad;
+    starPositions[i * 3 + 2] = Math.sin(theta) * Math.sin(phi) * rad;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.45,
+    transparent: true,
+    opacity: 0,
+    fog: false
+  });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  const cloudMat = new THREE.MeshLambertMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.92
+  });
+  const clouds = new Array();
+  const cloudShapes = new Array(
+    new Array(new Array(0, 0, 5, 3), new Array(1, 1, 3, 2)),
+    new Array(new Array(0, 0, 6, 2), new Array(2, -1, 3, 3)),
+    new Array(new Array(0, 0, 4, 4), new Array(2, 1, 3, 2)),
+    new Array(new Array(0, 0, 7, 3), new Array(1, 0, 4, 4)),
+    new Array(new Array(0, 0, 5, 2), new Array(1, 1, 4, 2))
+  );
+
+  for (let i = 0; i < 14; i++) {
+    const cloudGroup = new THREE.Group();
+    const pattern = cloudShapes[i % cloudShapes.length];
+    for (let p = 0; p < pattern.length; p++) {
+      const part = pattern[p];
+      const block = new THREE.Mesh(
+        new THREE.BoxGeometry(part.at(2), 0.85, part.at(3)),
+        cloudMat
+      );
+      block.position.set(part.at(0), 0, part.at(1));
+      cloudGroup.add(block);
+    }
+    const cx = -36 + hash(i, 3, 95) * 72;
+    const cy = 14.5 + hash(i, 4, 96) * 3.5;
+    const cz = -36 + hash(i, 5, 97) * 72;
+    cloudGroup.position.set(cx, cy, cz);
+    scene.add(cloudGroup);
+    clouds.push({
+      mesh: cloudGroup,
+      speed: 0.55 + hash(i, 6, 98) * 0.35
+    });
+  }
+
+  const colDaySky = new THREE.Color(0x87b8e8);
+  const colSunsetSky = new THREE.Color(0xd97448);
+  const colNightSky = new THREE.Color(0x0b1124);
+  const colTempSky = new THREE.Color();
+
+  const colDaySun = new THREE.Color(0xfff7e6);
+  const colSunsetSun = new THREE.Color(0xff944d);
+  const colNightMoon = new THREE.Color(0x5c7cfa);
+  const colTempLight = new THREE.Color();
+
+  const HALF_CYCLE_SEC = 300.0;
+  const FULL_CYCLE_SEC = HALF_CYCLE_SEC * 2.0;
+  let worldTime = 75.0;
 
   const colliders = new Array();
   function addCollider(minX, maxX, minZ, maxZ) {
@@ -333,6 +438,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   }
 
   const banWikiSprite = buildBanWikiBanner();
+
   function buildWell() {
     const well = new THREE.Group();
     const rimCoords = new Array(
@@ -343,7 +449,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     );
     rimCoords.forEach((c) => {
       const base = new THREE.Mesh(boxGeo, matCobble);
-      base.position.set(c[0] + 0.5, 0.35, c[1] + 0.5);
+      base.position.set(c.at(0) + 0.5, 0.35, c.at(1) + 0.5);
       base.scale.set(1, 0.7, 1);
       base.castShadow = true;
       base.receiveShadow = true;
@@ -366,7 +472,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     );
     posts.forEach((p) => {
       const post = new THREE.Mesh(postGeo, matLog);
-      post.position.set(p[0], p[1], p[2]);
+      post.position.set(p.at(0), p.at(1), p.at(2));
       post.castShadow = true;
       well.add(post);
     });
@@ -386,7 +492,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   }
 
   buildWell();
-
   function buildHouse(startX, startZ, doorSide) {
     const house = new THREE.Group();
     const w = 4;
@@ -489,7 +594,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   buildHouse(-7,  3, 'north');
   buildHouse( 3,  3, 'north');
 
-  // 3D Алмазный меч от первого лица как в Minecraft
   const swordPivot = new THREE.Group();
   const swordVoxelGroup = new THREE.Group();
 
@@ -544,13 +648,12 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     }
   }
 
-  // Классический наклон меча в правой руке в Minecraft (лезвием вперёд и вверх)
   swordVoxelGroup.rotation.set(0.18, -1.25, 0.32);
   swordPivot.add(swordVoxelGroup);
   swordPivot.position.set(0.52, -0.34, -0.62);
   camera.add(swordPivot);
   scene.add(camera);
-  // Детализированные текстуры мобов 16x16
+
   function createFaceTexture(type) {
     return createPixelTexture(16, (ctx) => {
       if (type === 'zombie') {
@@ -561,18 +664,15 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Тёмная тень над бровями
         ctx.fillStyle = '#335428';
         ctx.fillRect(2, 5, 4, 1);
         ctx.fillRect(10, 5, 4, 1);
-        // Глазницы + красные глаза 2x2
         ctx.fillStyle = '#181818';
         ctx.fillRect(2, 6, 4, 2);
         ctx.fillRect(10, 6, 4, 2);
         ctx.fillStyle = '#ff2424';
         ctx.fillRect(3, 6, 2, 2);
         ctx.fillRect(11, 6, 2, 2);
-        // Нос и рот
         ctx.fillStyle = '#36592b';
         ctx.fillRect(6, 9, 4, 2);
         ctx.fillStyle = '#294520';
@@ -585,14 +685,12 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Глаза крипера (4x4 с красными зрачками 2x2 по заданию)
         ctx.fillStyle = '#0d0d0d';
         ctx.fillRect(2, 4, 4, 4);
         ctx.fillRect(10, 4, 4, 4);
         ctx.fillStyle = '#ff1e1e';
         ctx.fillRect(3, 5, 2, 2);
         ctx.fillRect(11, 5, 2, 2);
-        // Классический грустный рот крипера
         ctx.fillStyle = '#0d0d0d';
         ctx.fillRect(6, 8, 4, 2);
         ctx.fillRect(4, 10, 8, 4);
@@ -606,13 +704,10 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Складки на лбу
         ctx.fillStyle = '#9e7254';
         ctx.fillRect(3, 3, 10, 1);
-        // Сросшаяся бровь
         ctx.fillStyle = '#472f1c';
         ctx.fillRect(2, 6, 12, 2);
-        // Глаза жителя (белок + зелёно-тёмный зрачок)
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(2, 8, 4, 2);
         ctx.fillRect(10, 8, 4, 2);
@@ -627,21 +722,17 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Трещины на лице голема
         ctx.fillStyle = '#8c8c8c';
         ctx.fillRect(2, 1, 1, 4);
         ctx.fillRect(13, 10, 1, 5);
-        // Надбровная дуга
         ctx.fillStyle = '#858585';
         ctx.fillRect(2, 6, 12, 2);
-        // Голубые светящиеся глаза
         ctx.fillStyle = '#1e1e1e';
         ctx.fillRect(2, 8, 4, 2);
         ctx.fillRect(10, 8, 4, 2);
         ctx.fillStyle = '#29b6f6';
         ctx.fillRect(3, 8, 2, 2);
         ctx.fillRect(11, 8, 2, 2);
-        // Лиана на голове
         ctx.fillStyle = '#4a8532';
         ctx.fillRect(12, 0, 3, 5);
         ctx.fillStyle = '#63ad45';
@@ -649,7 +740,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       }
     });
   }
-
   function createDetailedBodyTex(style) {
     return createPixelTexture(16, (ctx) => {
       if (style === 'zombieSkin') {
@@ -668,7 +758,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Воротник и потёртости рубашки
         ctx.fillStyle = '#4f7e40';
         ctx.fillRect(5, 0, 6, 2);
         ctx.fillStyle = '#174f49';
@@ -692,7 +781,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Тёмные коготки на лапах
         ctx.fillStyle = '#183b12';
         ctx.fillRect(1, 14, 3, 2);
         ctx.fillRect(6, 14, 4, 2);
@@ -713,7 +801,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Вертикальные складки и пояс жителя
         ctx.fillStyle = '#422714';
         ctx.fillRect(4, 0, 1, 16);
         ctx.fillRect(11, 0, 1, 16);
@@ -729,7 +816,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
             ctx.fillRect(x, y, 1, 1);
           }
         }
-        // Швы железных пластин
         ctx.fillStyle = '#8f8f8f';
         ctx.fillRect(0, 0, 16, 1);
         ctx.fillRect(0, 15, 16, 1);
@@ -776,6 +862,138 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   }
 
   const sharedHeartTex = createHeartTexture();
+
+  function createReallyWorldLogoSprite() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 520;
+    canvas.height = 310;
+    const ctx = canvas.getContext('2d');
+
+    const cx = canvas.width / 2;
+    const topY = 18;
+    const hexH = 195;
+    const hexW = 166;
+    const midY = topY + hexH / 2;
+    const sideTopY = topY + 46;
+    const sideBotY = topY + hexH - 46;
+    const botY = topY + hexH;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + 6);
+    ctx.lineTo(cx + hexW / 2, sideTopY + 6);
+    ctx.lineTo(cx + hexW / 2, sideBotY + 6);
+    ctx.lineTo(cx, botY + 6);
+    ctx.lineTo(cx - hexW / 2, sideBotY + 6);
+    ctx.lineTo(cx - hexW / 2, sideTopY + 6);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, topY);
+    ctx.lineTo(cx + hexW / 2, sideTopY);
+    ctx.lineTo(cx + hexW / 2, sideBotY);
+    ctx.lineTo(cx, botY);
+    ctx.lineTo(cx - hexW / 2, sideBotY);
+    ctx.lineTo(cx - hexW / 2, sideTopY);
+    ctx.closePath();
+    ctx.fillStyle = '#181818';
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, sideTopY + 12);
+    ctx.lineTo(cx - 6, topY + 26);
+    ctx.lineTo(cx - 6, midY + 14);
+    ctx.lineTo(cx - 38, midY + 4);
+    ctx.lineTo(cx - 38, botY - 28);
+    ctx.lineTo(cx - 56, sideBotY - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#181818';
+    ctx.beginPath();
+    ctx.moveTo(cx - 38, sideTopY + 22);
+    ctx.lineTo(cx - 22, topY + 42);
+    ctx.lineTo(cx - 22, midY - 6);
+    ctx.lineTo(cx - 38, midY - 11);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ff9f0a';
+    ctx.beginPath();
+    ctx.moveTo(cx + 4, topY + 26);
+    ctx.lineTo(cx + 18, topY + 30);
+    ctx.lineTo(cx + 18, midY + 18);
+    ctx.lineTo(cx + 4, midY + 14);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 24, topY + 32);
+    ctx.lineTo(cx + 38, topY + 36);
+    ctx.lineTo(cx + 38, midY + 24);
+    ctx.lineTo(cx + 24, midY + 20);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 44, topY + 38);
+    ctx.lineTo(cx + 58, sideTopY + 12);
+    ctx.lineTo(cx + 58, sideBotY - 10);
+    ctx.lineTo(cx + 4, botY - 16);
+    ctx.lineTo(cx + 4, midY + 14);
+    ctx.lineTo(cx + 44, midY + 26);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#181818';
+    ctx.beginPath();
+    ctx.moveTo(cx + 4, botY - 32);
+    ctx.lineTo(cx + 40, botY - 42);
+    ctx.lineTo(cx + 40, botY - 26);
+    ctx.lineTo(cx + 4, botY - 14);
+    ctx.closePath();
+    ctx.fill();
+
+    const fontSpec = '900 54px "Arial Black", "Trebuchet MS", sans-serif';
+    ctx.font = fontSpec;
+    ctx.textBaseline = 'middle';
+    const textY = 262;
+    const wReally = ctx.measureText('Really').width;
+    const wWorld = ctx.measureText('World').width;
+    const startX = cx - (wReally + wWorld) / 2;
+
+    ctx.lineWidth = 8;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#0a0a0a';
+
+    ctx.textAlign = 'left';
+    ctx.strokeText('Really', startX, textY);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('Really', startX, textY);
+
+    ctx.strokeText('World', startX + wReally, textY);
+    ctx.fillStyle = '#ff9f0a';
+    ctx.fillText('World', startX + wReally, textY);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const mat = new THREE.SpriteMaterial({
+      map: tex,
+      transparent: true,
+      depthTest: true
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(1.95, 1.16, 1);
+    return sprite;
+  }
 
   function createLabelSprite(text, fillColor) {
     const canvas = document.createElement('canvas');
@@ -913,7 +1131,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       );
       feetCoords.forEach((f) => {
         const foot = new THREE.Mesh(footGeo, skinMat);
-        foot.position.set(f[0], f[1], f[2]);
+        foot.position.set(f.at(0), f.at(1), f.at(2));
         foot.castShadow = true;
         bodyGroup.add(foot);
       });
@@ -1017,9 +1235,15 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     heartSprite.scale.set(0.34, 0.34, 1);
     root.add(heartSprite);
 
-    const labelSprite = createLabelSprite(config.label, config.labelColor);
-    labelSprite.position.set(0, scaledTop + 0.54, 0);
-    root.add(labelSprite);
+    if (config.isReallyWorld) {
+      const rwSprite = createReallyWorldLogoSprite();
+      rwSprite.position.set(0, scaledTop + 0.96, 0);
+      root.add(rwSprite);
+    } else {
+      const labelSprite = createLabelSprite(config.label, config.labelColor);
+      labelSprite.position.set(0, scaledTop + 0.54, 0);
+      root.add(labelSprite);
+    }
 
     const hitGeo = new THREE.BoxGeometry(1.05 * scale, (topY + 0.1) * scale, 1.05 * scale);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -1052,6 +1276,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     z: -4.2,
     rotY: 0,
     scale: 1.0,
+    isReallyWorld: true,
     label: 'Информация ReallyWorld',
     labelColor: '#fff59d',
     url: 'info/info_zombie.html'
@@ -1063,6 +1288,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     z: 4.2,
     rotY: Math.PI,
     scale: 1.0,
+    isReallyWorld: false,
     label: 'Скоро будет',
     labelColor: '#b3e5fc',
     url: 'info/info_villager.html'
@@ -1074,6 +1300,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     z: 0.0,
     rotY: Math.PI / 2,
     scale: 1.35,
+    isReallyWorld: false,
     label: 'Скоро будет',
     labelColor: '#b3e5fc',
     url: 'info/info_golem.html'
@@ -1085,12 +1312,12 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     z: 0.0,
     rotY: -Math.PI / 2,
     scale: 1.0,
+    isReallyWorld: false,
     label: 'Скоро будет',
     labelColor: '#b3e5fc',
     url: 'info/info_creeper.html'
   });
 
-  // Игрок: позиция, прыжок, обзор мышью без зажатия (Pointer Lock)
   const player = {
     pos: new THREE.Vector3(0.0, 0.0, 6.4),
     eyeHeight: 1.62,
@@ -1110,7 +1337,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   domElement.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || app.isModalOpen) return;
 
-    // Если курсор ещё не захвачен — захватываем его и совершаем удар
     if (document.pointerLockElement !== domElement && !app.cursorUnlocked && domElement.requestPointerLock) {
       domElement.requestPointerLock();
     }
@@ -1146,12 +1372,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     isDragging = false;
   });
 
-  // Сенсорное управление
   let touchId = null;
   let dragDistance = 0;
   domElement.addEventListener('touchstart', (e) => {
     if (app.isModalOpen || touchId !== null) return;
-    const t = e.changedTouches[0];
+    const t = e.changedTouches.item(0);
     touchId = t.identifier;
     prevX = t.clientX;
     prevY = t.clientY;
@@ -1161,7 +1386,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   domElement.addEventListener('touchmove', (e) => {
     if (app.isModalOpen || touchId === null) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
+      const t = e.changedTouches.item(i);
       if (t.identifier === touchId) {
         const dx = t.clientX - prevX;
         const dy = t.clientY - prevY;
@@ -1180,7 +1405,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   domElement.addEventListener('touchend', (e) => {
     for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === touchId) {
+      if (e.changedTouches.item(i).identifier === touchId) {
         if (dragDistance < 10 && !app.isModalOpen) {
           triggerAttack();
         }
@@ -1203,7 +1428,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       return true;
     }
     for (let i = 0; i < colliders.length; i++) {
-      const c = colliders[i];
+      const c = colliders.at(i);
       if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) {
         return true;
       }
@@ -1227,7 +1452,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
     const hits = raycaster.intersectObjects(mobHitboxes, false);
     if (hits.length > 0) {
-      const mob = hits[0].object.userData.mob;
+      const mob = hits.at(0).object.userData.mob;
       if (mob && mob.alive && mob.dyingTimer <= 0) {
         mob.dyingTimer = 0.22;
         mob.materialsList.forEach((m) => {
@@ -1241,10 +1466,60 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   function setActiveSlot(index) {
     swordPivot.visible = (index === 0);
   }
-
   function update(dt) {
     camera.rotation.y = player.yaw;
     camera.rotation.x = player.pitch;
+
+    worldTime = (worldTime + dt) % FULL_CYCLE_SEC;
+    const cycleAngle = (worldTime / FULL_CYCLE_SEC) * Math.PI * 2.0;
+    celestialPivot.rotation.z = cycleAngle - Math.PI / 2;
+
+    const sunHeight = Math.sin(cycleAngle);
+    sunLight.position.set(
+      Math.cos(cycleAngle) * 24,
+      Math.max(4, Math.abs(sunHeight) * 26),
+      10
+    );
+
+    if (sunHeight >= 0.2) {
+      colTempSky.copy(colDaySky);
+      colTempLight.copy(colDaySun);
+      sunLight.intensity = 1.3;
+      hemiLight.intensity = 0.9;
+      starMat.opacity = 0;
+    } else if (sunHeight > -0.2) {
+      const t = (sunHeight + 0.2) / 0.4;
+      const sunsetFactor = 1.0 - Math.abs(t - 0.5) * 2.0;
+      if (t >= 0.5) {
+        colTempSky.lerpColors(colSunsetSky, colDaySky, (t - 0.5) * 2.0);
+        colTempLight.lerpColors(colSunsetSun, colDaySun, (t - 0.5) * 2.0);
+      } else {
+        colTempSky.lerpColors(colNightSky, colSunsetSky, t * 2.0);
+        colTempLight.lerpColors(colNightMoon, colSunsetSun, t * 2.0);
+      }
+      sunLight.intensity = 0.45 + t * 0.85 + sunsetFactor * 0.15;
+      hemiLight.intensity = 0.35 + t * 0.55;
+      starMat.opacity = Math.max(0, (0.5 - t) * 1.8);
+    } else {
+      colTempSky.copy(colNightSky);
+      colTempLight.copy(colNightMoon);
+      sunLight.intensity = 0.42;
+      hemiLight.intensity = 0.34;
+      starMat.opacity = 0.9;
+    }
+
+    scene.background.copy(colTempSky);
+    scene.fog.color.copy(colTempSky);
+    sunLight.color.copy(colTempLight);
+    cloudMat.color.copy(colTempSky).lerp(new THREE.Color(0xffffff), sunHeight > -0.1 ? 0.88 : 0.25);
+
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds.at(i);
+      c.mesh.position.x += c.speed * dt;
+      if (c.mesh.position.x > 40) {
+        c.mesh.position.x = -40;
+      }
+    }
 
     let forward = 0;
     let strafe = 0;
@@ -1281,7 +1556,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
       bobTime += dt * 2.2;
     }
 
-    // Физика прыжка и гравитации
     if (!player.onGround || player.pos.y > 0) {
       player.velY -= 21.0 * dt;
       player.pos.y += player.velY * dt;
@@ -1295,16 +1569,15 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     const headBob = (moving && player.onGround) ? Math.sin(bobTime) * 0.045 : 0;
     camera.position.set(player.pos.x, player.pos.y + player.eyeHeight + headBob, player.pos.z);
 
-    // Покачивание и взмах меча как в Minecraft
     const idleSwayX = Math.cos(bobTime * 0.5) * (moving ? 0.024 : 0.008);
     const idleSwayY = Math.abs(Math.sin(bobTime * 0.5)) * (moving ? 0.026 : 0.008);
 
     let swingRotX = 0;
     let swingRotY = 0;
-    let swingRotZ = 0;
+    let swingPosZ = 0;
     let swingPosX = 0;
     let swingPosY = 0;
-    let swingPosZ = 0;
+    let swingRotZ = 0;
 
     if (isSwinging) {
       swingTime += dt * 5.8;
@@ -1335,7 +1608,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     }
 
     for (let i = 0; i < mobs.length; i++) {
-      const mob = mobs[i];
+      const mob = mobs.at(i);
 
       if (mob.alive) {
         mob.root.position.y = Math.sin(now + mob.phase) * 0.025;
