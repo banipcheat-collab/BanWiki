@@ -1,5 +1,4 @@
 export function initWorld(THREE, scene, camera, app, domElement) {
-  // Вспомогательная функция создания 16x16 пиксельных текстур
   function createPixelTexture(size, drawFn) {
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -16,13 +15,11 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return tex;
   }
 
-  // Детерминированный псевдорандом для шума текстур
   function hash(x, y, seed = 1) {
     const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
     return n - Math.floor(n);
   }
 
-  // Набор процедурных 16x16 текстур
   const textures = {
     grassTop: createPixelTexture(16, (ctx) => {
       const shades = ['#599838', '#63a83f', '#4e8830', '#6db547'];
@@ -164,7 +161,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     })
   };
 
-  // Освещение
   const hemiLight = new THREE.HemisphereLight(0xdff0ff, 0x5c7a44, 0.85);
   hemiLight.position.set(0, 25, 0);
   scene.add(hemiLight);
@@ -184,16 +180,13 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   sunLight.shadow.bias = -0.001;
   scene.add(sunLight);
 
-  // Коллизии (массив AABB { minX, maxX, minZ, maxZ })
-  const colliders = [];
+  const colliders = new Array();
   function addCollider(minX, maxX, minZ, maxZ) {
     colliders.push({ minX, maxX, minZ, maxZ });
   }
 
-  // Границы чанка 16x16 (-8.0 .. +8.0)
   const CHUNK_HALF = 8.0;
 
-  // Материалы блоков
   const grassMaterials = [
     new THREE.MeshLambertMaterial({ map: textures.grassSide }),
     new THREE.MeshLambertMaterial({ map: textures.grassSide }),
@@ -222,7 +215,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 
-  // Построение площадки 16x16 и дорожки-креста
   const groundGroup = new THREE.Group();
   for (let gx = -8; gx < 8; gx++) {
     for (let gz = -8; gz < 8; gz++) {
@@ -234,7 +226,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     }
   }
   scene.add(groundGroup);
-  // Колодец в центре
   function buildWell() {
     const well = new THREE.Group();
     const rimCoords = [
@@ -287,7 +278,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
 
   buildWell();
 
-  // Деревенский домик (4x4 блока)
   function buildHouse(startX, startZ, doorSide) {
     const house = new THREE.Group();
     const w = 4;
@@ -377,7 +367,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   buildHouse(-7,  3, 'north');
   buildHouse( 3,  3, 'north');
 
-  // 3D меч в правой руке
   function createSwordPartTexture(colors) {
     return createPixelTexture(8, (ctx) => {
       for (let y = 0; y < 8; y++) {
@@ -436,7 +425,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   swordPivot.position.set(0.42, -0.34, -0.62);
   camera.add(swordPivot);
   scene.add(camera);
-  // Мобы на дорожке и их 3D-спрайты
   function createMobSkinTexture(baseColors, eyeColor, isFace = false) {
     return createPixelTexture(16, (ctx) => {
       for (let y = 0; y < 16; y++) {
@@ -535,8 +523,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return sprite;
   }
 
-  const mobs = [];
-  const mobHitboxes = [];
+  const mobs = new Array();
+  const mobHitboxes = new Array();
 
   function spawnMob(config) {
     const root = new THREE.Group();
@@ -643,7 +631,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     mobs.push(mobObj);
     mobHitboxes.push(hitbox);
   }
-  // Размещение 4 мобов на дорожке-кресте
   spawnMob({
     id: 'zombie',
     x: 0.0,
@@ -708,7 +695,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     url: 'info/info_creeper.html'
   });
 
-  // Игрок: позиция, обзор мышью и коллизии
   const player = {
     pos: new THREE.Vector3(0.0, 1.62, 6.4),
     yaw: 0,
@@ -809,7 +795,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     return false;
   }
 
-  // Атака мечом и Raycasting
   const raycaster = new THREE.Raycaster();
   const centerNDC = new THREE.Vector2(0, 0);
   let swingTime = 0;
@@ -841,7 +826,6 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     swordPivot.visible = (index === 0);
   }
 
-  // Обновление кадра
   function update(dt) {
     camera.rotation.y = player.yaw;
     camera.rotation.x = player.pitch;
