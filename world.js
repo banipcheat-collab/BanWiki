@@ -1,4 +1,4 @@
-// Майнкрафт-мир: 1 чанк 16×16, деревня, барьер, 4 моба, пиксельные текстуры 8×8
+// Майнкрафт-мир: 1 чанк 16×16, деревня, невидимый барьер, 4 моба, пиксельные текстуры
 export function initWorld(THREE, scene, camera, app) {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -7,18 +7,15 @@ export function initWorld(THREE, scene, camera, app) {
   const GROUND_Y = 0;
 
   /* ============================================================
-     ПИКСЕЛЬНЫЕ ТЕКСТУРЫ 8×8
+     ПИКСЕЛЬНЫЕ ТЕКСТУРЫ 8×8 (Minecraft-стиль)
      ============================================================ */
   function makePixelTexture(size, palette, seed) {
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
     const x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
-
-    // Детерминированный ПСЧ
     let s = seed || 1;
     const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-
     for (let py = 0; py < size; py++) {
       for (let px = 0; px < size; px++) {
         const idx = Math.floor(rnd() * palette.length);
@@ -26,7 +23,6 @@ export function initWorld(THREE, scene, camera, app) {
         x.fillRect(px, py, 1, 1);
       }
     }
-
     const t = new THREE.CanvasTexture(c);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestFilter;
@@ -36,50 +32,29 @@ export function initWorld(THREE, scene, camera, app) {
     return t;
   }
 
-  // Палитры в стиле Minecraft (8×8)
+  // Трава (как в Minecraft: зелёная с пятнами)
   const grassTex = makePixelTexture(8, ['#5d9c3a', '#6aae42', '#4f8a32', '#74b84a', '#5a9636'], 11);
-  const dirtTex  = makePixelTexture(8, ['#7a5433', '#6a4628', '#8a6040', '#5e3e22', '#84603c'], 23);
+  // Земля / дорожка (бежевая, как path block)
   const pathTex  = makePixelTexture(8, ['#c8b070', '#bda266', '#d6c07e', '#b0955a', '#c9b174'], 37);
+  // Дерево
   const woodTex  = makePixelTexture(8, ['#8a6239', '#7a5530', '#9a7042', '#6e4a28', '#93703f'], 41);
+  // Крыша (красная)
   const roofTex  = makePixelTexture(8, ['#a04230', '#8f3626', '#b24e3a', '#7e2c1e', '#a84a38'], 53);
+  // Камень
   const stoneTex = makePixelTexture(8, ['#8a8a90', '#7d7d84', '#96969c', '#727279', '#88888f'], 67);
-  const barrierTex = (() => {
-    const c = document.createElement('canvas');
-    c.width = 16; c.height = 16;
-    const x = c.getContext('2d');
-    x.imageSmoothingEnabled = false;
-    // Красно-чёрная клетка
-    x.fillStyle = '#3a0a0a';
-    x.fillRect(0, 0, 16, 16);
-    for (let py = 0; py < 16; py += 4) {
-      for (let px = 0; px < 16; px += 4) {
-        const even = ((px / 4) + (py / 4)) % 2 === 0;
-        x.fillStyle = even ? '#ff2a2a' : '#8a0e0e';
-        x.fillRect(px, py, 4, 4);
-      }
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestFilter;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.needsUpdate = true;
-    return t;
-  })();
 
-  // Текстуры мобов (8×8)
-  const zombieSkinTex = makePixelTexture(8, ['#4a9c3a', '#3f8a32', '#57ad45', '#357a2a', '#52a03e'], 71);
+  // Текстуры мобов 8×8
+  const zombieSkinTex   = makePixelTexture(8, ['#4a9c3a', '#3f8a32', '#57ad45', '#357a2a', '#52a03e'], 71);
   const villagerSkinTex = makePixelTexture(8, ['#c89a6a', '#b98a5c', '#d6aa7a', '#a87c50', '#caa070'], 83);
-  const golemSkinTex = makePixelTexture(8, ['#d8d0c0', '#c8c0b0', '#e4dccc', '#b8b0a0', '#d2caba'], 97);
-  const creeperSkinTex = makePixelTexture(8, ['#4caf50', '#43a047', '#5cbb60', '#3a8e3e', '#52b356'], 101);
-  const clothesTex = makePixelTexture(8, ['#5a5a9a', '#4a4a88', '#6a6aaa', '#40407a', '#6060a0'], 113);
+  const golemSkinTex    = makePixelTexture(8, ['#d8d0c0', '#c8c0b0', '#e4dccc', '#b8b0a0', '#d2caba'], 97);
+  const creeperSkinTex  = makePixelTexture(8, ['#4caf50', '#43a047', '#5cbb60', '#3a8e3e', '#52b356'], 101);
+  const clothesTex      = makePixelTexture(8, ['#5a5a9a', '#4a4a88', '#6a6aaa', '#40407a', '#6060a0'], 113);
 
   const matGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1.0, metalness: 0.0 });
-  const matDirt  = new THREE.MeshStandardMaterial({ map: dirtTex,  roughness: 1.0, metalness: 0.0 });
   const matPath  = new THREE.MeshStandardMaterial({ map: pathTex,  roughness: 1.0, metalness: 0.0 });
   const matWood  = new THREE.MeshStandardMaterial({ map: woodTex,  roughness: 0.95, metalness: 0.0 });
   const matRoof  = new THREE.MeshStandardMaterial({ map: roofTex,  roughness: 0.95, metalness: 0.0 });
   const matStone = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 1.0, metalness: 0.0 });
-  const matBarrier = new THREE.MeshBasicMaterial({ map: barrierTex, side: THREE.DoubleSide });
 
   const matZombieSkin   = new THREE.MeshStandardMaterial({ map: zombieSkinTex, roughness: 1.0 });
   const matVillagerSkin = new THREE.MeshStandardMaterial({ map: villagerSkinTex, roughness: 1.0 });
@@ -129,42 +104,27 @@ export function initWorld(THREE, scene, camera, app) {
   scene.add(pathV);
 
   /* ============================================================
-     БАРЬЕР ПО ПЕРИМЕТРУ (в стиле Minecraft)
+     НЕВИДИМЫЙ БАРЬЕР (коллизии по периметру)
      ============================================================ */
-  const wallH = 3.2;
   const wallThick = 0.5;
-  const wallGroup = new THREE.Group();
+  const wallH = 3.2;
+  const wallMat = new THREE.MeshBasicMaterial({ visible: false });
 
-  // Текстура барьера: клетка 4×4 пикселя, растянутая на стену
-  const wallTexN = barrierTex.clone(); wallTexN.needsUpdate = true;
-  wallTexN.repeat.set(CHUNK * 2, wallH * 2);
-  const wallTexS = wallTexN.clone(); wallTexS.needsUpdate = true;
-  const wallTexW = barrierTex.clone(); wallTexW.needsUpdate = true;
-  wallTexW.repeat.set(CHUNK * 2, wallH * 2);
-  const wallTexE = wallTexW.clone(); wallTexE.needsUpdate = true;
-
-  const matWallN = new THREE.MeshBasicMaterial({ map: wallTexN, side: THREE.DoubleSide });
-  const matWallS = new THREE.MeshBasicMaterial({ map: wallTexS, side: THREE.DoubleSide });
-  const matWallW = new THREE.MeshBasicMaterial({ map: wallTexW, side: THREE.DoubleSide });
-  const matWallE = new THREE.MeshBasicMaterial({ map: wallTexE, side: THREE.DoubleSide });
-
-  const wallN = new THREE.Mesh(new THREE.BoxGeometry(CHUNK, wallH, wallThick), matWallN);
+  const wallN = new THREE.Mesh(new THREE.BoxGeometry(CHUNK, wallH, wallThick), wallMat);
   wallN.position.set(0, wallH / 2, -HALF + wallThick / 2);
-  wallGroup.add(wallN);
+  scene.add(wallN);
 
-  const wallS = new THREE.Mesh(new THREE.BoxGeometry(CHUNK, wallH, wallThick), matWallS);
+  const wallS = new THREE.Mesh(new THREE.BoxGeometry(CHUNK, wallH, wallThick), wallMat);
   wallS.position.set(0, wallH / 2, HALF - wallThick / 2);
-  wallGroup.add(wallS);
+  scene.add(wallS);
 
-  const wallW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, wallH, CHUNK), matWallW);
+  const wallW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, wallH, CHUNK), wallMat);
   wallW.position.set(-HALF + wallThick / 2, wallH / 2, 0);
-  wallGroup.add(wallW);
+  scene.add(wallW);
 
-  const wallE = new THREE.Mesh(new THREE.BoxGeometry(wallThick, wallH, CHUNK), matWallE);
+  const wallE = new THREE.Mesh(new THREE.BoxGeometry(wallThick, wallH, CHUNK), wallMat);
   wallE.position.set(HALF - wallThick / 2, wallH / 2, 0);
-  wallGroup.add(wallE);
-
-  scene.add(wallGroup);
+  scene.add(wallE);
 
   /* ============================================================
      ДЕРЕВНЯ (4 домика)
@@ -222,41 +182,40 @@ export function initWorld(THREE, scene, camera, app) {
   scene.add(well);
 
   /* ============================================================
-     ПИКСЕЛЬНАЯ 3D-НАДПИСЬ НАД ГОЛОВОЙ
+     ПИКСЕЛЬНАЯ 3D-НАДПИСЬ НАД ГОЛОВОЙ (ширина под текст)
      ============================================================ */
-  function makeLabelTexture(text, topColor, bottomColor, opts) {
-    const o = opts || {};
-    const fontSize = o.fontSize || 56;
-    const pad = 24;
+  function makeLabelTexture(text, topColor, bottomColor, fontSize) {
+    const fs = fontSize || 52;
+    const pad = 20;
 
-    // Сначала измерим текст
     const measure = document.createElement('canvas');
     const mx = measure.getContext('2d');
-    mx.font = 'bold ' + fontSize + 'px "Minecraft", "Press Start 2P", monospace, "Segoe UI", Arial';
+    const font = 'bold ' + fs + 'px "Minecraft", "Press Start 2P", "Courier New", monospace';
+    mx.font = font;
     const metrics = mx.measureText(text);
     const textW = Math.ceil(metrics.width);
 
     const W = Math.max(64, textW + pad * 2);
-    const H = fontSize + pad * 2;
+    const H = fs + pad * 2;
 
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
-    x.font = 'bold ' + fontSize + 'px "Minecraft", "Press Start 2P", monospace, "Segoe UI", Arial';
+    x.font = font;
     x.textAlign = 'center';
     x.textBaseline = 'middle';
 
-    // Тень (чёрная, смещённая)
+    // Тень
     x.fillStyle = 'rgba(0,0,0,.9)';
-    x.fillText(text, W / 2 + 5, H / 2 + 5);
+    x.fillText(text, W / 2 + 4, H / 2 + 4);
 
-    // Обводка (толстая)
-    x.lineWidth = 10;
+    // Обводка
+    x.lineWidth = 8;
     x.strokeStyle = '#000000';
     x.strokeText(text, W / 2, H / 2);
 
-    // Градиентная заливка
+    // Градиент (верх — topColor, низ — bottomColor)
     const g = x.createLinearGradient(0, pad, 0, H - pad);
     g.addColorStop(0, topColor);
     g.addColorStop(0.5, topColor);
@@ -279,7 +238,6 @@ export function initWorld(THREE, scene, camera, app) {
     const x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
     x.clearRect(0, 0, 8, 8);
-    // Пиксельное сердечко 8×8
     const rows = [
       '01100110',
       '11111111',
@@ -298,7 +256,6 @@ export function initWorld(THREE, scene, camera, app) {
         }
       }
     }
-    // Чёрная обводка
     const t = new THREE.CanvasTexture(c);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestFilter;
@@ -346,7 +303,6 @@ export function initWorld(THREE, scene, camera, app) {
     legR.castShadow = true;
     g.add(legR);
 
-    // Глаза (пиксельные, 2×2 на лице)
     if (opts.eyes) {
       const eyeMat = new THREE.MeshBasicMaterial({ color: opts.eyes });
       const eGeo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
@@ -358,21 +314,18 @@ export function initWorld(THREE, scene, camera, app) {
       g.add(eR);
     }
 
-    // Сердечко 1 HP
     const heart = new THREE.Sprite(new THREE.SpriteMaterial({
       map: heartTex, transparent: true, depthTest: false, depthWrite: false
     }));
-    heart.scale.set(0.32, 0.32, 1);
+    heart.scale.set(0.3, 0.3, 1);
     heart.position.y = 2.25;
     g.add(heart);
 
-    // 3D-надпись
-    const lbl = makeLabelTexture(opts.label, opts.labelTop, opts.labelBottom, opts.labelOpts);
+    const lbl = makeLabelTexture(opts.label, opts.labelTop, opts.labelBottom, opts.fontSize || 48);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({
       map: lbl.texture, transparent: true, depthTest: false, depthWrite: false
     }));
-    // Ширина спрайта = aspect * высота; высота ~0.45
-    const labelH = 0.48;
+    const labelH = 0.46;
     label.scale.set(labelH * lbl.aspect, labelH, 1);
     label.position.y = 2.78;
     g.add(label);
@@ -395,7 +348,7 @@ export function initWorld(THREE, scene, camera, app) {
     return g;
   }
 
-  // ЗОМБИ — «Информация ReallyWorld» (бело-жёлтая, крупнее)
+  // Зомби — «Информация ReallyWorld»
   createMob({
     key: 'zombie',
     x: -1.8, z: 1.8,
@@ -403,10 +356,10 @@ export function initWorld(THREE, scene, camera, app) {
     eyes: 0xff2020,
     label: 'Информация ReallyWorld',
     labelTop: '#ffffff', labelBottom: '#ffd84a',
-    labelOpts: { fontSize: 44 }
+    fontSize: 44
   });
 
-  // ЖИТЕЛЬ
+  // Житель
   createMob({
     key: 'villager',
     x: 1.8, z: 1.8,
@@ -414,10 +367,10 @@ export function initWorld(THREE, scene, camera, app) {
     eyes: 0x222222,
     label: 'Скоро будет',
     labelTop: '#ffffff', labelBottom: '#bfe6ff',
-    labelOpts: { fontSize: 52 }
+    fontSize: 52
   });
 
-  // ГОЛЕМ (крупнее)
+  // Голем
   const golem = createMob({
     key: 'golem',
     x: -1.8, z: -1.8,
@@ -425,11 +378,11 @@ export function initWorld(THREE, scene, camera, app) {
     eyes: 0x66ccff,
     label: 'Скоро будет',
     labelTop: '#ffffff', labelBottom: '#bfe6ff',
-    labelOpts: { fontSize: 52 }
+    fontSize: 52
   });
   golem.scale.set(1.35, 1.35, 1.35);
 
-  // КРИПЕР
+  // Крипер
   createMob({
     key: 'creeper',
     x: 1.8, z: -1.8,
@@ -437,7 +390,7 @@ export function initWorld(THREE, scene, camera, app) {
     eyes: 0xff2020,
     label: 'Скоро будет',
     labelTop: '#ffffff', labelBottom: '#bfe6ff',
-    labelOpts: { fontSize: 52 }
+    fontSize: 52
   });
 
   /* ============================================================
@@ -446,7 +399,6 @@ export function initWorld(THREE, scene, camera, app) {
   const handGroup = new THREE.Group();
   camera.add(handGroup);
 
-  // Пиксельные текстуры для меча
   const swordBladeTex = (() => {
     const c = document.createElement('canvas'); c.width = 8; c.height = 8;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -491,7 +443,6 @@ export function initWorld(THREE, scene, camera, app) {
   guard.position.set(0, 0.05, 0);
   handGroup.add(guard);
 
-  // Клинок (плоский, пиксельный)
   const bladeShape = new THREE.Shape();
   bladeShape.moveTo(-0.08, 0.08);
   bladeShape.lineTo(0.08, 0.08);
@@ -503,18 +454,9 @@ export function initWorld(THREE, scene, camera, app) {
     depth: 0.035, bevelEnabled: false, curveSegments: 1
   });
   bladeGeo.translate(0, 0, -0.0175);
-  // UV под 8×8 текстуру
-  {
-    const uv = bladeGeo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) {
-      uv.setXY(i, uv.getX(i) * 1.0, uv.getY(i) * 1.0);
-    }
-    uv.needsUpdate = true;
-  }
   const blade = new THREE.Mesh(bladeGeo, matBlade);
   handGroup.add(blade);
 
-  // Позиция в руке (справа внизу)
   handGroup.position.set(0.42, -0.40, -0.72);
   handGroup.rotation.set(-0.15, 0.35, -0.20);
   handGroup.scale.setScalar(0.95);
