@@ -145,15 +145,70 @@ const stoneMat = new THREE.MeshStandardMaterial({
 });
 
 /* ============================================================
-   ПИКСЕЛЬНЫЕ БУКВЫ (5×7)
+   ПИКСЕЛЬНАЯ КАРТА БУКВ (как на скрине — толстые, 7×9)
    ============================================================ */
 const LETTERS = {
-  'B': ['11110','10001','10001','11110','10001','10001','11110'],
-  'a': ['00000','00000','01110','00001','01111','10001','01111'],
-  'n': ['00000','00000','11110','10001','10001','10001','10001'],
-  'W': ['10001','10001','10001','10101','10101','11011','10001'],
-  'i': ['00100','00000','00100','00100','00100','00100','00100'],
-  'k': ['10000','10000','10010','10100','11000','10100','10010']
+  'B': [
+    '1111110',
+    '1000001',
+    '1000001',
+    '1000001',
+    '1111110',
+    '1000001',
+    '1000001',
+    '1000001',
+    '1111110'
+  ],
+  'a': [
+    '0000000',
+    '0000000',
+    '0111110',
+    '0000001',
+    '0111111',
+    '1000001',
+    '1000001',
+    '0111111'
+  ],
+  'n': [
+    '0000000',
+    '0000000',
+    '1111110',
+    '1000001',
+    '1000001',
+    '1000001',
+    '1000001',
+    '1000001'
+  ],
+  'W': [
+    '1000001',
+    '1000001',
+    '1000001',
+    '1010101',
+    '1010101',
+    '1101011',
+    '1000001',
+    '1000001'
+  ],
+  'i': [
+    '00100',
+    '00000',
+    '00100',
+    '00100',
+    '00100',
+    '00100',
+    '00100',
+    '00100'
+  ],
+  'k': [
+    '1000000',
+    '1000000',
+    '1000010',
+    '1000100',
+    '1001000',
+    '1110000',
+    '1001000',
+    '1000100'
+  ]
 };
 
 /* ============================================================
@@ -198,20 +253,20 @@ function buildLogo(text, pixelSize, depth) {
 }
 
 /* ============================================================
-   РАЗМЕЩЕНИЕ НАДПИСИ В ЛЕВОМ ВЕРХНЕМ УГЛУ
+   НАДПИСЬ В ЛЕВОМ ВЕРХНЕМ УГЛУ (ровно, без наклона)
    ============================================================ */
-const pixelSize = 0.13;
+const pixelSize = 0.115;
 const depth = 0.55;
 
 const logo = buildLogo('BanWiki', pixelSize, depth);
-logo.position.set(-5.9, 3.6, -5.0);
-logo.rotation.set(0.02, 0.18, 0);
+logo.position.set(-6.35, 4.15, -5.0);
+logo.rotation.set(0, 0, 0);
 scene.add(logo);
 
-// Тёмная подложка (обводка)
+// Тёмная подложка-обводка сзади
 const logoBack = buildLogo('BanWiki', pixelSize, depth * 0.9);
-logoBack.position.set(-5.9, 3.6, -5.0 - depth * 0.55);
-logoBack.rotation.copy(logo.rotation);
+logoBack.position.set(-6.35, 4.15, -5.0 - depth * 0.55);
+logoBack.rotation.set(0, 0, 0);
 logoBack.traverse(o => {
   if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
 });
@@ -223,49 +278,48 @@ scene.add(logoBack);
 function buildCrown() {
   const g = new THREE.Group();
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.47, 0.16, 8, 1, true), stoneMat);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.14, 8, 1, true), stoneMat);
   base.castShadow = true;
   g.add(base);
 
   const teeth = 8;
   for (let i = 0; i < teeth; i++) {
     const a = (i / teeth) * Math.PI * 2;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.11), stoneMat);
-    tooth.position.set(Math.cos(a) * 0.40, 0.20, Math.sin(a) * 0.40);
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.10), stoneMat);
+    tooth.position.set(Math.cos(a) * 0.36, 0.18, Math.sin(a) * 0.36);
     tooth.rotation.y = -a;
     tooth.castShadow = true;
     g.add(tooth);
 
     const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 8, 6),
+      new THREE.SphereGeometry(0.05, 8, 6),
       new THREE.MeshStandardMaterial({ color: 0xd8dde8, roughness: 0.4, metalness: 0.55 })
     );
-    ball.position.set(Math.cos(a) * 0.40, 0.34, Math.sin(a) * 0.40);
+    ball.position.set(Math.cos(a) * 0.36, 0.31, Math.sin(a) * 0.36);
     ball.castShadow = true;
     g.add(ball);
   }
 
-  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.36, 0.15), stoneMat);
-  centerTooth.position.set(0, 0.26, 0);
+  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.14), stoneMat);
+  centerTooth.position.set(0, 0.24, 0);
   centerTooth.castShadow = true;
   g.add(centerTooth);
 
   const centerBall = new THREE.Mesh(
-    new THREE.SphereGeometry(0.07, 10, 8),
+    new THREE.SphereGeometry(0.065, 10, 8),
     new THREE.MeshStandardMaterial({ color: 0xe6ebf5, roughness: 0.35, metalness: 0.6 })
   );
-  centerBall.position.set(0, 0.47, 0);
+  centerBall.position.set(0, 0.44, 0);
   centerBall.castShadow = true;
   g.add(centerBall);
 
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.036, 8, 24), stoneMat);
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.032, 8, 24), stoneMat);
   inner.rotation.x = Math.PI / 2;
-  inner.position.y = 0.08;
+  inner.position.y = 0.07;
   g.add(inner);
 
-  g.position.set(-5.9, 4.45, -5.02);
+  g.position.set(-6.35, 5.35, -5.02);
   g.rotation.y = Math.PI / 8;
-  g.rotation.z = 0.02;
   scene.add(g);
   return g;
 }
@@ -323,7 +377,7 @@ function animate(now) {
   elapsed += dt;
 
   if (crown) {
-    crown.position.y = 4.45 + Math.sin(elapsed * 1.1) * 0.04;
+    crown.position.y = 5.35 + Math.sin(elapsed * 1.1) * 0.04;
     crown.rotation.y = Math.PI / 8 + Math.sin(elapsed * 0.4) * 0.08;
   }
 
