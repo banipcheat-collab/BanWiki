@@ -98,7 +98,7 @@ centerGlow.position.set(0, 2.5, 4);
 scene.add(centerGlow);
 
 /* ============================================================
-   ПРОЦЕДУРНАЯ ТЕКСТУРА КАМНЯ (пиксельная, серый)
+   ПРОЦЕДУРНАЯ ТЕКСТУРА КАМНЯ (пиксельная, серая)
    ============================================================ */
 function makeStoneTexture(seed) {
   const S = 64;
@@ -110,11 +110,9 @@ function makeStoneTexture(seed) {
   let s = seed;
   const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
-  // База — тёмно-серый
   x.fillStyle = '#3a3d44';
   x.fillRect(0, 0, S, S);
 
-  // Плитка 8×8 с разными оттенками серого
   const block = 8;
   const shades = ['#2e3138', '#3a3d44', '#454952', '#525761', '#393c43', '#4c515a'];
   for (let by = 0; by < S; by += block) {
@@ -122,20 +120,15 @@ function makeStoneTexture(seed) {
       const col = shades[Math.floor(rnd() * shades.length)];
       x.fillStyle = col;
       x.fillRect(bx, by, block, block);
-
-      // Верхняя грань чуть светлее
       x.fillStyle = 'rgba(255,255,255,0.07)';
       x.fillRect(bx, by, block, 1);
-      // Нижняя тень
       x.fillStyle = 'rgba(0,0,0,0.28)';
       x.fillRect(bx, by + block - 1, block, 1);
-      // Боковая тень
       x.fillStyle = 'rgba(0,0,0,0.16)';
       x.fillRect(bx + block - 1, by, 1, block);
     }
   }
 
-  // Мелкие крапинки
   for (let i = 0; i < 60; i++) {
     x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.16)';
     x.fillRect(Math.floor(rnd() * S), Math.floor(rnd() * S), 1, 1);
@@ -163,85 +156,131 @@ const stoneMat = new THREE.MeshStandardMaterial({
 });
 
 /* ============================================================
-   НАДПИСЬ BanWiki (объёмные 3D-буквы с текстурой камня)
+   ПИКСЕЛЬНЫЕ БУКВЫ (5×7) ДЛЯ BanWiki
    ============================================================ */
-const fontLoader = new THREE.FontLoader();
+const LETTERS = {
+  'B': [
+    '11110',
+    '10001',
+    '10001',
+    '11110',
+    '10001',
+    '10001',
+    '11110'
+  ],
+  'a': [
+    '00000',
+    '00000',
+    '01110',
+    '00001',
+    '01111',
+    '10001',
+    '01111'
+  ],
+  'n': [
+    '00000',
+    '00000',
+    '11110',
+    '10001',
+    '10001',
+    '10001',
+    '10001'
+  ],
+  'W': [
+    '10001',
+    '10001',
+    '10001',
+    '10101',
+    '10101',
+    '11011',
+    '10001'
+  ],
+  'i': [
+    '00100',
+    '00000',
+    '00100',
+    '00100',
+    '00100',
+    '00100',
+    '00100'
+  ],
+  'k': [
+    '10000',
+    '10000',
+    '10010',
+    '10100',
+    '11000',
+    '10100',
+    '10010'
+  ]
+};
 
-// Загружаем шрифт (helvetiker bold) и строим буквы
-function buildLogo() {
-  return new Promise((resolve) => {
-    fontLoader.load(
-      'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',
-      (font) => {
-        const group = new THREE.Group();
+function buildPixelText(text, pixelSize, depth) {
+  const group = new THREE.Group();
 
-        const text = 'BanWiki';
-        const size = 2.4;
-        const extrude = 0.55;
+  // Считаем ширину в пикселях
+  let totalW = 0;
+  const letterWidths = [];
+  for (const ch of text) {
+    const pat = LETTERS[ch];
+    const w = pat[0].length;
+    letterWidths.push(w);
+    totalW += w + 1; // +1 пробел между буквами
+  }
+  totalW -= 1;
 
-        const geo = new THREE.TextGeometry(text, {
-          font: font,
-          size: size,
-          height: extrude,
-          curveSegments: 6,
-          bevelEnabled: true,
-          bevelThickness: 0.05,
-          bevelSize: 0.04,
-          bevelSegments: 2
-        });
+  let cursorX = -totalW / 2;
 
-        // Центрируем
-        geo.computeBoundingBox();
-        const bb = geo.boundingBox;
-        const w = bb.max.x - bb.min.x;
-        const cx = (bb.max.x + bb.min.x) / 2;
-        geo.translate(-cx, 0, 0);
+  for (let li = 0; li < text.length; li++) {
+    const ch = text[li];
+    const pat = LETTERS[ch];
+    const w = pat[0].length;
+    const h = pat.length;
 
-        // UV для текстуры (чтобы камень лёг по передней грани)
-        const uv = geo.attributes.uv;
-        for (let i = 0; i < uv.count; i++) {
-          uv.setXY(i, uv.getX(i) * 0.18, uv.getY(i) * 0.18);
+    for (let py = 0; py < h; py++) {
+      for (let px = 0; px < w; px++) {
+        if (pat[py][px] === '1') {
+          const cube = new THREE.Mesh(
+            new THREE.BoxGeometry(pixelSize, pixelSize, depth),
+            stoneMat
+          );
+          cube.position.set(
+            (cursorX + px) * pixelSize,
+            ((h - 1 - py) - h / 2) * pixelSize,
+            0
+          );
+          cube.castShadow = true;
+          cube.receiveShadow = true;
+          group.add(cube);
         }
-        uv.needsUpdate = true;
-
-        const mesh = new THREE.Mesh(geo, stoneMat);
-        mesh.position.set(0, 0.8, 0);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        group.add(mesh);
-
-        // Тёмная подложка (задняя тень-обводка), чуть больше и сзади
-        const backGeo = geo.clone();
-        const backMat = new THREE.MeshBasicMaterial({ color: 0x050506 });
-        const backMesh = new THREE.Mesh(backGeo, backMat);
-        backMesh.position.set(0, 0.8, -0.35);
-        backMesh.scale.set(1.04, 1.04, 0.6);
-        group.add(backMesh);
-
-        // Блик-подложка снизу (светлая тонкая полоса)
-        const glowGeo = geo.clone();
-        const glowMat = new THREE.MeshBasicMaterial({
-          color: 0xaab4c8, transparent: true, opacity: 0.16
-        });
-        const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-        glowMesh.position.set(0, 0.55, 0.32);
-        glowMesh.scale.set(1.01, 1.01, 0.2);
-        group.add(glowMesh);
-
-        scene.add(group);
-        resolve(group);
-      },
-      undefined,
-      (err) => {
-        console.warn('Font load error, fallback to simple text', err);
-        resolve(null);
       }
-    );
-  });
+    }
+    cursorX += w + 1;
+  }
+
+  return group;
 }
 
 /* ============================================================
-   КОРОНА НАД НАДПИСЬЮ
+   СОЗДАНИЕ НАДПИСИ
+   ============================================================ */
+const pixelSize = 0.22;
+const logo = buildPixelText('BanWiki', pixelSize, 0.5);
+logo.position.set(0, 0.9, 0);
+scene.add(logo);
+
+// Тёмная подложка сзади (обводка)
+const logoBack = buildPixelText('BanWiki', pixelSize, 0.4);
+logoBack.position.set(0, 0.9, -0.32);
+logoBack.traverse(o => {
+  if (o.isMesh) {
+    o.material = new THREE.MeshBasicMaterial({ color: 0x050506 });
+  }
+});
+scene.add(logoBack);
+
+/* ============================================================
+   КОРОНА
    ============================================================ */
 function buildCrown() {
   const g = new THREE.Group();
@@ -250,24 +289,18 @@ function buildCrown() {
     new THREE.CylinderGeometry(1.0, 1.1, 0.35, 8, 1, true),
     stoneMat
   );
-  base.position.y = 0;
   base.castShadow = true;
   g.add(base);
 
-  // Зубцы короны
   const teeth = 8;
   for (let i = 0; i < teeth; i++) {
     const a = (i / teeth) * Math.PI * 2;
-    const tooth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.26, 0.55, 0.26),
-      stoneMat
-    );
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.26), stoneMat);
     tooth.position.set(Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.95);
     tooth.rotation.y = -a;
     tooth.castShadow = true;
     g.add(tooth);
 
-    // Шарик на зубце
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(0.13, 8, 6),
       new THREE.MeshStandardMaterial({ color: 0xd6dbe6, roughness: 0.4, metalness: 0.5 })
@@ -277,11 +310,7 @@ function buildCrown() {
     g.add(ball);
   }
 
-  // Центральный высокий зубец
-  const centerTooth = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.85, 0.34),
-    stoneMat
-  );
+  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.85, 0.34), stoneMat);
   centerTooth.position.set(0, 0.6, 0);
   centerTooth.castShadow = true;
   g.add(centerTooth);
@@ -294,11 +323,7 @@ function buildCrown() {
   centerBall.castShadow = true;
   g.add(centerBall);
 
-  // Внутреннее кольцо (обод)
-  const inner = new THREE.Mesh(
-    new THREE.TorusGeometry(0.72, 0.08, 8, 24),
-    stoneMat
-  );
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.08, 8, 24), stoneMat);
   inner.rotation.x = Math.PI / 2;
   inner.position.y = 0.18;
   g.add(inner);
@@ -308,140 +333,86 @@ function buildCrown() {
   scene.add(g);
   return g;
 }
+const crown = buildCrown();
 
 /* ============================================================
-   ПАРЯЩИЕ КУБЫ ВОКРУГ
+   ПАРЯЩИЕ КУБЫ
    ============================================================ */
-function buildFloatingBlocks() {
-  const group = new THREE.Group();
-  const blocks = [];
+const blocks = [];
+for (let i = 0; i < 26; i++) {
+  const size = 0.25 + Math.random() * 0.9;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), stoneMat.clone());
+  m.material.color = new THREE.Color().setHSL(0.6, 0.05, 0.35 + Math.random() * 0.25);
 
-  const count = 26;
-  for (let i = 0; i < count; i++) {
-    const size = 0.25 + Math.random() * 0.9;
-    const geo = new THREE.BoxGeometry(size, size, size);
-    const mat = stoneMat.clone();
-    mat.color = new THREE.Color().setHSL(0.6, 0.05, 0.35 + Math.random() * 0.25);
-    const m = new THREE.Mesh(geo, mat);
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 5 + Math.random() * 9;
+  const height = -2 + Math.random() * 9;
+  m.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius - 3);
+  m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
 
-    // Разбрасываем по сфере вокруг сцены, но не перед надписью
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 5 + Math.random() * 9;
-    const height = -2 + Math.random() * 9;
-
-    m.position.set(
-      Math.cos(angle) * radius,
-      height,
-      Math.sin(angle) * radius - 3
-    );
-
-    // Небольшой случайный поворот
-    m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-
-    m.castShadow = true;
-    m.receiveShadow = true;
-    group.add(m);
-
-    blocks.push({
-      mesh: m,
-      speed: 0.15 + Math.random() * 0.25,
-      phase: Math.random() * Math.PI * 2,
-      baseY: height,
-      amp: 0.15 + Math.random() * 0.3,
-      rotSpeed: (Math.random() - 0.5) * 0.4
-    });
-  }
-
-  scene.add(group);
-  return blocks;
-}
-
-/* ============================================================
-   ПОЛ (тёмные плиты с отражением-свечением)
-   ============================================================ */
-function buildFloor() {
-  const group = new THREE.Group();
-
-  // Основная плоскость
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x0c0e12,
-    roughness: 0.35,
-    metalness: 0.75
+  blocks.push({
+    mesh: m,
+    speed: 0.15 + Math.random() * 0.25,
+    phase: Math.random() * Math.PI * 2,
+    baseY: height,
+    amp: 0.15 + Math.random() * 0.3,
+    rotSpeed: (Math.random() - 0.5) * 0.4
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -2.2;
-  floor.receiveShadow = true;
-  group.add(floor);
-
-  // Плиты-островки вокруг (для объёма)
-  const tileMat = new THREE.MeshStandardMaterial({
-    map: stoneTex,
-    color: 0x6a707c,
-    roughness: 0.8,
-    metalness: 0.2
-  });
-  for (let i = 0; i < 40; i++) {
-    const s = 0.5 + Math.random() * 1.4;
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(s, 0.3, s), tileMat);
-    const a = Math.random() * Math.PI * 2;
-    const r = 3 + Math.random() * 16;
-    tile.position.set(Math.cos(a) * r, -2.05, Math.sin(a) * r - 2);
-    tile.rotation.y = Math.random() * Math.PI;
-    tile.receiveShadow = true;
-    tile.castShadow = true;
-    group.add(tile);
-  }
-
-  scene.add(group);
-  return group;
 }
 
 /* ============================================================
-   ЧАСТИЦЫ (мелкие светящиеся пылинки)
+   ПОЛ
    ============================================================ */
-function buildParticles() {
-  const N = 180;
-  const pos = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    pos[i*3]   = (Math.random() - 0.5) * 40;
-    pos[i*3+1] = -1 + Math.random() * 16;
-    pos[i*3+2] = -8 + Math.random() * 20;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({
-    color: 0xbfc8dd, size: 0.06, transparent: true, opacity: 0.55,
-    depthWrite: false, blending: THREE.AdditiveBlending
-  });
-  const points = new THREE.Points(geo, mat);
-  scene.add(points);
-  return points;
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.35, metalness: 0.75 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -2.2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const tileMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x6a707c, roughness: 0.8, metalness: 0.2 });
+for (let i = 0; i < 40; i++) {
+  const s = 0.5 + Math.random() * 1.4;
+  const tile = new THREE.Mesh(new THREE.BoxGeometry(s, 0.3, s), tileMat);
+  const a = Math.random() * Math.PI * 2;
+  const r = 3 + Math.random() * 16;
+  tile.position.set(Math.cos(a) * r, -2.05, Math.sin(a) * r - 2);
+  tile.rotation.y = Math.random() * Math.PI;
+  tile.receiveShadow = true;
+  tile.castShadow = true;
+  scene.add(tile);
 }
 
 /* ============================================================
-   СБОРКА
+   ЧАСТИЦЫ
    ============================================================ */
-let logoGroup = null;
-let crown = null;
-let blocks = [];
-let particles = null;
-
-async function boot() {
-  logoGroup = await buildLogo();
-  crown = buildCrown();
-  blocks = buildFloatingBlocks();
-  buildFloor();
-  particles = buildParticles();
-
-  document.getElementById('loader').classList.add('hide');
-  setTimeout(() => {
-    const l = document.getElementById('loader');
-    if (l && l.parentNode) l.parentNode.removeChild(l);
-  }, 700);
-
-  animate();
+const N = 180;
+const pos = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) {
+  pos[i*3]   = (Math.random() - 0.5) * 40;
+  pos[i*3+1] = -1 + Math.random() * 16;
+  pos[i*3+2] = -8 + Math.random() * 20;
 }
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const pMat = new THREE.PointsMaterial({
+  color: 0xbfc8dd, size: 0.06, transparent: true, opacity: 0.55,
+  depthWrite: false, blending: THREE.AdditiveBlending
+});
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+/* ============================================================
+   ЗАГРУЗКА
+   ============================================================ */
+document.getElementById('loader').classList.add('hide');
+setTimeout(() => {
+  const l = document.getElementById('loader');
+  if (l && l.parentNode) l.parentNode.removeChild(l);
+}, 700);
 
 /* ============================================================
    АНИМАЦИЯ
@@ -456,36 +427,31 @@ function animate(now) {
   lastTime = t;
   elapsed += dt;
 
-  // Корона парит и медленно вращается
   if (crown) {
     crown.position.y = 3.35 + Math.sin(elapsed * 1.1) * 0.08;
     crown.rotation.y = Math.PI / 8 + Math.sin(elapsed * 0.4) * 0.12;
   }
 
-  // Кубы парят и вращаются
   for (const b of blocks) {
     b.mesh.position.y = b.baseY + Math.sin(elapsed * b.speed + b.phase) * b.amp;
     b.mesh.rotation.x += b.rotSpeed * dt;
     b.mesh.rotation.y += b.rotSpeed * 0.8 * dt;
   }
 
-  // Частицы медленно поднимаются
-  if (particles) {
-    const arr = particles.geometry.attributes.position.array;
-    for (let i = 0; i < arr.length; i += 3) {
-      arr[i + 1] += dt * 0.15;
-      if (arr[i + 1] > 15) arr[i + 1] = -1;
-    }
-    particles.geometry.attributes.position.needsUpdate = true;
+  const arr = particles.geometry.attributes.position.array;
+  for (let i = 0; i < arr.length; i += 3) {
+    arr[i + 1] += dt * 0.15;
+    if (arr[i + 1] > 15) arr[i + 1] = -1;
   }
+  particles.geometry.attributes.position.needsUpdate = true;
 
-  // Лёгкое покачивание камеры
   camera.position.x = Math.sin(elapsed * 0.25) * 0.4;
   camera.position.y = 1.5 + Math.sin(elapsed * 0.35) * 0.15;
   camera.lookAt(0, 1.2, 0);
 
   renderer.render(scene, camera);
 }
+requestAnimationFrame(animate);
 
 /* ============================================================
    РЕСАЙЗ
@@ -496,8 +462,6 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
-
-boot();
 </script>
 </body>
 </html>
