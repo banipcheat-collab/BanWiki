@@ -58,7 +58,6 @@
   }
   .rw-logo span { color: #fff2a8; }
 
-  /* ===== ОКНО ===== */
   .rw-window {
     flex: 1 1 auto;
     min-height: 0;
@@ -134,7 +133,6 @@
     flex-direction: row;
   }
 
-  /* ===== ЛЕВАЯ ПАНЕЛЬ (одна вкладка "Скупщик") ===== */
   .rw-sidebar {
     flex: 0 0 170px;
     background: linear-gradient(180deg, #20242d 0%, #171a21 100%);
@@ -163,7 +161,6 @@
     padding: 10px 12px;
     text-align: left;
     cursor: pointer;
-    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
   .rw-tab.active {
     background: linear-gradient(180deg, #ffd27a 0%, #f09a2a 55%, #c9741a 100%);
@@ -191,7 +188,6 @@
       linear-gradient(180deg, #1b1f27 0%, #151820 100%);
   }
 
-  /* ===== ВЕРХНИЙ РЯД: слева /sellfish, справа /sellmine, между ними i и paper ===== */
   .rw-topbar {
     width: 100%;
     max-width: 620px;
@@ -217,17 +213,10 @@
       0 2px 6px rgba(0,0,0,0.5);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
   }
   .side-mode:hover {
     transform: translateY(-2px);
     background: linear-gradient(180deg, #404859 0%, #2e3440 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.14),
-      inset 0 -2px 0 rgba(0,0,0,0.55),
-      0 0 0 1px rgba(255,210,122,0.45),
-      0 6px 14px rgba(0,0,0,0.6),
-      0 0 18px rgba(255,190,90,0.25);
   }
   .side-mode.active {
     background: linear-gradient(180deg, #ffd27a 0%, #f09a2a 55%, #c9741a 100%);
@@ -256,17 +245,6 @@
       0 2px 6px rgba(0,0,0,0.5);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
-  }
-  .info-btn:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(180deg, #404859 0%, #2e3440 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.14),
-      inset 0 -2px 0 rgba(0,0,0,0.55),
-      0 0 0 1px rgba(255,210,122,0.45),
-      0 6px 14px rgba(0,0,0,0.6),
-      0 0 18px rgba(255,190,90,0.25);
   }
   .info-btn img {
     width: 28px; height: 28px;
@@ -274,7 +252,6 @@
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
   }
 
-  /* ===== СЕТКА ===== */
   .rw-grid {
     display: grid;
     grid-template-columns: repeat(5, 60px);
@@ -306,7 +283,6 @@
       0 2px 4px rgba(0,0,0,0.5);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
   }
   .rw-slot:hover {
     background: linear-gradient(180deg, #404859 0%, #2e3440 55%, #232833 100%);
@@ -330,11 +306,9 @@
   .rw-slot img {
     width: 44px; height: 44px;
     image-rendering: pixelated;
-    -ms-interpolation-mode: nearest-neighbor;
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
   }
 
-  /* ===== КАЛЬКУЛЯТОР ===== */
   .rw-calc {
     width: 100%;
     max-width: 580px;
@@ -375,7 +349,6 @@
     border: 1px solid #0a0c10; border-radius: 6px;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.05);
     padding: 8px 12px; width: 110px; outline: none;
-    transition: border-color .15s ease, box-shadow .15s ease;
   }
   .calc-input:focus { border-color: #f09a2a; box-shadow: inset 0 2px 4px rgba(0,0,0,0.7), 0 0 0 2px rgba(240,154,42,0.35), 0 0 12px rgba(240,154,42,0.25); }
   .calc-unit-label { font-size: 11px; color: #8a93a3; letter-spacing: .04em; }
@@ -399,22 +372,14 @@
     background: linear-gradient(180deg, #343b49 0%, #232833 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.4);
     color: #cfd6e2;
-    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
-  .calc-btn:hover { background: linear-gradient(180deg, #3f4758 0%, #2a303b 100%); transform: translateY(-1px); }
-  .calc-btn:active { transform: translateY(1px) scale(0.98); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 0 rgba(0,0,0,0.5); }
   .calc-btn.sell {
     background: linear-gradient(180deg, #8fe04a 0%, #5aa82a 55%, #3f7a1a 100%);
     border-color: #2a6a05; color: #0a2a04;
     box-shadow: inset 0 1px 0 #d6ffb0, inset 0 -2px 0 rgba(30,80,0,0.55), 0 2px 0 #2a6a05, 0 6px 14px rgba(90,180,40,0.35);
     text-shadow: 0 1px 0 rgba(255,255,255,0.35);
   }
-  .calc-btn.sell:hover {
-    background: linear-gradient(180deg, #a4f05a 0%, #6ab83a 55%, #4a8a20 100%);
-    box-shadow: inset 0 1px 0 #e6ffc8, inset 0 -2px 0 rgba(30,80,0,0.55), 0 2px 0 #2a6a05, 0 8px 18px rgba(90,180,40,0.45);
-  }
 
-  /* ===== ТУЛТИП ===== */
   #tooltip {
     position: fixed; z-index: 100;
     min-width: 240px; max-width: 340px;
@@ -437,7 +402,6 @@
   #tooltip .tt-comp { color: #9a9aa8; font-size: 11px; }
   #tooltip .tt-desc { color: #e8e0ff; font-size: 12px; margin: 6px 0; }
   #tooltip .tt-cmd { color: #4ad0ff; font-size: 12px; font-weight: 800; }
-
   #tooltip .info-block { font-size: 12px; line-height: 1.55; }
   #tooltip .info-block .gold { color: #ffd84a; }
   #tooltip .info-block .purple { color: #d06aff; font-weight: 800; }
@@ -453,15 +417,6 @@
     background: repeating-linear-gradient(90deg, #b8b8c8 0 3px, #8a8a9a 3px 5px);
     width: 0%;
   }
-
-  @media (max-width: 600px) {
-    .rw-sidebar { flex: 0 0 110px; }
-    .rw-grid { grid-template-columns: repeat(5, 46px); grid-template-rows: repeat(4, 46px); }
-    .rw-slot { width: 46px; height: 46px; }
-    .rw-slot img { width: 34px; height: 34px; }
-    .calc-label { flex: 0 0 80px; font-size: 11px; }
-    .calc-input { width: 80px; }
-  }
 </style>
 </head>
 <body>
@@ -476,43 +431,32 @@
       <div class="rw-titlebar" id="rw-titlebar">Скупщик</div>
       <div class="rw-body">
 
-        <!-- ОДНА ВКЛАДКА СЛЕВА -->
         <div class="rw-sidebar">
           <button class="rw-tab active">Скупщик</button>
         </div>
 
         <div class="rw-content">
 
-          <!-- ВЕРХНИЙ РЯД: слева /sellfish, по центру i и paper, справа /sellmine -->
           <div class="rw-topbar">
             <div class="side-mode active" id="btn-fish" title="/sellfish">
-              <img src="textures/gunpowder.png" alt="/sellfish"
-                   onerror="this.onerror=null;this.src=makeFallbackIcon({id:'minecraft:gunpowder'});">
+              <img src="textures/gunpowder.png" alt="/sellfish">
             </div>
-
             <div class="center-info">
               <div class="info-btn" id="btn-info" title="Информация">
-                <img src="textures/bordure_indented_banner_pattern.png" alt="Информация"
-                     onerror="this.onerror=null;this.src=makeInfoFallback();">
+                <img src="textures/bordure_indented_banner_pattern.png" alt="Информация">
               </div>
               <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
-                <img src="textures/paper.png" alt="Квесты"
-                     onerror="this.onerror=null;this.src=makePaperFallback();">
+                <img src="textures/paper.png" alt="Квесты">
               </div>
             </div>
-
             <div class="side-mode" id="btn-mine" title="/sellmine">
-              <img src="textures/diamond.png" alt="/sellmine"
-                   onerror="this.onerror=null;this.src=makeFallbackIcon({id:'minecraft:diamond'});">
+              <img src="textures/diamond.png" alt="/sellmine">
             </div>
           </div>
 
-          <!-- СЕТКА /sellfish -->
           <div class="rw-grid" id="rw-grid-fish"></div>
-          <!-- СЕТКА /sellmine -->
           <div class="rw-grid hidden" id="rw-grid-mine"></div>
 
-          <!-- КАЛЬКУЛЯТОР -->
           <div class="rw-calc" id="rw-calc">
             <div class="calc-head">
               <div class="calc-icon" id="calc-icon"></div>
@@ -577,182 +521,69 @@
 </div>
 
 <script>
-/* ============================================================
-   ДАННЫЕ: /sellfish
-   ============================================================ */
 const FISH_ITEMS = [
-  { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: 'textures/gunpowder.png' },
-  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac',      img: 'textures/glow_ink_sac.png' },
-  { name: 'Иглобрюх',                 price: 60,  id: 'minecraft:pufferfish',            img: 'textures/pufferfish.png' },
-  { name: 'Кристалл Энда',            price: 75,  id: 'minecraft:end_crystal',           img: 'textures/end_crystal.png' },
-  { name: 'Панцирь шалкера',          price: 120, id: 'minecraft:shulker_shell',         img: 'textures/shulker_shell.png' },
-  { name: 'Гнилая плоть',             price: 35,  id: 'minecraft:rotten_flesh',          img: 'textures/rotten_flesh.png' },
-  { name: 'Сгусток смолы',            price: 50,  id: 'minecraft:resin_clump',           img: 'textures/resin_clump.png' },
-  { name: 'Око Эндера',               price: 60,  id: 'minecraft:ender_eye',             img: 'textures/ender_eye.png' },
-  { name: 'Вихревой стержень',        price: 80,  id: 'minecraft:breeze_rod',            img: 'textures/breeze_rod.png' },
-  { name: 'Череп визер-скелета',      price: 135, id: 'minecraft:wither_skeleton_skull', img: 'textures/wither_skeleton_skull.png' },
-  { name: 'Кость',                    price: 40,  id: 'minecraft:bone',                  img: 'textures/bone.png' },
-  { name: 'Паучий глаз',              price: 55,  id: 'minecraft:spider_eye',            img: 'textures/spider_eye.png' },
-  { name: 'Визерская роза',           price: 65,  id: 'minecraft:wither_rose',           img: 'textures/wither_rose.png' },
-  { name: 'Черепашье яйцо',           price: 80,  id: 'minecraft:turtle_egg',            img: 'textures/turtle_egg.png' },
-  { name: 'Яйцо нюхача',              price: 350, id: 'minecraft:sniffer_egg',           img: 'textures/sniffer_egg.png' },
-  { name: 'Кожа',                     price: 45,  id: 'minecraft:leather',               img: 'textures/leather.png' },
-  { name: 'Кроличья шкурка',          price: 55,  id: 'minecraft:rabbit_hide',           img: 'textures/rabbit_hide.png' },
-  { name: 'Мембрана фантома',         price: 65,  id: 'minecraft:phantom_membrane',      img: 'textures/phantom_membrane.png' },
-  { name: 'Сгусток магмы',            price: 90,  id: 'minecraft:magma_cream',           img: 'textures/magma_cream.png' },
-  { name: 'Звезда Незера',            price: 500, id: 'minecraft:nether_star',           img: 'textures/nether_star.png' }
+  { name: 'Порох', price: 35, id: 'minecraft:gunpowder', img: 'textures/gunpowder.png' },
+  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac', img: 'textures/glow_ink_sac.png' },
+  { name: 'Иглобрюх', price: 60, id: 'minecraft:pufferfish', img: 'textures/pufferfish.png' },
+  { name: 'Кристалл Энда', price: 75, id: 'minecraft:end_crystal', img: 'textures/end_crystal.png' },
+  { name: 'Панцирь шалкера', price: 120, id: 'minecraft:shulker_shell', img: 'textures/shulker_shell.png' },
+  { name: 'Гнилая плоть', price: 35, id: 'minecraft:rotten_flesh', img: 'textures/rotten_flesh.png' },
+  { name: 'Сгусток смолы', price: 50, id: 'minecraft:resin_clump', img: 'textures/resin_clump.png' },
+  { name: 'Око Эндера', price: 60, id: 'minecraft:ender_eye', img: 'textures/ender_eye.png' },
+  { name: 'Вихревой стержень', price: 80, id: 'minecraft:breeze_rod', img: 'textures/breeze_rod.png' },
+  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', img: 'textures/wither_skeleton_skull.png' },
+  { name: 'Кость', price: 40, id: 'minecraft:bone', img: 'textures/bone.png' },
+  { name: 'Паучий глаз', price: 55, id: 'minecraft:spider_eye', img: 'textures/spider_eye.png' },
+  { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', img: 'textures/wither_rose.png' },
+  { name: 'Черепашье яйцо', price: 80, id: 'minecraft:turtle_egg', img: 'textures/turtle_egg.png' },
+  { name: 'Яйцо нюхача', price: 350, id: 'minecraft:sniffer_egg', img: 'textures/sniffer_egg.png' },
+  { name: 'Кожа', price: 45, id: 'minecraft:leather', img: 'textures/leather.png' },
+  { name: 'Кроличья шкурка', price: 55, id: 'minecraft:rabbit_hide', img: 'textures/rabbit_hide.png' },
+  { name: 'Мембрана фантома', price: 65, id: 'minecraft:phantom_membrane', img: 'textures/phantom_membrane.png' },
+  { name: 'Сгусток магмы', price: 90, id: 'minecraft:magma_cream', img: 'textures/magma_cream.png' },
+  { name: 'Звезда Незера', price: 500, id: 'minecraft:nether_star', img: 'textures/nether_star.png' }
 ];
 
-/* ============================================================
-   ДАННЫЕ: /sellmine
-   ============================================================ */
 const MINE_ITEMS = [
-  { name: 'Камень',                         price: 10,   id: 'minecraft:stone',                    img: 'textures/stone.png' },
-  { name: 'Глубинный сланец',               price: 30,   id: 'minecraft:deepslate',                img: 'textures/deepslate.png' },
-  { name: 'Рудное железо',                  price: 135,  id: 'minecraft:raw_iron',                 img: 'textures/raw_iron.png' },
-  { name: 'Обсидиан',                       price: 250,  id: 'minecraft:obsidian',                 img: 'textures/obsidian.png' },
-  { name: 'Золотая руда',                   price: 320,  id: 'minecraft:gold_ore',                 img: 'textures/gold_ore.png' },
-  { name: 'Диорит',                         price: 25,   id: 'minecraft:diorite',                  img: 'textures/diorite.png' },
-  { name: 'Кремень',                        price: 60,   id: 'minecraft:flint',                    img: 'textures/flint.png' },
-  { name: 'Железная руда',                  price: 150,  id: 'minecraft:iron_ore',                 img: 'textures/iron_ore.png' },
-  { name: 'Рудное золото',                  price: 250,  id: 'minecraft:raw_gold',                 img: 'textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда',  price: 320,  id: 'minecraft:deepslate_gold_ore',       img: 'textures/deepslate_gold_ore.png' },
-  { name: 'Гранит',                         price: 25,   id: 'minecraft:granite',                  img: 'textures/granite.png' },
-  { name: 'Уголь',                          price: 80,   id: 'minecraft:coal',                     img: 'textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150,  id: 'minecraft:deepslate_iron_ore',       img: 'textures/deepslate_iron_ore.png' },
-  { name: 'Золотой слиток',                 price: 270,  id: 'minecraft:gold_ingot',               img: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда',                price: 400,  id: 'minecraft:emerald_ore',              img: 'textures/emerald_ore.png' },
-  { name: 'Лазурит',                        price: 25,   id: 'minecraft:lapis_lazuli',             img: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда',                  price: 120,  id: 'minecraft:coal_ore',                 img: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда',               price: 150,  id: 'minecraft:lapis_ore',                img: 'textures/lapis_ore.png' },
-  { name: 'Алмаз',                          price: 300,  id: 'minecraft:diamond',                  img: 'textures/diamond.png' },
-  { name: 'Древние обломки',                price: 3500, id: 'minecraft:ancient_debris',           img: 'textures/ancient_debris.png' }
+  { name: 'Камень', price: 10, id: 'minecraft:stone', img: 'textures/stone.png' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', img: 'textures/deepslate.png' },
+  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', img: 'textures/raw_iron.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', img: 'textures/obsidian.png' },
+  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', img: 'textures/gold_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite', img: 'textures/diorite.png' },
+  { name: 'Кремень', price: 60, id: 'minecraft:flint', img: 'textures/flint.png' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', img: 'textures/iron_ore.png' },
+  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', img: 'textures/raw_gold.png' },
+  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', img: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит', price: 25, id: 'minecraft:granite', img: 'textures/granite.png' },
+  { name: 'Уголь', price: 80, id: 'minecraft:coal', img: 'textures/coal.png' },
+  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', img: 'textures/deepslate_iron_ore.png' },
+  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', img: 'textures/gold_ingot.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', img: 'textures/emerald_ore.png' },
+  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', img: 'textures/lapis_lazuli.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', img: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', img: 'textures/lapis_ore.png' },
+  { name: 'Алмаз', price: 300, id: 'minecraft:diamond', img: 'textures/diamond.png' },
+  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', img: 'textures/ancient_debris.png' }
 ];
 
-/* ============================================================
-   УРОВНИ ПРОФЕССИИ
-   ============================================================ */
 const LEVELS = [
-  { name: 'Новичок',   limit: 2000,  bonus: 0,  next: 6000  },
-  { name: 'Любитель',  limit: 5000,  bonus: 2,  next: 12000 },
-  { name: 'Опытный',   limit: 10000, bonus: 4,  next: 25000 },
-  { name: 'Профи',     limit: 15000, bonus: 6,  next: 40000 },
-  { name: 'Мастер',    limit: 25000, bonus: 8,  next: 60000 },
-  { name: 'Легенда',   limit: 45000, bonus: 10, next: Infinity }
+  { name: 'Новичок', limit: 2000, bonus: 0, next: 6000 },
+  { name: 'Любитель', limit: 5000, bonus: 2, next: 12000 },
+  { name: 'Опытный', limit: 10000, bonus: 4, next: 25000 },
+  { name: 'Профи', limit: 15000, bonus: 6, next: 40000 },
+  { name: 'Мастер', limit: 25000, bonus: 8, next: 60000 },
+  { name: 'Легенда', limit: 45000, bonus: 10, next: Infinity }
 ];
 let profession = { levelIdx: 0, sold: 0 };
 
-/* ============================================================
-   ЦВЕТА FALLBACK-ИКОНОК
-   ============================================================ */
-const FALLBACK_COLORS = {
-  'minecraft:stone':                 ['#8a8a8a', '#6a6a6a'],
-  'minecraft:deepslate':             ['#4a4a52', '#2e2e36'],
-  'minecraft:raw_iron':              ['#c8a888', '#8a6a4a'],
-  'minecraft:obsidian':              ['#2a1e3a', '#151020'],
-  'minecraft:gold_ore':              ['#8a8a8a', '#d8b040'],
-  'minecraft:diorite':               ['#d8d8d8', '#a0a0a0'],
-  'minecraft:flint':                 ['#3a3a3a', '#1a1a1a'],
-  'minecraft:iron_ore':              ['#8a8a8a', '#c8a888'],
-  'minecraft:raw_gold':              ['#e0b040', '#a07020'],
-  'minecraft:deepslate_gold_ore':    ['#4a4a52', '#d8b040'],
-  'minecraft:granite':               ['#b08070', '#806050'],
-  'minecraft:coal':                  ['#2a2a2a', '#101010'],
-  'minecraft:deepslate_iron_ore':    ['#4a4a52', '#c8a888'],
-  'minecraft:gold_ingot':            ['#ffe060', '#d0a020'],
-  'minecraft:emerald_ore':           ['#8a8a8a', '#40d060'],
-  'minecraft:lapis_lazuli':          ['#4a6ae0', '#203090'],
-  'minecraft:coal_ore':              ['#8a8a8a', '#2a2a2a'],
-  'minecraft:lapis_ore':             ['#8a8a8a', '#4a6ae0'],
-  'minecraft:diamond':               ['#60e8e8', '#20a0b0'],
-  'minecraft:ancient_debris':        ['#5a3a2a', '#2a1a10']
-};
-
-/* ============================================================
-   ПРОЦЕДУРНЫЕ ЗАГЛУШКИ
-   ============================================================ */
 function makeFallbackIcon(item) {
-  if (item.id === 'minecraft:gunpowder') return makeGunpowderIcon();
-  if (item.id === 'minecraft:wither_skeleton_skull') return makeSkullIcon();
-  return makeGenericIcon(item);
-}
-function makeGunpowderIcon() {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  const shape = [
-    '................','................','......####......','....########....',
-    '...##########...','..############..','.##############.','.##############.',
-    '################','################','################','.##############.',
-    '..############..','...##########...','....########....','......####......'
-  ];
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    if (shape[y][x] === '#') {
-      const r = Math.random(); let col = '#6a6a6a';
-      if (r < 0.2) col = '#8a8a8a'; else if (r < 0.45) col = '#5a5a5a';
-      else if (r < 0.7) col = '#7a7a7a'; else if (r < 0.85) col = '#4a4a4a';
-      ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  ctx.fillStyle = '#2a2a2a'; ctx.fillRect(3, 14, 10, 1);
-  return c.toDataURL();
-}
-function makeSkullIcon() {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  const shape = [
-    '................','....########....','...##########...','..############..',
-    '..############..','..############..','..##..####..##..','..##..####..##..',
-    '..############..','...##########...','....########....','....#.##.##.#...',
-    '....########....','.....######.....','......####......','................'
-  ];
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    if (shape[y][x] === '#') {
-      const r = Math.random(); let col = '#c8c8c8';
-      if (r < 0.2) col = '#e0e0e0'; else if (r < 0.5) col = '#b0b0b0';
-      else if (r < 0.8) col = '#a0a0a0';
-      ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(4, 6, 2, 2); ctx.fillRect(10, 6, 2, 2);
-  ctx.fillRect(7, 8, 2, 1);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(4, 11, 8, 1);
-  return c.toDataURL();
-}
-function makeGenericIcon(item) {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  const colors = FALLBACK_COLORS[item.id] || ['#8a8a8a', '#4a4a4a'];
-  const [main, accent] = colors;
-  ctx.fillStyle = main; ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = accent;
-  ctx.fillRect(2, 2, 12, 2); ctx.fillRect(2, 12, 12, 2);
-  ctx.fillRect(2, 2, 2, 12); ctx.fillRect(12, 2, 2, 12);
-  ctx.fillStyle = 'rgba(255,255,255,0.25)';
-  ctx.fillRect(4, 4, 3, 1); ctx.fillRect(4, 4, 1, 3);
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.fillRect(4, 12, 8, 1); ctx.fillRect(12, 4, 1, 8);
-  return c.toDataURL();
-}
-function makeInfoFallback() {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#c8a050'; ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = '#2a1a05'; ctx.font = 'bold 12px monospace';
-  ctx.textAlign = 'center'; ctx.fillText('i', 8, 12);
-  return c.toDataURL();
-}
-function makePaperFallback() {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#e8e0c8'; ctx.fillRect(3, 2, 10, 12);
-  ctx.fillStyle = '#b0a888';
-  for (let y = 4; y < 13; y += 3) ctx.fillRect(4, y, 8, 1);
+  ctx.fillStyle = '#8a8a8a'; ctx.fillRect(2, 2, 12, 12);
   return c.toDataURL();
 }
 
-/* ============================================================
-   ПОСТРОЕНИЕ СЕТОК
-   ============================================================ */
 const gridFish = document.getElementById('rw-grid-fish');
 const gridMine = document.getElementById('rw-grid-mine');
 const titlebar = document.getElementById('rw-titlebar');
@@ -762,7 +593,6 @@ function buildGrid(container, items, type) {
   items.forEach((item) => {
     const slot = document.createElement('div');
     slot.className = 'rw-slot';
-
     const img = document.createElement('img');
     img.alt = item.name;
     img.src = item.img;
@@ -772,6 +602,7 @@ function buildGrid(container, items, type) {
     slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
+    // ВАЖНО: передаём item.img (исходный путь), а не img.src
     slot.addEventListener('click', () => selectItem(item, slot, item.img, type));
 
     container.appendChild(slot);
@@ -781,17 +612,14 @@ function buildGrid(container, items, type) {
 buildGrid(gridFish, FISH_ITEMS, 'fish');
 buildGrid(gridMine, MINE_ITEMS, 'mine');
 
-/* ============================================================
-   ПОДСКАЗКА
-   ============================================================ */
 const tooltip = document.getElementById('tooltip');
-const ttName  = tooltip.querySelector('.tt-name');
+const ttName = tooltip.querySelector('.tt-name');
 const ttPrice = tooltip.querySelector('.tt-price');
 const ttPriceVal = tooltip.querySelector('.price-val');
-const ttId    = tooltip.querySelector('.tt-id');
-const ttComp  = tooltip.querySelector('.tt-comp');
-const ttDesc  = tooltip.querySelector('.tt-desc');
-const ttCmd   = tooltip.querySelector('.tt-cmd');
+const ttId = tooltip.querySelector('.tt-id');
+const ttComp = tooltip.querySelector('.tt-comp');
+const ttDesc = tooltip.querySelector('.tt-desc');
+const ttCmd = tooltip.querySelector('.tt-cmd');
 
 function showTooltip(item, e, type) {
   ttName.textContent = item.name;
@@ -803,7 +631,6 @@ function showTooltip(item, e, type) {
   ttDesc.style.display = 'none';
   ttCmd.textContent = '';
   ttCmd.style.display = 'none';
-
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
@@ -818,9 +645,6 @@ function moveTooltip(e) {
 }
 function hideTooltip() { tooltip.classList.remove('visible'); }
 
-/* ============================================================
-   ИНФО-ПАНЕЛЬ
-   ============================================================ */
 const btnInfo = document.getElementById('btn-info');
 const btnQuest = document.getElementById('btn-quest');
 
@@ -829,7 +653,6 @@ function showInfoTooltip(e) {
   const next = lvl.next === Infinity ? lvl.limit : lvl.next;
   const sold = profession.sold;
   const pct = Math.min(100, (sold / next) * 100);
-
   ttName.textContent = 'Информация';
   ttPrice.style.display = 'none';
   ttId.textContent = '';
@@ -848,12 +671,10 @@ function showInfoTooltip(e) {
       <div>Награда за достижения уровня <span class="purple">Легенда</span></div>
       <div>Открытие уникальных крафтов</div>
       <div>Бонус к цене: 10%</div>
-    </div>
-  `;
+    </div>`;
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
-
 function showQuestTooltip(e) {
   ttName.textContent = 'Квестовая цепочка';
   ttPrice.style.display = 'none';
@@ -866,18 +687,13 @@ function showQuestTooltip(e) {
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
-
 btnInfo.addEventListener('mouseenter', showInfoTooltip);
 btnInfo.addEventListener('mousemove', moveTooltip);
 btnInfo.addEventListener('mouseleave', hideTooltip);
-
 btnQuest.addEventListener('mouseenter', showQuestTooltip);
 btnQuest.addEventListener('mousemove', moveTooltip);
 btnQuest.addEventListener('mouseleave', hideTooltip);
 
-/* ============================================================
-   ПЕРЕКЛЮЧЕНИЕ /sellfish <-> /sellmine (два квадрата по краям)
-   ============================================================ */
 const btnFish = document.getElementById('btn-fish');
 const btnMine = document.getElementById('btn-mine');
 
@@ -890,13 +706,9 @@ function switchMode(type) {
   closeCalc();
   hideTooltip();
 }
-
 btnFish.addEventListener('click', () => switchMode('fish'));
 btnMine.addEventListener('click', () => switchMode('mine'));
 
-/* ============================================================
-   КАЛЬКУЛЯТОР
-   ============================================================ */
 const calcEl = document.getElementById('rw-calc');
 const calcIcon = document.getElementById('calc-icon');
 const calcTitle = document.getElementById('calc-title');
@@ -915,7 +727,6 @@ const DCHEST_SIZE = 3456;
 function selectItem(item, slotEl, imgSrc, type) {
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
   slotEl.classList.add('selected');
-
   currentItem = item;
   calcTitle.textContent = item.name;
   calcSub.textContent = item.id;
@@ -930,7 +741,6 @@ function selectItem(item, slotEl, imgSrc, type) {
   calcQty.value = 1;
   calcStacks.value = 0;
   calcDChests.value = 0;
-
   updateTotal();
   calcEl.classList.add('visible');
 }
@@ -941,85 +751,35 @@ function getQty() {
   const d = Math.max(0, parseInt(calcDChests.value, 10) || 0);
   return q + s * STACK_SIZE + d * DCHEST_SIZE;
 }
-
 function getBonus() { return LEVELS[profession.levelIdx].bonus; }
-
 function updateTotal() {
   if (!currentItem) return;
-  const qty = getQty();
-  const bonus = getBonus();
-  const total = Math.round(qty * currentItem.price * (1 + bonus / 100));
+  const total = Math.round(getQty() * currentItem.price * (1 + getBonus() / 100));
   calcTotalVal.textContent = total;
 }
+[calcQty, calcStacks, calcDChests].forEach(inp => inp.addEventListener('input', updateTotal));
 
-[calcQty, calcStacks, calcDChests].forEach(inp => {
-  inp.addEventListener('input', updateTotal);
-});
-
-/* ============================================================
-   ПРОДАЖА
-   ============================================================ */
 calcSell.addEventListener('click', () => {
   if (!currentItem) return;
   const qty = getQty();
   if (qty <= 0) return;
-
   const lvl = LEVELS[profession.levelIdx];
   const next = lvl.next === Infinity ? lvl.limit : lvl.next;
-
   const remainingToNext = next === Infinity ? qty : Math.max(0, next - profession.sold);
   const accepted = Math.min(qty, remainingToNext);
-  const bonus = lvl.bonus;
-  const total = Math.round(accepted * currentItem.price * (1 + bonus / 100));
-
+  const total = Math.round(accepted * currentItem.price * (1 + lvl.bonus / 100));
   profession.sold += accepted;
-
   let leveledUp = false;
-  while (profession.levelIdx < LEVELS.length - 1 &&
-         profession.sold >= LEVELS[profession.levelIdx].next) {
+  while (profession.levelIdx < LEVELS.length - 1 && profession.sold >= LEVELS[profession.levelIdx].next) {
     profession.sold -= LEVELS[profession.levelIdx].next;
     profession.levelIdx++;
     leveledUp = true;
   }
-
-  const msg = 'Продано: ' + currentItem.name + ' × ' + accepted +
-              '\nВыручка: ' + total + ' ⛃' +
-              (accepted < qty ? '\n(часть не принята: лимит уровня)' : '') +
-              (leveledUp ? '\nУровень повышен: ' + LEVELS[profession.levelIdx].name : '');
-
-  showToast(msg);
+  alert('Продано: ' + currentItem.name + ' × ' + accepted + '\nВыручка: ' + total + ' ⛃' + (leveledUp ? '\nНовый уровень: ' + LEVELS[profession.levelIdx].name : ''));
   closeCalc();
 });
 
-function showToast(text) {
-  let toast = document.getElementById('rw-toast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'rw-toast';
-    toast.style.cssText = `
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(10px);
-      z-index: 200; padding: 12px 18px; border-radius: 10px;
-      background: linear-gradient(180deg, #232833, #14171d);
-      border: 1px solid #ffd27a;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 20px rgba(255,190,90,0.25);
-      color: #fff; font: 800 13px "Courier New", monospace; white-space: pre-line;
-      opacity: 0; transition: opacity .25s ease, transform .25s ease;
-      pointer-events: none;
-    `;
-    document.body.appendChild(toast);
-  }
-  toast.textContent = text;
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateX(-50%) translateY(0)';
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateX(-50%) translateY(10px)';
-  }, 2600);
-}
-
 calcClose.addEventListener('click', closeCalc);
-
 function closeCalc() {
   calcEl.classList.remove('visible');
   currentItem = null;
