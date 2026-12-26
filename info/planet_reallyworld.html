@@ -439,18 +439,18 @@
 
           <div class="rw-topbar">
             <div class="side-mode active" id="btn-fish" title="/sellfish">
-              <img src="textures/gunpowder.png" alt="/sellfish">
+              <img data-gh="item/gunpowder" data-local="textures/gunpowder.png" alt="/sellfish">
             </div>
             <div class="center-info">
               <div class="info-btn" id="btn-info" title="Информация">
-                <img src="textures/bordure_indented_banner_pattern.png" alt="Информация">
+                <img data-gh="item/bordure_indented_banner_pattern" data-local="textures/bordure_indented_banner_pattern.png" alt="Информация">
               </div>
               <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
-                <img src="textures/paper.png" alt="Квесты">
+                <img data-gh="item/paper" data-local="textures/paper.png" alt="Квесты">
               </div>
             </div>
             <div class="side-mode" id="btn-mine" title="/sellmine">
-              <img src="textures/diamond.png" alt="/sellmine">
+              <img data-gh="item/diamond" data-local="textures/diamond.png" alt="/sellmine">
             </div>
           </div>
 
@@ -521,50 +521,52 @@
 </div>
 
 <script>
+const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/';
+
 const FISH_ITEMS = [
-  { name: 'Порох', price: 35, id: 'minecraft:gunpowder', img: 'textures/gunpowder.png' },
-  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac', img: 'textures/glow_ink_sac.png' },
-  { name: 'Иглобрюх', price: 60, id: 'minecraft:pufferfish', img: 'textures/pufferfish.png' },
-  { name: 'Кристалл Энда', price: 75, id: 'minecraft:end_crystal', img: 'textures/end_crystal.png' },
-  { name: 'Панцирь шалкера', price: 120, id: 'minecraft:shulker_shell', img: 'textures/shulker_shell.png' },
-  { name: 'Гнилая плоть', price: 35, id: 'minecraft:rotten_flesh', img: 'textures/rotten_flesh.png' },
-  { name: 'Сгусток смолы', price: 50, id: 'minecraft:resin_clump', img: 'textures/resin_clump.png' },
-  { name: 'Око Эндера', price: 60, id: 'minecraft:ender_eye', img: 'textures/ender_eye.png' },
-  { name: 'Вихревой стержень', price: 80, id: 'minecraft:breeze_rod', img: 'textures/breeze_rod.png' },
-  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', img: 'textures/wither_skeleton_skull.png' },
-  { name: 'Кость', price: 40, id: 'minecraft:bone', img: 'textures/bone.png' },
-  { name: 'Паучий глаз', price: 55, id: 'minecraft:spider_eye', img: 'textures/spider_eye.png' },
-  { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', img: 'textures/wither_rose.png' },
-  { name: 'Черепашье яйцо', price: 80, id: 'minecraft:turtle_egg', img: 'textures/turtle_egg.png' },
-  { name: 'Яйцо нюхача', price: 350, id: 'minecraft:sniffer_egg', img: 'textures/sniffer_egg.png' },
-  { name: 'Кожа', price: 45, id: 'minecraft:leather', img: 'textures/leather.png' },
-  { name: 'Кроличья шкурка', price: 55, id: 'minecraft:rabbit_hide', img: 'textures/rabbit_hide.png' },
-  { name: 'Мембрана фантома', price: 65, id: 'minecraft:phantom_membrane', img: 'textures/phantom_membrane.png' },
-  { name: 'Сгусток магмы', price: 90, id: 'minecraft:magma_cream', img: 'textures/magma_cream.png' },
-  { name: 'Звезда Незера', price: 500, id: 'minecraft:nether_star', img: 'textures/nether_star.png' }
+  { name: 'Порох', price: 35, id: 'minecraft:gunpowder', gh: 'item/gunpowder', local: 'textures/gunpowder.png' },
+  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac', gh: 'item/glow_ink_sac', local: 'textures/glow_ink_sac.png' },
+  { name: 'Иглобрюх', price: 60, id: 'minecraft:pufferfish', gh: 'item/pufferfish', local: 'textures/pufferfish.png' },
+  { name: 'Кристалл Энда', price: 75, id: 'minecraft:end_crystal', gh: 'item/end_crystal', local: 'textures/end_crystal.png' },
+  { name: 'Панцирь шалкера', price: 120, id: 'minecraft:shulker_shell', gh: 'item/shulker_shell', local: 'textures/shulker_shell.png' },
+  { name: 'Гнилая плоть', price: 35, id: 'minecraft:rotten_flesh', gh: 'item/rotten_flesh', local: 'textures/rotten_flesh.png' },
+  { name: 'Сгусток смолы', price: 50, id: 'minecraft:resin_clump', gh: 'item/resin_clump', local: 'textures/resin_clump.png' },
+  { name: 'Око Эндера', price: 60, id: 'minecraft:ender_eye', gh: 'item/ender_eye', local: 'textures/ender_eye.png' },
+  { name: 'Вихревой стержень', price: 80, id: 'minecraft:breeze_rod', gh: 'item/breeze_rod', local: 'textures/breeze_rod.png' },
+  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', gh: 'item/wither_skeleton_skull', local: 'textures/wither_skeleton_skull.png' },
+  { name: 'Кость', price: 40, id: 'minecraft:bone', gh: 'item/bone', local: 'textures/bone.png' },
+  { name: 'Паучий глаз', price: 55, id: 'minecraft:spider_eye', gh: 'item/spider_eye', local: 'textures/spider_eye.png' },
+  { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', gh: 'item/wither_rose', local: 'textures/wither_rose.png' },
+  { name: 'Черепашье яйцо', price: 80, id: 'minecraft:turtle_egg', gh: 'item/turtle_egg', local: 'textures/turtle_egg.png' },
+  { name: 'Яйцо нюхача', price: 350, id: 'minecraft:sniffer_egg', gh: 'item/sniffer_egg', local: 'textures/sniffer_egg.png' },
+  { name: 'Кожа', price: 45, id: 'minecraft:leather', gh: 'item/leather', local: 'textures/leather.png' },
+  { name: 'Кроличья шкурка', price: 55, id: 'minecraft:rabbit_hide', gh: 'item/rabbit_hide', local: 'textures/rabbit_hide.png' },
+  { name: 'Мембрана фантома', price: 65, id: 'minecraft:phantom_membrane', gh: 'item/phantom_membrane', local: 'textures/phantom_membrane.png' },
+  { name: 'Сгусток магмы', price: 90, id: 'minecraft:magma_cream', gh: 'item/magma_cream', local: 'textures/magma_cream.png' },
+  { name: 'Звезда Незера', price: 500, id: 'minecraft:nether_star', gh: 'item/nether_star', local: 'textures/nether_star.png' }
 ];
 
 const MINE_ITEMS = [
-  { name: 'Камень', price: 10, id: 'minecraft:stone', img: 'textures/stone.png' },
-  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', img: 'textures/deepslate.png' },
-  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', img: 'textures/raw_iron.png' },
-  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', img: 'textures/obsidian.png' },
-  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', img: 'textures/gold_ore.png' },
-  { name: 'Диорит', price: 25, id: 'minecraft:diorite', img: 'textures/diorite.png' },
-  { name: 'Кремень', price: 60, id: 'minecraft:flint', img: 'textures/flint.png' },
-  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', img: 'textures/iron_ore.png' },
-  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', img: 'textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', img: 'textures/deepslate_gold_ore.png' },
-  { name: 'Гранит', price: 25, id: 'minecraft:granite', img: 'textures/granite.png' },
-  { name: 'Уголь', price: 80, id: 'minecraft:coal', img: 'textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', img: 'textures/deepslate_iron_ore.png' },
-  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', img: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', img: 'textures/emerald_ore.png' },
-  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', img: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', img: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', img: 'textures/lapis_ore.png' },
-  { name: 'Алмаз', price: 300, id: 'minecraft:diamond', img: 'textures/diamond.png' },
-  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', img: 'textures/ancient_debris.png' }
+  { name: 'Камень', price: 10, id: 'minecraft:stone', gh: 'block/stone', local: 'textures/stone.png' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', gh: 'block/deepslate', local: 'textures/deepslate.png' },
+  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', gh: 'block/obsidian', local: 'textures/obsidian.png' },
+  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', gh: 'block/gold_ore', local: 'textures/gold_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite', gh: 'block/diorite', local: 'textures/diorite.png' },
+  { name: 'Кремень', price: 60, id: 'minecraft:flint', gh: 'item/flint', local: 'textures/flint.png' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', gh: 'block/iron_ore', local: 'textures/iron_ore.png' },
+  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
+  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', gh: 'block/deepslate_gold_ore', local: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит', price: 25, id: 'minecraft:granite', gh: 'block/granite', local: 'textures/granite.png' },
+  { name: 'Уголь', price: 80, id: 'minecraft:coal', gh: 'item/coal', local: 'textures/coal.png' },
+  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', gh: 'block/deepslate_iron_ore', local: 'textures/deepslate_iron_ore.png' },
+  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', gh: 'block/emerald_ore', local: 'textures/emerald_ore.png' },
+  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', gh: 'block/coal_ore', local: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', gh: 'block/lapis_ore', local: 'textures/lapis_ore.png' },
+  { name: 'Алмаз', price: 300, id: 'minecraft:diamond', gh: 'item/diamond', local: 'textures/diamond.png' },
+  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', gh: 'block/ancient_debris', local: 'textures/ancient_debris.png' }
 ];
 
 const LEVELS = [
@@ -576,6 +578,20 @@ const LEVELS = [
   { name: 'Легенда', limit: 45000, bonus: 10, next: Infinity }
 ];
 let profession = { levelIdx: 0, sold: 0 };
+
+function setImageWithFallback(img, ghPath, localPath, item) {
+  img.onerror = () => {
+    if (img.dataset.stage === 'gh') {
+      img.dataset.stage = 'local';
+      img.src = localPath;
+    } else if (img.dataset.stage === 'local') {
+      img.onerror = null;
+      img.src = makeFallbackIcon(item);
+    }
+  };
+  img.dataset.stage = 'gh';
+  img.src = GH_BASE + ghPath + '.png';
+}
 
 function makeFallbackIcon(item) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
@@ -621,14 +637,13 @@ function buildGrid(container, items, type) {
     slot.className = 'rw-slot';
     const img = document.createElement('img');
     img.alt = item.name;
-    img.src = item.img;
-    img.onerror = () => { img.onerror = null; img.src = makeFallbackIcon(item); };
+    setImageWithFallback(img, item.gh, item.local, item);
     slot.appendChild(img);
 
     slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
-    slot.addEventListener('click', () => selectItem(item, slot, item.img, type));
+    slot.addEventListener('click', () => selectItem(item, slot, type));
 
     container.appendChild(slot);
   });
@@ -749,7 +764,7 @@ let currentItem = null;
 const STACK_SIZE = 64;
 const DCHEST_SIZE = 3456;
 
-function selectItem(item, slotEl, imgSrc, type) {
+function selectItem(item, slotEl, type) {
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
   slotEl.classList.add('selected');
   currentItem = item;
@@ -759,8 +774,7 @@ function selectItem(item, slotEl, imgSrc, type) {
   calcIcon.innerHTML = '';
   const img = document.createElement('img');
   img.alt = item.name;
-  img.src = imgSrc;
-  img.onerror = () => { img.onerror = null; img.src = makeFallbackIcon(item); };
+  setImageWithFallback(img, item.gh, item.local, item);
   calcIcon.appendChild(img);
 
   calcQty.value = 1;
@@ -810,6 +824,22 @@ function closeCalc() {
   currentItem = null;
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
 }
+
+// Кнопки i и paper тоже грузятся с GitHub с локальным fallback
+document.querySelectorAll('.rw-topbar img[data-gh]').forEach(img => {
+  const gh = img.dataset.gh;
+  const local = img.dataset.local;
+  img.onerror = () => {
+    if (img.dataset.stage === 'gh') {
+      img.dataset.stage = 'local';
+      img.src = local;
+    } else {
+      img.onerror = null;
+    }
+  };
+  img.dataset.stage = 'gh';
+  img.src = GH_BASE + gh + '.png';
+});
 </script>
 </body>
 </html>
