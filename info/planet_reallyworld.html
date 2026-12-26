@@ -439,18 +439,18 @@
 
           <div class="rw-topbar">
             <div class="side-mode active" id="btn-fish" title="/sellfish">
-              <img data-gh="item/gunpowder" data-local="textures/gunpowder.png" alt="/sellfish">
+              <img alt="/sellfish" data-gh="item/gunpowder" data-local="textures/gunpowder.png">
             </div>
             <div class="center-info">
               <div class="info-btn" id="btn-info" title="Информация">
-                <img data-gh="item/bordure_indented_banner_pattern" data-local="textures/bordure_indented_banner_pattern.png" alt="Информация">
+                <img alt="Информация" data-gh="item/bordure_indented_banner_pattern" data-local="textures/bordure_indented_banner_pattern.png">
               </div>
               <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
-                <img data-gh="item/paper" data-local="textures/paper.png" alt="Квесты">
+                <img alt="Квесты" data-gh="item/paper" data-local="textures/paper.png">
               </div>
             </div>
             <div class="side-mode" id="btn-mine" title="/sellmine">
-              <img data-gh="item/diamond" data-local="textures/diamond.png" alt="/sellmine">
+              <img alt="/sellmine" data-gh="item/diamond" data-local="textures/diamond.png">
             </div>
           </div>
 
@@ -522,7 +522,11 @@
 
 <script>
 const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/';
+const WIKI_BASE = 'https://minecraft.wiki/images/';
 
+/* ============================================================
+   ДАННЫЕ: /sellfish (предметы, GitHub + локальный fallback)
+   ============================================================ */
 const FISH_ITEMS = [
   { name: 'Порох', price: 35, id: 'minecraft:gunpowder', gh: 'item/gunpowder', local: 'textures/gunpowder.png' },
   { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac', gh: 'item/glow_ink_sac', local: 'textures/glow_ink_sac.png' },
@@ -546,49 +550,36 @@ const FISH_ITEMS = [
   { name: 'Звезда Незера', price: 500, id: 'minecraft:nether_star', gh: 'item/nether_star', local: 'textures/nether_star.png' }
 ];
 
+/* ============================================================
+   ДАННЫЕ: /sellmine
+   Блоки — minecraft.wiki (3D-рендеры), предметы — GitHub
+   ============================================================ */
 const MINE_ITEMS = [
-  { name: 'Камень', price: 10, id: 'minecraft:stone',
-    wiki: 'Stone.png', local: 'textures/stone.png' },
-  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate',
-    wiki: 'Deepslate.png', local: 'textures/deepslate.png' },
-  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron',
-    gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
-  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian',
-    wiki: 'Obsidian.png', local: 'textures/obsidian.png' },
-  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore',
-    wiki: 'Gold_Ore.png', local: 'textures/gold_ore.png' },
-  { name: 'Диорит', price: 25, id: 'minecraft:diorite',
-    wiki: 'Diorite.png', local: 'textures/diorite.png' },
-  { name: 'Кремень', price: 60, id: 'minecraft:flint',
-    gh: 'item/flint', local: 'textures/flint.png' },
-  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore',
-    wiki: 'Iron_Ore.png', local: 'textures/iron_ore.png' },
-  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold',
-    gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore',
-    wiki: 'Deepslate_Gold_Ore.png', local: 'textures/deepslate_gold_ore.png' },
-  { name: 'Гранит', price: 25, id: 'minecraft:granite',
-    wiki: 'Granite.png', local: 'textures/granite.png' },
-  { name: 'Уголь', price: 80, id: 'minecraft:coal',
-    gh: 'item/coal', local: 'textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore',
-    wiki: 'Deepslate_Iron_Ore.png', local: 'textures/deepslate_iron_ore.png' },
-  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot',
-    gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore',
-    wiki: 'Emerald_Ore.png', local: 'textures/emerald_ore.png' },
-  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli',
-    gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore',
-    wiki: 'Coal_Ore.png', local: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore',
-    wiki: 'Lapis_Lazuli_Ore.png', local: 'textures/lapis_ore.png' },
-  { name: 'Алмаз', price: 300, id: 'minecraft:diamond',
-    gh: 'item/diamond', local: 'textures/diamond.png' },
-  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris',
-    wiki: 'Ancient_Debris.png', local: 'textures/ancient_debris.png' }
+  { name: 'Камень', price: 10, id: 'minecraft:stone', wiki: 'Stone.png', local: 'textures/stone.png' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', wiki: 'Deepslate.png', local: 'textures/deepslate.png' },
+  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', wiki: 'Obsidian.png', local: 'textures/obsidian.png' },
+  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', wiki: 'Gold_Ore.png', local: 'textures/gold_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite', wiki: 'Diorite.png', local: 'textures/diorite.png' },
+  { name: 'Кремень', price: 60, id: 'minecraft:flint', gh: 'item/flint', local: 'textures/flint.png' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', wiki: 'Iron_Ore.png', local: 'textures/iron_ore.png' },
+  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
+  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', wiki: 'Deepslate_Gold_Ore.png', local: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит', price: 25, id: 'minecraft:granite', wiki: 'Granite.png', local: 'textures/granite.png' },
+  { name: 'Уголь', price: 80, id: 'minecraft:coal', gh: 'item/coal', local: 'textures/coal.png' },
+  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', wiki: 'Deepslate_Iron_Ore.png', local: 'textures/deepslate_iron_ore.png' },
+  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', wiki: 'Emerald_Ore.png', local: 'textures/emerald_ore.png' },
+  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', wiki: 'Coal_Ore.png', local: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', wiki: 'Lapis_Lazuli_Ore.png', local: 'textures/lapis_ore.png' },
+  { name: 'Алмаз', price: 300, id: 'minecraft:diamond', gh: 'item/diamond', local: 'textures/diamond.png' },
+  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', wiki: 'Ancient_Debris.png', local: 'textures/ancient_debris.png' }
 ];
 
+/* ============================================================
+   УРОВНИ ПРОФЕССИИ
+   ============================================================ */
 const LEVELS = [
   { name: 'Новичок', limit: 2000, bonus: 0, next: 6000 },
   { name: 'Любитель', limit: 5000, bonus: 2, next: 12000 },
@@ -599,20 +590,66 @@ const LEVELS = [
 ];
 let profession = { levelIdx: 0, sold: 0 };
 
-const WIKI_BASE = 'https://minecraft.wiki/images/';
-const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/';
+/* ============================================================
+   ЗАГРУЗКА КАРТИНОК: wiki / gh / local -> цветная заглушка
+   ============================================================ */
+const FALLBACK_COLORS = {
+  'minecraft:stone': ['#8a8a8a', '#6a6a6a'],
+  'minecraft:deepslate': ['#4a4a52', '#2e2e36'],
+  'minecraft:raw_iron': ['#c8a888', '#8a6a4a'],
+  'minecraft:obsidian': ['#2a1e3a', '#151020'],
+  'minecraft:gold_ore': ['#8a8a8a', '#d8b040'],
+  'minecraft:diorite': ['#d8d8d8', '#a0a0a0'],
+  'minecraft:flint': ['#3a3a3a', '#1a1a1a'],
+  'minecraft:iron_ore': ['#8a8a8a', '#c8a888'],
+  'minecraft:raw_gold': ['#e0b040', '#a07020'],
+  'minecraft:deepslate_gold_ore': ['#4a4a52', '#d8b040'],
+  'minecraft:granite': ['#b08070', '#806050'],
+  'minecraft:coal': ['#2a2a2a', '#101010'],
+  'minecraft:deepslate_iron_ore': ['#4a4a52', '#c8a888'],
+  'minecraft:gold_ingot': ['#ffe060', '#d0a020'],
+  'minecraft:emerald_ore': ['#8a8a8a', '#40d060'],
+  'minecraft:lapis_lazuli': ['#4a6ae0', '#203090'],
+  'minecraft:coal_ore': ['#8a8a8a', '#2a2a2a'],
+  'minecraft:lapis_ore': ['#8a8a8a', '#4a6ae0'],
+  'minecraft:diamond': ['#60e8e8', '#20a0b0'],
+  'minecraft:ancient_debris': ['#5a3a2a', '#2a1a10']
+};
+
+function makeFallbackIcon(item) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  const [main, accent] = FALLBACK_COLORS[item && item.id] || ['#8a8a8a', '#4a4a4a'];
+  ctx.fillStyle = main;
+  ctx.fillRect(2, 2, 12, 12);
+  ctx.fillStyle = accent;
+  ctx.fillRect(2, 2, 12, 2);
+  ctx.fillRect(2, 12, 12, 2);
+  ctx.fillRect(2, 2, 2, 12);
+  ctx.fillRect(12, 2, 2, 12);
+  return c.toDataURL();
+}
+
+function buildSources(item) {
+  const src = [];
+  if (item.wiki) src.push(WIKI_BASE + item.wiki);
+  if (item.gh) src.push(GH_BASE + item.gh + '.png');
+  if (item.local) src.push(item.local);
+  return src;
+}
 
 function setImageWithFallback(img, item) {
-  const sources = [];
-  if (item.wiki) sources.push(WIKI_BASE + item.wiki);
-  if (item.gh) sources.push(GH_BASE + item.gh + '.png');
-  if (item.local) sources.push(item.local);
-
-  let idx = 0;
+  const sources = buildSources(item);
+  if (!sources.length) {
+    img.src = makeFallbackIcon(item);
+    return;
+  }
+  let i = 0;
   img.onerror = () => {
-    idx++;
-    if (idx < sources.length) {
-      img.src = sources[idx];
+    i++;
+    if (i < sources.length) {
+      img.src = sources[i];
     } else {
       img.onerror = null;
       img.src = makeFallbackIcon(item);
@@ -621,39 +658,9 @@ function setImageWithFallback(img, item) {
   img.src = sources[0];
 }
 
-function makeFallbackIcon(item) {
-  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d');
-  const colors = {
-    'minecraft:stone': ['#8a8a8a', '#6a6a6a'],
-    'minecraft:deepslate': ['#4a4a52', '#2e2e36'],
-    'minecraft:raw_iron': ['#c8a888', '#8a6a4a'],
-    'minecraft:obsidian': ['#2a1e3a', '#151020'],
-    'minecraft:gold_ore': ['#8a8a8a', '#d8b040'],
-    'minecraft:diorite': ['#d8d8d8', '#a0a0a0'],
-    'minecraft:flint': ['#3a3a3a', '#1a1a1a'],
-    'minecraft:iron_ore': ['#8a8a8a', '#c8a888'],
-    'minecraft:raw_gold': ['#e0b040', '#a07020'],
-    'minecraft:deepslate_gold_ore': ['#4a4a52', '#d8b040'],
-    'minecraft:granite': ['#b08070', '#806050'],
-    'minecraft:coal': ['#2a2a2a', '#101010'],
-    'minecraft:deepslate_iron_ore': ['#4a4a52', '#c8a888'],
-    'minecraft:gold_ingot': ['#ffe060', '#d0a020'],
-    'minecraft:emerald_ore': ['#8a8a8a', '#40d060'],
-    'minecraft:lapis_lazuli': ['#4a6ae0', '#203090'],
-    'minecraft:coal_ore': ['#8a8a8a', '#2a2a2a'],
-    'minecraft:lapis_ore': ['#8a8a8a', '#4a6ae0'],
-    'minecraft:diamond': ['#60e8e8', '#20a0b0'],
-    'minecraft:ancient_debris': ['#5a3a2a', '#2a1a10']
-  };
-  const [main, accent] = colors[item.id] || ['#8a8a8a', '#4a4a4a'];
-  ctx.fillStyle = main; ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = accent;
-  ctx.fillRect(2, 2, 12, 2); ctx.fillRect(2, 12, 12, 2);
-  ctx.fillRect(2, 2, 2, 12); ctx.fillRect(12, 2, 2, 12);
-  return c.toDataURL();
-}
-
+/* ============================================================
+   ПОСТРОЕНИЕ СЕТОК
+   ============================================================ */
 const gridFish = document.getElementById('rw-grid-fish');
 const gridMine = document.getElementById('rw-grid-mine');
 const titlebar = document.getElementById('rw-titlebar');
@@ -663,9 +670,10 @@ function buildGrid(container, items, type) {
   items.forEach((item) => {
     const slot = document.createElement('div');
     slot.className = 'rw-slot';
+
     const img = document.createElement('img');
     img.alt = item.name;
-    setImageWithFallback(img, item.gh, item.local, item);
+    setImageWithFallback(img, item);
     slot.appendChild(img);
 
     slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
@@ -680,6 +688,9 @@ function buildGrid(container, items, type) {
 buildGrid(gridFish, FISH_ITEMS, 'fish');
 buildGrid(gridMine, MINE_ITEMS, 'mine');
 
+/* ============================================================
+   ПОДСКАЗКА
+   ============================================================ */
 const tooltip = document.getElementById('tooltip');
 const ttName = tooltip.querySelector('.tt-name');
 const ttPrice = tooltip.querySelector('.tt-price');
@@ -702,6 +713,7 @@ function showTooltip(item, e, type) {
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
+
 function moveTooltip(e) {
   const pad = 16;
   let x = e.clientX + pad, y = e.clientY + pad;
@@ -712,6 +724,24 @@ function moveTooltip(e) {
   tooltip.style.top = y + 'px';
 }
 function hideTooltip() { tooltip.classList.remove('visible'); }
+
+/* ============================================================
+   КНОПКИ i и paper (GitHub -> local)
+   ============================================================ */
+function setupStaticImage(img, ghPath, localPath) {
+  const sources = [GH_BASE + ghPath + '.png', localPath];
+  let i = 0;
+  img.onerror = () => {
+    i++;
+    if (i < sources.length) img.src = sources[i];
+    else img.onerror = null;
+  };
+  img.src = sources[0];
+}
+
+document.querySelectorAll('.rw-topbar img[data-gh]').forEach(img => {
+  setupStaticImage(img, img.dataset.gh, img.dataset.local);
+});
 
 const btnInfo = document.getElementById('btn-info');
 const btnQuest = document.getElementById('btn-quest');
@@ -743,6 +773,7 @@ function showInfoTooltip(e) {
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
+
 function showQuestTooltip(e) {
   ttName.textContent = 'Квестовая цепочка';
   ttPrice.style.display = 'none';
@@ -755,6 +786,7 @@ function showQuestTooltip(e) {
   tooltip.classList.add('visible');
   moveTooltip(e);
 }
+
 btnInfo.addEventListener('mouseenter', showInfoTooltip);
 btnInfo.addEventListener('mousemove', moveTooltip);
 btnInfo.addEventListener('mouseleave', hideTooltip);
@@ -762,6 +794,9 @@ btnQuest.addEventListener('mouseenter', showQuestTooltip);
 btnQuest.addEventListener('mousemove', moveTooltip);
 btnQuest.addEventListener('mouseleave', hideTooltip);
 
+/* ============================================================
+   ПЕРЕКЛЮЧЕНИЕ /sellfish <-> /sellmine
+   ============================================================ */
 const btnFish = document.getElementById('btn-fish');
 const btnMine = document.getElementById('btn-mine');
 
@@ -774,9 +809,13 @@ function switchMode(type) {
   closeCalc();
   hideTooltip();
 }
+
 btnFish.addEventListener('click', () => switchMode('fish'));
 btnMine.addEventListener('click', () => switchMode('mine'));
 
+/* ============================================================
+   КАЛЬКУЛЯТОР
+   ============================================================ */
 const calcEl = document.getElementById('rw-calc');
 const calcIcon = document.getElementById('calc-icon');
 const calcTitle = document.getElementById('calc-title');
@@ -802,7 +841,7 @@ function selectItem(item, slotEl, type) {
   calcIcon.innerHTML = '';
   const img = document.createElement('img');
   img.alt = item.name;
-  setImageWithFallback(img, item.gh, item.local, item);
+  setImageWithFallback(img, item);
   calcIcon.appendChild(img);
 
   calcQty.value = 1;
@@ -852,22 +891,6 @@ function closeCalc() {
   currentItem = null;
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
 }
-
-// Кнопки i и paper тоже грузятся с GitHub с локальным fallback
-document.querySelectorAll('.rw-topbar img[data-gh]').forEach(img => {
-  const gh = img.dataset.gh;
-  const local = img.dataset.local;
-  img.onerror = () => {
-    if (img.dataset.stage === 'gh') {
-      img.dataset.stage = 'local';
-      img.src = local;
-    } else {
-      img.onerror = null;
-    }
-  };
-  img.dataset.stage = 'gh';
-  img.src = GH_BASE + gh + '.png';
-});
 </script>
 </body>
 </html>
