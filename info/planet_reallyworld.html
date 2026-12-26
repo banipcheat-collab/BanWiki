@@ -547,26 +547,46 @@ const FISH_ITEMS = [
 ];
 
 const MINE_ITEMS = [
-  { name: 'Камень', price: 10, id: 'minecraft:stone', gh: 'block/stone', local: 'textures/stone.png' },
-  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', gh: 'block/deepslate', local: 'textures/deepslate.png' },
-  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
-  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', gh: 'block/obsidian', local: 'textures/obsidian.png' },
-  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', gh: 'block/gold_ore', local: 'textures/gold_ore.png' },
-  { name: 'Диорит', price: 25, id: 'minecraft:diorite', gh: 'block/diorite', local: 'textures/diorite.png' },
-  { name: 'Кремень', price: 60, id: 'minecraft:flint', gh: 'item/flint', local: 'textures/flint.png' },
-  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', gh: 'block/iron_ore', local: 'textures/iron_ore.png' },
-  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', gh: 'block/deepslate_gold_ore', local: 'textures/deepslate_gold_ore.png' },
-  { name: 'Гранит', price: 25, id: 'minecraft:granite', gh: 'block/granite', local: 'textures/granite.png' },
-  { name: 'Уголь', price: 80, id: 'minecraft:coal', gh: 'item/coal', local: 'textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', gh: 'block/deepslate_iron_ore', local: 'textures/deepslate_iron_ore.png' },
-  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', gh: 'block/emerald_ore', local: 'textures/emerald_ore.png' },
-  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', gh: 'block/coal_ore', local: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', gh: 'block/lapis_ore', local: 'textures/lapis_ore.png' },
-  { name: 'Алмаз', price: 300, id: 'minecraft:diamond', gh: 'item/diamond', local: 'textures/diamond.png' },
-  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', gh: 'block/ancient_debris', local: 'textures/ancient_debris.png' }
+  { name: 'Камень', price: 10, id: 'minecraft:stone',
+    wiki: 'Stone.png', local: 'textures/stone.png' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate',
+    wiki: 'Deepslate.png', local: 'textures/deepslate.png' },
+  { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron',
+    gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian',
+    wiki: 'Obsidian.png', local: 'textures/obsidian.png' },
+  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore',
+    wiki: 'Gold_Ore.png', local: 'textures/gold_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite',
+    wiki: 'Diorite.png', local: 'textures/diorite.png' },
+  { name: 'Кремень', price: 60, id: 'minecraft:flint',
+    gh: 'item/flint', local: 'textures/flint.png' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore',
+    wiki: 'Iron_Ore.png', local: 'textures/iron_ore.png' },
+  { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold',
+    gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
+  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore',
+    wiki: 'Deepslate_Gold_Ore.png', local: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит', price: 25, id: 'minecraft:granite',
+    wiki: 'Granite.png', local: 'textures/granite.png' },
+  { name: 'Уголь', price: 80, id: 'minecraft:coal',
+    gh: 'item/coal', local: 'textures/coal.png' },
+  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore',
+    wiki: 'Deepslate_Iron_Ore.png', local: 'textures/deepslate_iron_ore.png' },
+  { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot',
+    gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore',
+    wiki: 'Emerald_Ore.png', local: 'textures/emerald_ore.png' },
+  { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli',
+    gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore',
+    wiki: 'Coal_Ore.png', local: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore',
+    wiki: 'Lapis_Lazuli_Ore.png', local: 'textures/lapis_ore.png' },
+  { name: 'Алмаз', price: 300, id: 'minecraft:diamond',
+    gh: 'item/diamond', local: 'textures/diamond.png' },
+  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris',
+    wiki: 'Ancient_Debris.png', local: 'textures/ancient_debris.png' }
 ];
 
 const LEVELS = [
@@ -579,18 +599,26 @@ const LEVELS = [
 ];
 let profession = { levelIdx: 0, sold: 0 };
 
-function setImageWithFallback(img, ghPath, localPath, item) {
+const WIKI_BASE = 'https://minecraft.wiki/images/';
+const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/';
+
+function setImageWithFallback(img, item) {
+  const sources = [];
+  if (item.wiki) sources.push(WIKI_BASE + item.wiki);
+  if (item.gh) sources.push(GH_BASE + item.gh + '.png');
+  if (item.local) sources.push(item.local);
+
+  let idx = 0;
   img.onerror = () => {
-    if (img.dataset.stage === 'gh') {
-      img.dataset.stage = 'local';
-      img.src = localPath;
-    } else if (img.dataset.stage === 'local') {
+    idx++;
+    if (idx < sources.length) {
+      img.src = sources[idx];
+    } else {
       img.onerror = null;
       img.src = makeFallbackIcon(item);
     }
   };
-  img.dataset.stage = 'gh';
-  img.src = GH_BASE + ghPath + '.png';
+  img.src = sources[0];
 }
 
 function makeFallbackIcon(item) {
