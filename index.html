@@ -581,7 +581,7 @@ let modalOpen = false;
 function openModal(planet) {
   modalOpen = true;
   modalTitle.textContent = planet.infoTitle;
-  modalIframe.src = planet.infoUrl;
+  modalIframe.src = planet.infoUrl + '?v=' + Date.now();
   modal.classList.add('open');
 }
 function closeModal() {
