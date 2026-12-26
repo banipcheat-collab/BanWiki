@@ -772,7 +772,7 @@ function buildGrid(container, items, type) {
     slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
-    slot.addEventListener('click', () => selectItem(item, slot, img.src, type));
+    slot.addEventListener('click', () => selectItem(item, slot, item.img, type));
 
     container.appendChild(slot);
   });
@@ -922,7 +922,9 @@ function selectItem(item, slotEl, imgSrc, type) {
 
   calcIcon.innerHTML = '';
   const img = document.createElement('img');
-  img.src = imgSrc; img.alt = item.name;
+  img.alt = item.name;
+  img.src = imgSrc;
+  img.onerror = () => { img.onerror = null; img.src = makeFallbackIcon(item); };
   calcIcon.appendChild(img);
 
   calcQty.value = 1;
