@@ -150,6 +150,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 14px;
   }
 
   .rw-grid {
@@ -185,11 +186,157 @@
     transform: scale(1.04);
     z-index: 2;
   }
+  .rw-slot.selected {
+    outline: 3px solid #ffd27a;
+    outline-offset: -2px;
+  }
   .rw-slot img {
     width: 44px; height: 44px;
     image-rendering: pixelated;
     -ms-interpolation-mode: nearest-neighbor;
   }
+
+  /* ===== КАЛЬКУЛЯТОР ===== */
+  .rw-calc {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(180deg, #bdbdbd, #9e9e9e);
+    border: 3px solid #5a5a5a;
+    box-shadow:
+      inset 0 2px 0 #e0e0e0,
+      inset 0 -2px 0 #6e6e6e,
+      0 0 0 2px #3a3a3a;
+    padding: 14px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rw-calc.visible { display: flex; }
+
+  .calc-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .calc-icon {
+    width: 44px; height: 44px;
+    background: #8e8e8e;
+    border: 2px solid #555;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .calc-icon img {
+    width: 36px; height: 36px;
+    image-rendering: pixelated;
+  }
+  .calc-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1a1a1a;
+    text-shadow: 0 1px 0 #fff;
+  }
+  .calc-sub {
+    font-size: 11px;
+    color: #4a4a4a;
+    margin-top: 2px;
+  }
+
+  .calc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .calc-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #2a2a2a;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    flex: 0 0 90px;
+  }
+  .calc-input {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: #1a1a1a;
+    background: #e0e0e0;
+    border: 2px solid #555;
+    box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #888;
+    padding: 6px 10px;
+    width: 120px;
+    outline: none;
+  }
+  .calc-input:focus {
+    border-color: #f09a2a;
+    box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #888, 0 0 0 2px rgba(240,154,42,0.35);
+  }
+
+  .calc-unit {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: #2a2a2a;
+    background: linear-gradient(180deg, #e0e0e0, #b8b8b8);
+    border: 2px solid #6a6a6a;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #888;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .calc-unit:hover { background: linear-gradient(180deg, #f0f0f0, #c8c8c8); }
+  .calc-unit.active {
+    background: linear-gradient(180deg, #ffd27a, #f09a2a);
+    border-color: #6a3a05;
+    color: #2a1204;
+    box-shadow: inset 0 1px 0 #fff8dc, inset 0 -1px 0 #a05a10;
+  }
+
+  .calc-total {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1a1a1a;
+    text-shadow: 0 1px 0 #fff;
+  }
+  .calc-total .val { color: #1a6a2a; }
+  .calc-total .coin {
+    display: inline-block;
+    width: 14px; height: 14px;
+    vertical-align: middle;
+    margin-left: 4px;
+    background: linear-gradient(180deg, #7dff5a, #2aa81a);
+    border: 2px solid #0a4a08;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 #b6ffa0;
+  }
+
+  .calc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .calc-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: 2px solid #6a6a6a;
+    background: linear-gradient(180deg, #e0e0e0, #b8b8b8);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #888;
+    color: #2a2a2a;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .calc-btn:hover { background: linear-gradient(180deg, #f0f0f0, #c8c8c8); }
+  .calc-btn:active { transform: scale(0.96); }
+  .calc-btn.sell {
+    background: linear-gradient(180deg, #b8f07a, #6ab02a);
+    border-color: #2a6a05;
+    color: #0a2a04;
+    box-shadow: inset 0 1px 0 #e8ffc0, inset 0 -1px 0 #3a7a10;
+  }
+  .calc-btn.sell:hover { background: linear-gradient(180deg, #c8ff8a, #7ac83a); }
 
   #tooltip {
     position: fixed;
@@ -251,6 +398,8 @@
     }
     .rw-slot { width: 46px; height: 46px; }
     .rw-slot img { width: 36px; height: 36px; }
+    .calc-label { flex: 0 0 70px; font-size: 11px; }
+    .calc-input { width: 90px; }
   }
 </style>
 </head>
@@ -270,6 +419,35 @@
         </div>
         <div class="rw-content">
           <div class="rw-grid" id="rw-grid"></div>
+
+          <!-- КАЛЬКУЛЯТОР -->
+          <div class="rw-calc" id="rw-calc">
+            <div class="calc-head">
+              <div class="calc-icon" id="calc-icon"></div>
+              <div>
+                <div class="calc-title" id="calc-title">Предмет</div>
+                <div class="calc-sub" id="calc-sub">minecraft:id</div>
+              </div>
+            </div>
+
+            <div class="calc-row">
+              <div class="calc-label">Количество</div>
+              <input class="calc-input" id="calc-qty" type="number" min="1" value="1" />
+              <button class="calc-unit active" data-unit="1">шт.</button>
+              <button class="calc-unit" data-unit="64">стак</button>
+              <button class="calc-unit" data-unit="3456">дабл-сундук</button>
+            </div>
+
+            <div class="calc-total">
+              Итого: <span class="val" id="calc-total-val">0</span> <span class="coin"></span>
+            </div>
+
+            <div class="calc-actions">
+              <button class="calc-btn sell" id="calc-sell">Продать</button>
+              <button class="calc-btn" id="calc-close">Закрыть</button>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -286,8 +464,6 @@
 <script>
 /* ============================================================
    ДАННЫЕ ПРЕДМЕТОВ
-   Пути к PNG указаны в папке textures/.
-   Если картинки нет — покажется процедурная заглушка.
    ============================================================ */
 const ITEMS = [
   { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: 'textures/gunpowder.png' },
@@ -316,6 +492,107 @@ const ITEMS = [
    ПРОЦЕДУРНЫЕ ЗАГЛУШКИ (если картинки нет)
    ============================================================ */
 function makeFallbackIcon(item) {
+  if (item.id === 'minecraft:gunpowder') return makeGunpowderIcon();
+  if (item.id === 'minecraft:wither_skeleton_skull') return makeSkullIcon();
+  return makeGenericIcon(item);
+}
+
+function makeGunpowderIcon() {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Куча серого порошка
+  const shape = [
+    '................',
+    '................',
+    '......####......',
+    '....########....',
+    '...##########...',
+    '..############..',
+    '.##############.',
+    '.##############.',
+    '################',
+    '################',
+    '################',
+    '.##############.',
+    '..############..',
+    '...##########...',
+    '....########....',
+    '......####......'
+  ];
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (shape[y][x] === '#') {
+        const r = Math.random();
+        let col = '#6a6a6a';
+        if (r < 0.2) col = '#8a8a8a';
+        else if (r < 0.45) col = '#5a5a5a';
+        else if (r < 0.7) col = '#7a7a7a';
+        else if (r < 0.85) col = '#4a4a4a';
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  // Тёмная обводка снизу
+  ctx.fillStyle = '#2a2a2a';
+  ctx.fillRect(3, 14, 10, 1);
+  return c.toDataURL();
+}
+
+function makeSkullIcon() {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Серый череп
+  const shape = [
+    '................',
+    '....########....',
+    '...##########...',
+    '..############..',
+    '..############..',
+    '..############..',
+    '..##..####..##..',
+    '..##..####..##..',
+    '..############..',
+    '...##########...',
+    '....########....',
+    '....#.##.##.#...',
+    '....########....',
+    '.....######.....',
+    '......####......',
+    '................'
+  ];
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (shape[y][x] === '#') {
+        const r = Math.random();
+        let col = '#c8c8c8';
+        if (r < 0.2) col = '#e0e0e0';
+        else if (r < 0.5) col = '#b0b0b0';
+        else if (r < 0.8) col = '#a0a0a0';
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  // Глаза
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(4, 6, 2, 2);
+  ctx.fillRect(10, 6, 2, 2);
+  // Нос
+  ctx.fillRect(7, 8, 2, 1);
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(4, 11, 8, 1);
+  return c.toDataURL();
+}
+
+function makeGenericIcon(item) {
   const c = document.createElement('canvas');
   c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
@@ -353,6 +630,8 @@ ITEMS.forEach((item) => {
   slot.addEventListener('mousemove', (e) => moveTooltip(e));
   slot.addEventListener('mouseleave', hideTooltip);
 
+  slot.addEventListener('click', () => selectItem(item, slot, img.src));
+
   gridEl.appendChild(slot);
 });
 
@@ -389,6 +668,88 @@ function hideTooltip() {
 }
 
 window.addEventListener('scroll', hideTooltip, true);
+
+/* ============================================================
+   КАЛЬКУЛЯТОР
+   ============================================================ */
+const calcEl = document.getElementById('rw-calc');
+const calcIcon = document.getElementById('calc-icon');
+const calcTitle = document.getElementById('calc-title');
+const calcSub = document.getElementById('calc-sub');
+const calcQty = document.getElementById('calc-qty');
+const calcTotalVal = document.getElementById('calc-total-val');
+const calcUnits = document.querySelectorAll('.calc-unit');
+const calcSell = document.getElementById('calc-sell');
+const calcClose = document.getElementById('calc-close');
+
+let currentItem = null;
+let currentUnit = 1; // 1 = шт, 64 = стак, 3456 = дабл-сундук
+
+function selectItem(item, slotEl, imgSrc) {
+  // Снимаем выделение с других
+  document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
+  slotEl.classList.add('selected');
+
+  currentItem = item;
+  currentUnit = 1;
+
+  // Заголовок и иконка
+  calcTitle.textContent = item.name;
+  calcSub.textContent = item.id;
+
+  calcIcon.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = imgSrc;
+  img.alt = item.name;
+  calcIcon.appendChild(img);
+
+  // Сброс
+  calcQty.value = 1;
+  calcUnits.forEach(u => u.classList.toggle('active', u.dataset.unit === '1'));
+
+  updateTotal();
+  calcEl.classList.add('visible');
+}
+
+function updateTotal() {
+  if (!currentItem) return;
+  const qty = Math.max(0, parseInt(calcQty.value, 10) || 0);
+  const total = qty * currentItem.price;
+  calcTotalVal.textContent = total;
+}
+
+calcQty.addEventListener('input', updateTotal);
+
+calcUnits.forEach(btn => {
+  btn.addEventListener('click', () => {
+    calcUnits.forEach(u => u.classList.remove('active'));
+    btn.classList.add('active');
+
+    const unit = parseInt(btn.dataset.unit, 10);
+    currentUnit = unit;
+
+    // Автоматически подставляем количество: 1 шт, 64 стак, 3456 дабл-сундук
+    calcQty.value = unit;
+    updateTotal();
+  });
+});
+
+calcSell.addEventListener('click', () => {
+  if (!currentItem) return;
+  const qty = Math.max(0, parseInt(calcQty.value, 10) || 0);
+  const total = qty * currentItem.price;
+  alert('Продано: ' + currentItem.name + ' × ' + qty + '\nВыручка: ' + total + ' ⛃');
+  // После продажи можно закрыть или оставить
+  closeCalc();
+});
+
+calcClose.addEventListener('click', closeCalc);
+
+function closeCalc() {
+  calcEl.classList.remove('visible');
+  currentItem = null;
+  document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
+}
 </script>
 </body>
 </html>
