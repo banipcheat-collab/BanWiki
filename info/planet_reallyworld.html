@@ -399,7 +399,6 @@
   #tooltip .info-block .gold { color: #ffd84a; }
   #tooltip .info-block .purple { color: #d06aff; font-weight: 800; }
   #tooltip .info-block .cyan { color: #4ad0ff; }
-  #tooltip .info-block .muted { color: #8a93a3; }
   #tooltip .bar {
     height: 10px; margin: 6px 0;
     border-radius: 3px;
@@ -442,11 +441,11 @@
 
           <!-- КНОПКИ ИНФЫ НАД СЕТКОЙ -->
           <div class="rw-topinfo">
-            <div class="info-btn" id="btn-info" title="Информация">
+            <div class="info-btn" id="btn-info" title="Информация (/sellinfo)">
               <img src="textures/bordure_indented_banner_pattern.png" alt="Информация"
                    onerror="this.onerror=null;this.src=makeInfoFallback();">
             </div>
-            <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
+            <div class="info-btn" id="btn-quest" title="Квестовая цепочка (/quests)">
               <img src="textures/paper.png" alt="Квесты"
                    onerror="this.onerror=null;this.src=makePaperFallback();">
             </div>
@@ -523,7 +522,7 @@
 
 <script>
 /* ============================================================
-   ДАННЫЕ: /sellfish (рыба/скупщик)
+   ДАННЫЕ: /sellfish (скупщик)
    ============================================================ */
 const FISH_ITEMS = [
   { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: 'textures/gunpowder.png' },
@@ -549,7 +548,7 @@ const FISH_ITEMS = [
 ];
 
 /* ============================================================
-   ДАННЫЕ: /sellmine (руда/камень) — по вашему списку
+   ДАННЫЕ: /sellmine (руда/камень)
    ============================================================ */
 const MINE_ITEMS = [
   { name: 'Камень',                         price: 10,   id: 'minecraft:stone',                    img: 'textures/stone.png' },
@@ -586,10 +585,7 @@ const LEVELS = [
   { name: 'Легенда',   limit: 45000, bonus: 10, next: Infinity }
 ];
 
-let profession = {
-  levelIdx: 0,
-  sold: 0      // сколько предметов сдано на текущем уровне
-};
+let profession = { levelIdx: 0, sold: 0 };
 
 /* ============================================================
    ПРОЦЕДУРНЫЕ ЗАГЛУШКИ
@@ -886,7 +882,6 @@ calcSell.addEventListener('click', () => {
   const lvl = LEVELS[profession.levelIdx];
   const next = lvl.next === Infinity ? lvl.limit : lvl.next;
 
-  // сколько можем принять до следующего уровня
   const remainingToNext = next === Infinity ? qty : Math.max(0, next - profession.sold);
   const accepted = Math.min(qty, remainingToNext);
   const bonus = lvl.bonus;
@@ -894,7 +889,6 @@ calcSell.addEventListener('click', () => {
 
   profession.sold += accepted;
 
-  // повышение уровня
   let leveledUp = false;
   while (profession.levelIdx < LEVELS.length - 1 &&
          profession.sold >= LEVELS[profession.levelIdx].next) {
@@ -908,7 +902,6 @@ calcSell.addEventListener('click', () => {
               (accepted < qty ? '\n(часть не принята: лимит уровня)' : '') +
               (leveledUp ? '\nУровень повышен: ' + LEVELS[profession.levelIdx].name : '');
 
-  // аккуратный тост вместо alert
   showToast(msg);
   closeCalc();
 });
@@ -947,16 +940,6 @@ function closeCalc() {
   currentItem = null;
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
 }
-
-/* ============================================================
-   СТАРТОВАЯ ВКЛАДКА ПО URL (?tab=sellmine / ?tab=sellfish)
-   ============================================================ */
-(function initTabFromUrl() {
-  const params = new URLSearchParams(location.search);
-  const tab = params.get('tab');
-  if (tab === 'sellmine') switchTab('mine');
-  else switchTab('fish');
-})();
 </script>
 </body>
 </html>
