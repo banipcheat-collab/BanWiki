@@ -8,7 +8,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%;
-    background: #0b0d11;
+    background: #07090d;
     color: #e8ecf2;
     font-family: "Courier New", Consolas, monospace;
     overflow: hidden;
@@ -16,15 +16,18 @@
 
   .rw-shell {
     width: 100%; height: 100%;
-    padding: 10px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    background: #0b0d11;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,160,40,0.10), transparent 65%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, rgba(80,120,255,0.06), transparent 70%),
+      #07090d;
   }
 
   .rw-top {
     position: relative;
-    height: 46px;
+    height: 48px;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -34,38 +37,59 @@
   .rw-logo {
     position: relative;
     z-index: 2;
-    width: 70px; height: 44px;
-    background: linear-gradient(180deg, #ff9a2e 0%, #d8640f 55%, #8a3a05 100%);
-    border: 3px solid #2a1204;
+    width: 74px; height: 46px;
+    background: linear-gradient(180deg, #ffb24a 0%, #e2740f 45%, #8a3a05 100%);
+    border: 2px solid #2a1204;
     box-shadow:
-      inset 0 2px 0 rgba(255,255,255,0.35),
-      inset 0 -2px 0 rgba(0,0,0,0.35),
-      0 4px 10px rgba(0,0,0,0.6);
+      inset 0 2px 0 rgba(255,255,255,0.45),
+      inset 0 -3px 0 rgba(0,0,0,0.45),
+      0 0 0 1px rgba(255,200,120,0.25),
+      0 6px 16px rgba(0,0,0,0.75),
+      0 0 26px rgba(255,150,40,0.35);
     display: flex; align-items: center; justify-content: center;
     font-family: "Arial Black", "Trebuchet MS", sans-serif;
     font-weight: 900;
-    font-size: 22px;
+    font-size: 23px;
     letter-spacing: 1px;
     color: #fff;
     text-shadow:
       2px 2px 0 #4a1a00,
       -1px -1px 0 #fff2a8;
-    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+    clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+    transform: perspective(300px) rotateX(6deg);
   }
   .rw-logo span { color: #fff2a8; }
 
-  /* ===== ОКНО: ТЁМНЫЙ ФОН ===== */
+  /* ===== ОКНО: ОБЪЁМНОЕ ===== */
   .rw-window {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    border: 2px solid #2c313c;
-    background: #14171d;
+    position: relative;
+    border-radius: 14px;
+    padding: 8px;
+    background:
+      linear-gradient(180deg, #3a4150 0%, #232833 25%, #1a1e26 60%, #101319 100%);
     box-shadow:
-      0 10px 30px rgba(0,0,0,0.7),
-      inset 0 1px 0 rgba(255,255,255,0.05);
-    padding: 6px;
+      0 0 0 1px #05070a,
+      0 0 0 2px #3a4150,
+      0 2px 0 2px rgba(255,255,255,0.06),
+      0 22px 50px rgba(0,0,0,0.85),
+      0 8px 18px rgba(0,0,0,0.6),
+      0 0 60px rgba(120,160,255,0.06);
+    overflow: hidden;
+  }
+  /* блик по верхней кромке окна */
+  .rw-window::before {
+    content: "";
+    position: absolute;
+    inset: 2px 2px auto 2px;
+    height: 40%;
+    border-radius: 12px 12px 40% 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0));
+    pointer-events: none;
+    z-index: 3;
   }
 
   .rw-inner {
@@ -73,25 +97,42 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    background: #1b1f27;
-    border: 1px solid #2c313c;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-    border-radius: 4px;
+    position: relative;
+    border-radius: 10px;
+    background:
+      linear-gradient(180deg, #1f2530 0%, #161a22 50%, #101319 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.07),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      inset 0 0 40px rgba(0,0,0,0.55);
     overflow: hidden;
   }
 
   .rw-titlebar {
     flex: 0 0 auto;
     text-align: center;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 15px;
-    letter-spacing: .12em;
-    color: #cfd6e2;
-    text-shadow: 0 1px 0 #000;
-    padding: 8px 10px;
-    background: linear-gradient(180deg, #232833, #1a1e26);
+    letter-spacing: .16em;
+    color: #f0d9a8;
+    text-shadow:
+      0 1px 0 #000,
+      0 0 12px rgba(255,180,80,0.35);
+    padding: 10px 12px;
+    background:
+      linear-gradient(180deg, #2b313d 0%, #1e232c 55%, #171b22 100%);
     border-bottom: 1px solid #2c313c;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     text-transform: uppercase;
+    position: relative;
+  }
+  .rw-titlebar::after {
+    content: "";
+    position: absolute;
+    left: 50%; bottom: -1px;
+    width: 60%; height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(255,180,80,0.6), transparent);
   }
 
   .rw-body {
@@ -101,13 +142,15 @@
   }
 
   .rw-sidebar {
-    flex: 0 0 150px;
-    background: linear-gradient(180deg, #20242d, #181b22);
+    flex: 0 0 156px;
+    background:
+      linear-gradient(180deg, #20242d 0%, #171a21 100%);
     border-right: 1px solid #2c313c;
-    padding: 8px 6px;
+    box-shadow: inset -1px 0 0 rgba(255,255,255,0.03);
+    padding: 10px 8px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     overflow-y: auto;
   }
 
@@ -115,82 +158,128 @@
     font-family: inherit;
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: .04em;
+    letter-spacing: .05em;
     color: #cfd6e2;
-    background: linear-gradient(180deg, #2a303b, #20242d);
+    background: linear-gradient(180deg, #2f3541 0%, #232833 100%);
     border: 1px solid #3a414f;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-    padding: 8px 10px;
+    border-radius: 8px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 2px 0 rgba(0,0,0,0.4),
+      0 4px 10px rgba(0,0,0,0.35);
+    padding: 10px 12px;
     text-align: left;
     cursor: pointer;
-    transition: background .15s ease, transform .1s ease;
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
-  .rw-tab:hover { background: linear-gradient(180deg, #333a47, #262b35); }
+  .rw-tab:hover {
+    background: linear-gradient(180deg, #3a4150 0%, #2a303b 100%);
+    transform: translateY(-1px);
+  }
   .rw-tab.active {
-    background: linear-gradient(180deg, #ffd27a, #f09a2a);
+    background: linear-gradient(180deg, #ffd27a 0%, #f09a2a 55%, #c9741a 100%);
     border-color: #6a3a05;
     color: #2a1204;
-    box-shadow: inset 0 1px 0 #fff8dc, inset 0 -1px 0 #a05a10;
+    box-shadow:
+      inset 0 1px 0 #fff8dc,
+      inset 0 -2px 0 rgba(120,60,0,0.5),
+      0 0 0 1px rgba(255,220,150,0.35),
+      0 4px 14px rgba(255,160,40,0.35);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.4);
   }
 
   .rw-content {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 12px;
+    padding: 16px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    background: #1b1f27;
+    gap: 16px;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(120,160,255,0.06), transparent 70%),
+      linear-gradient(180deg, #1b1f27 0%, #151820 100%);
   }
 
+  /* ===== СЕТКА ===== */
   .rw-grid {
     display: grid;
-    grid-template-columns: repeat(5, 58px);
-    grid-template-rows: repeat(4, 58px);
-    gap: 4px;
-    padding: 8px;
-    background: #222732;
-    border: 2px solid #2c313c;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    grid-template-columns: repeat(5, 60px);
+    grid-template-rows: repeat(4, 60px);
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    background:
+      linear-gradient(180deg, #262c38 0%, #1a1f28 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.7),
+      inset 0 -1px 0 rgba(255,255,255,0.05),
+      0 0 0 1px #0a0c10,
+      0 0 0 2px #3a4150,
+      0 10px 24px rgba(0,0,0,0.55);
   }
 
   .rw-slot {
     position: relative;
-    width: 58px; height: 58px;
-    background: linear-gradient(180deg, #2e3440, #262b35);
-    border: 1px solid #3a414f;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    width: 60px; height: 60px;
+    border-radius: 6px;
+    background:
+      linear-gradient(180deg, #343b49 0%, #262b35 55%, #1e222b 100%);
+    border: 1px solid #0d1015;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.10),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      inset 0 0 8px rgba(0,0,0,0.45),
+      0 1px 0 rgba(255,255,255,0.04),
+      0 2px 4px rgba(0,0,0,0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background .12s ease, transform .1s ease;
+    transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
   }
   .rw-slot:hover {
-    background: linear-gradient(180deg, #3a414f, #2e3440);
-    transform: scale(1.04);
+    background:
+      linear-gradient(180deg, #404859 0%, #2e3440 55%, #232833 100%);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.14),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      0 0 0 1px rgba(255,210,122,0.45),
+      0 6px 14px rgba(0,0,0,0.6),
+      0 0 18px rgba(255,190,90,0.25);
     z-index: 2;
   }
   .rw-slot.selected {
-    outline: 2px solid #ffd27a;
-    outline-offset: -2px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.14),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      0 0 0 2px #ffd27a,
+      0 0 18px rgba(255,190,90,0.55),
+      0 6px 14px rgba(0,0,0,0.6);
   }
   .rw-slot img {
     width: 44px; height: 44px;
     image-rendering: pixelated;
     -ms-interpolation-mode: nearest-neighbor;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
   }
 
   /* ===== КАЛЬКУЛЯТОР ===== */
   .rw-calc {
     width: 100%;
-    max-width: 560px;
-    background: linear-gradient(180deg, #232833, #1a1e26);
-    border: 1px solid #2c313c;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-    padding: 14px 16px;
+    max-width: 580px;
+    border-radius: 12px;
+    padding: 16px 18px;
+    background:
+      linear-gradient(180deg, #262c38 0%, #1b1f27 60%, #14171d 100%);
+    border: 1px solid #0a0c10;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      inset 0 -2px 0 rgba(0,0,0,0.5),
+      0 0 0 2px #2c313c,
+      0 10px 26px rgba(0,0,0,0.6);
     display: none;
     flex-direction: column;
     gap: 12px;
@@ -203,32 +292,40 @@
     gap: 12px;
   }
   .calc-icon {
-    width: 44px; height: 44px;
-    background: #222732;
-    border: 1px solid #3a414f;
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #343b49, #232833);
+    border: 1px solid #0d1015;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.10),
+      inset 0 -2px 0 rgba(0,0,0,0.5),
+      0 2px 6px rgba(0,0,0,0.5);
     display: flex; align-items: center; justify-content: center;
     flex: 0 0 auto;
   }
   .calc-icon img {
-    width: 36px; height: 36px;
+    width: 38px; height: 38px;
     image-rendering: pixelated;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
   }
   .calc-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #e8ecf2;
-    text-shadow: 0 1px 0 #000;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 0 #000, 0 0 10px rgba(255,200,120,0.25);
+    letter-spacing: .02em;
   }
   .calc-sub {
     font-size: 11px;
     color: #8a93a3;
-    margin-top: 2px;
+    margin-top: 3px;
+    letter-spacing: .04em;
   }
 
   .calc-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .calc-label {
@@ -236,26 +333,32 @@
     font-weight: 800;
     color: #aab3c2;
     text-transform: uppercase;
-    letter-spacing: .06em;
-    flex: 0 0 110px;
+    letter-spacing: .08em;
+    flex: 0 0 120px;
   }
   .calc-input {
     font-family: inherit;
     font-size: 15px;
     font-weight: 800;
-    color: #e8ecf2;
-    background: #12151b;
-    border: 1px solid #3a414f;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
-    padding: 6px 10px;
+    color: #f0f4fa;
+    background: linear-gradient(180deg, #0e1117, #161a22);
+    border: 1px solid #0a0c10;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.7),
+      0 1px 0 rgba(255,255,255,0.05);
+    padding: 8px 12px;
     width: 110px;
     outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
   .calc-input:focus {
     border-color: #f09a2a;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5), 0 0 0 2px rgba(240,154,42,0.35);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.7),
+      0 0 0 2px rgba(240,154,42,0.35),
+      0 0 12px rgba(240,154,42,0.25);
   }
-
   .calc-unit-label {
     font-size: 11px;
     color: #8a93a3;
@@ -263,61 +366,100 @@
   }
 
   .calc-total {
-    font-size: 15px;
-    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 900;
     color: #e8ecf2;
     text-shadow: 0 1px 0 #000;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15));
+    box-shadow:
+      inset 0 2px 6px rgba(0,0,0,0.6),
+      inset 0 -1px 0 rgba(255,255,255,0.04);
   }
-  .calc-total .val { color: #7dff5a; }
+  .calc-total .val {
+    color: #7dff5a;
+    text-shadow: 0 0 12px rgba(125,255,90,0.45);
+  }
 
   /* ===== МОНЕТА (SVG) ===== */
   .coin {
     display: inline-block;
-    width: 16px; height: 16px;
+    width: 18px; height: 18px;
     vertical-align: middle;
-    margin-left: 4px;
+    margin-left: 2px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
   }
 
   .calc-actions {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     margin-top: 4px;
   }
   .calc-btn {
     font-family: inherit;
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: .04em;
-    padding: 8px 16px;
+    letter-spacing: .05em;
+    padding: 10px 20px;
     cursor: pointer;
     border: 1px solid #3a414f;
-    background: linear-gradient(180deg, #2a303b, #20242d);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #343b49 0%, #232833 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 2px 0 rgba(0,0,0,0.5),
+      0 4px 10px rgba(0,0,0,0.4);
     color: #cfd6e2;
-    transition: background .15s ease, transform .1s ease;
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
-  .calc-btn:hover { background: linear-gradient(180deg, #333a47, #262b35); }
-  .calc-btn:active { transform: scale(0.96); }
+  .calc-btn:hover {
+    background: linear-gradient(180deg, #3f4758 0%, #2a303b 100%);
+    transform: translateY(-1px);
+  }
+  .calc-btn:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.05),
+      0 1px 0 rgba(0,0,0,0.5);
+  }
   .calc-btn.sell {
-    background: linear-gradient(180deg, #6ab02a, #4a8a1a);
+    background: linear-gradient(180deg, #8fe04a 0%, #5aa82a 55%, #3f7a1a 100%);
     border-color: #2a6a05;
     color: #0a2a04;
-    box-shadow: inset 0 1px 0 #b8f07a, inset 0 -1px 0 #3a7a10;
+    box-shadow:
+      inset 0 1px 0 #d6ffb0,
+      inset 0 -2px 0 rgba(30,80,0,0.55),
+      0 2px 0 #2a6a05,
+      0 6px 14px rgba(90,180,40,0.35);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.35);
   }
-  .calc-btn.sell:hover { background: linear-gradient(180deg, #7ac83a, #5a9a2a); }
+  .calc-btn.sell:hover {
+    background: linear-gradient(180deg, #a4f05a 0%, #6ab83a 55%, #4a8a20 100%);
+    box-shadow:
+      inset 0 1px 0 #e6ffc8,
+      inset 0 -2px 0 rgba(30,80,0,0.55),
+      0 2px 0 #2a6a05,
+      0 8px 18px rgba(90,180,40,0.45);
+  }
 
   #tooltip {
     position: fixed;
     z-index: 100;
-    min-width: 220px;
+    min-width: 230px;
     max-width: 300px;
-    padding: 10px 14px;
-    background: rgba(20, 12, 40, 0.95);
-    border: 2px solid #6a4aff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(28,18,54,0.97), rgba(16,10,34,0.97));
+    border: 1px solid #6a4aff;
     box-shadow:
       0 0 0 1px #1a0e3a,
-      0 8px 24px rgba(0,0,0,0.7),
-      inset 0 0 20px rgba(120, 80, 255, 0.15);
+      0 0 0 2px rgba(106,74,255,0.25),
+      0 12px 30px rgba(0,0,0,0.75),
+      inset 0 0 24px rgba(120,80,255,0.18);
     color: #f0f0f0;
     font-size: 13px;
     line-height: 1.5;
@@ -327,7 +469,7 @@
   #tooltip.visible { display: block; }
 
   #tooltip .tt-name {
-    font-weight: 800;
+    font-weight: 900;
     font-size: 14px;
     color: #ffffff;
     margin-bottom: 6px;
@@ -337,6 +479,9 @@
     color: #ffd84a;
     font-weight: 800;
     margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   #tooltip .tt-id {
     color: #9a9aa8;
@@ -355,7 +500,7 @@
       grid-template-rows: repeat(4, 46px);
     }
     .rw-slot { width: 46px; height: 46px; }
-    .rw-slot img { width: 36px; height: 36px; }
+    .rw-slot img { width: 34px; height: 34px; }
     .calc-label { flex: 0 0 80px; font-size: 11px; }
     .calc-input { width: 80px; }
   }
@@ -388,21 +533,18 @@
               </div>
             </div>
 
-            <!-- Ввод: штуки -->
             <div class="calc-row">
               <div class="calc-label">Штуки</div>
               <input class="calc-input" id="calc-qty" type="number" min="0" value="1" />
               <span class="calc-unit-label">шт.</span>
             </div>
 
-            <!-- Ввод: стаки -->
             <div class="calc-row">
               <div class="calc-label">Стаки</div>
               <input class="calc-input" id="calc-stacks" type="number" min="0" value="0" />
               <span class="calc-unit-label">× 64</span>
             </div>
 
-            <!-- Ввод: дабл-сундуки -->
             <div class="calc-row">
               <div class="calc-label">Дабл-сундуки</div>
               <input class="calc-input" id="calc-dchests" type="number" min="0" value="0" />
@@ -484,41 +626,22 @@ function makeGunpowderIcon() {
   c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-
   const shape = [
-    '................',
-    '................',
-    '......####......',
-    '....########....',
-    '...##########...',
-    '..############..',
-    '.##############.',
-    '.##############.',
-    '################',
-    '################',
-    '################',
-    '.##############.',
-    '..############..',
-    '...##########...',
-    '....########....',
-    '......####......'
+    '................','................','......####......','....########....',
+    '...##########...','..############..','.##############.','.##############.',
+    '################','################','################','.##############.',
+    '..############..','...##########...','....########....','......####......'
   ];
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      if (shape[y][x] === '#') {
-        const r = Math.random();
-        let col = '#6a6a6a';
-        if (r < 0.2) col = '#8a8a8a';
-        else if (r < 0.45) col = '#5a5a5a';
-        else if (r < 0.7) col = '#7a7a7a';
-        else if (r < 0.85) col = '#4a4a4a';
-        ctx.fillStyle = col;
-        ctx.fillRect(x, y, 1, 1);
-      }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (shape[y][x] === '#') {
+      const r = Math.random();
+      let col = '#6a6a6a';
+      if (r < 0.2) col = '#8a8a8a'; else if (r < 0.45) col = '#5a5a5a';
+      else if (r < 0.7) col = '#7a7a7a'; else if (r < 0.85) col = '#4a4a4a';
+      ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1);
     }
   }
-  ctx.fillStyle = '#2a2a2a';
-  ctx.fillRect(3, 14, 10, 1);
+  ctx.fillStyle = '#2a2a2a'; ctx.fillRect(3, 14, 10, 1);
   return c.toDataURL();
 }
 
@@ -527,44 +650,24 @@ function makeSkullIcon() {
   c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-
   const shape = [
-    '................',
-    '....########....',
-    '...##########...',
-    '..############..',
-    '..############..',
-    '..############..',
-    '..##..####..##..',
-    '..##..####..##..',
-    '..############..',
-    '...##########...',
-    '....########....',
-    '....#.##.##.#...',
-    '....########....',
-    '.....######.....',
-    '......####......',
-    '................'
+    '................','....########....','...##########...','..############..',
+    '..############..','..############..','..##..####..##..','..##..####..##..',
+    '..############..','...##########...','....########....','....#.##.##.#...',
+    '....########....','.....######.....','......####......','................'
   ];
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      if (shape[y][x] === '#') {
-        const r = Math.random();
-        let col = '#c8c8c8';
-        if (r < 0.2) col = '#e0e0e0';
-        else if (r < 0.5) col = '#b0b0b0';
-        else if (r < 0.8) col = '#a0a0a0';
-        ctx.fillStyle = col;
-        ctx.fillRect(x, y, 1, 1);
-      }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (shape[y][x] === '#') {
+      const r = Math.random();
+      let col = '#c8c8c8';
+      if (r < 0.2) col = '#e0e0e0'; else if (r < 0.5) col = '#b0b0b0';
+      else if (r < 0.8) col = '#a0a0a0';
+      ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1);
     }
   }
-  ctx.fillStyle = '#1a1a1a';
-  ctx.fillRect(4, 6, 2, 2);
-  ctx.fillRect(10, 6, 2, 2);
+  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(4, 6, 2, 2); ctx.fillRect(10, 6, 2, 2);
   ctx.fillRect(7, 8, 2, 1);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(4, 11, 8, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(4, 11, 8, 1);
   return c.toDataURL();
 }
 
@@ -573,14 +676,10 @@ function makeGenericIcon(item) {
   c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#8a8a8a';
-  ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = '#4a4a4a';
-  ctx.fillRect(2, 2, 12, 2);
-  ctx.fillStyle = '#ffd84a';
-  ctx.font = 'bold 8px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(item.name[0], 8, 11);
+  ctx.fillStyle = '#8a8a8a'; ctx.fillRect(2, 2, 12, 12);
+  ctx.fillStyle = '#4a4a4a'; ctx.fillRect(2, 2, 12, 2);
+  ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center'; ctx.fillText(item.name[0], 8, 11);
   return c.toDataURL();
 }
 
@@ -596,16 +695,12 @@ ITEMS.forEach((item) => {
   const img = document.createElement('img');
   img.alt = item.name;
   img.src = item.img;
-  img.onerror = () => {
-    img.onerror = null;
-    img.src = makeFallbackIcon(item);
-  };
+  img.onerror = () => { img.onerror = null; img.src = makeFallbackIcon(item); };
   slot.appendChild(img);
 
   slot.addEventListener('mouseenter', (e) => showTooltip(item, e));
   slot.addEventListener('mousemove', (e) => moveTooltip(e));
   slot.addEventListener('mouseleave', hideTooltip);
-
   slot.addEventListener('click', () => selectItem(item, slot, img.src));
 
   gridEl.appendChild(slot);
@@ -630,18 +725,14 @@ function showTooltip(item, e) {
 }
 function moveTooltip(e) {
   const pad = 16;
-  let x = e.clientX + pad;
-  let y = e.clientY + pad;
-  const w = tooltip.offsetWidth;
-  const h = tooltip.offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
   if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
   if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
   tooltip.style.left = x + 'px';
   tooltip.style.top = y + 'px';
 }
-function hideTooltip() {
-  tooltip.classList.remove('visible');
-}
+function hideTooltip() { tooltip.classList.remove('visible'); }
 
 window.addEventListener('scroll', hideTooltip, true);
 
@@ -660,26 +751,22 @@ const calcSell = document.getElementById('calc-sell');
 const calcClose = document.getElementById('calc-close');
 
 let currentItem = null;
-
 const STACK_SIZE = 64;
-const DCHEST_SIZE = 3456; // 54 слота * 64
+const DCHEST_SIZE = 3456;
 
 function selectItem(item, slotEl, imgSrc) {
   document.querySelectorAll('.rw-slot.selected').forEach(s => s.classList.remove('selected'));
   slotEl.classList.add('selected');
 
   currentItem = item;
-
   calcTitle.textContent = item.name;
   calcSub.textContent = item.id;
 
   calcIcon.innerHTML = '';
   const img = document.createElement('img');
-  img.src = imgSrc;
-  img.alt = item.name;
+  img.src = imgSrc; img.alt = item.name;
   calcIcon.appendChild(img);
 
-  // Сброс полей
   calcQty.value = 1;
   calcStacks.value = 0;
   calcDChests.value = 0;
@@ -697,9 +784,7 @@ function getQty() {
 
 function updateTotal() {
   if (!currentItem) return;
-  const qty = getQty();
-  const total = qty * currentItem.price;
-  calcTotalVal.textContent = total;
+  calcTotalVal.textContent = getQty() * currentItem.price;
 }
 
 [calcQty, calcStacks, calcDChests].forEach(inp => {
