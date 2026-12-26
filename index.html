@@ -393,7 +393,7 @@
       powerPreference: 'low-power',
       stencil: false
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
+    renderer.setPixelRatio(1);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.BasicShadowMap;
@@ -523,18 +523,25 @@
     });
 
     const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      if (document.hidden || app.isModalOpen) {
-        clock.getDelta();
-        return;
-      }
-      const dt = Math.min(clock.getDelta(), 0.05);
-      if (worldApi && worldApi.update) {
-        worldApi.update(dt);
-      }
-      renderer.render(scene, camera);
-    }
+let lastFrame = 0;
+const FRAME_INTERVAL = 1000 / 30; // 30 FPS
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (now - lastFrame < FRAME_INTERVAL) return;
+  lastFrame = now;
+
+  if (document.hidden || app.isModalOpen) {
+    clock.getDelta();
+    return;
+  }
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (worldApi && worldApi.update) {
+    worldApi.update(dt);
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
 
     animate();
   </script>
