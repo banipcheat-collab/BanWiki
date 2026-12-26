@@ -3,50 +3,654 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReallyWorld</title>
+<title>ReallyWorld — Скупщик</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%;
     background: #0b0d11;
-    color: #f0f0f0;
-    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
-    padding: 28px;
+    color: #e8ecf2;
+    font-family: "Courier New", Consolas, monospace;
+    overflow: hidden;
   }
-  h1 {
-    font-size: clamp(22px, 3vw, 30px);
+
+  /* ===== ОБЩАЯ РАМКА ===== */
+  .rw-shell {
+    width: 100%; height: 100%;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,180,40,0.10), transparent 60%),
+      #0b0d11;
+  }
+
+  /* ===== ШАПКА С ЛОГОТИПОМ ===== */
+  .rw-top {
+    position: relative;
+    height: 46px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rw-logo {
+    position: relative;
+    z-index: 2;
+    width: 70px; height: 44px;
+    background: linear-gradient(180deg, #ff9a2e 0%, #d8640f 55%, #8a3a05 100%);
+    border: 3px solid #2a1204;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.35),
+      inset 0 -2px 0 rgba(0,0,0,0.35),
+      0 4px 10px rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Arial Black", "Trebuchet MS", sans-serif;
     font-weight: 900;
-    letter-spacing: .06em;
-    margin-bottom: 14px;
-    background: linear-gradient(180deg, #ffffff, #fff2a8 55%, #ffb400);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 2px 0 #000);
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow:
+      2px 2px 0 #4a1a00,
+      -1px -1px 0 #fff2a8;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
   }
-  p {
+  .rw-logo span { color: #fff2a8; }
+
+  /* ===== ОКНО ===== */
+  .rw-window {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 4px solid #2a1204;
+    background:
+      linear-gradient(180deg, #ffb347 0%, #f08a1c 35%, #c95f0a 100%);
+    box-shadow:
+      inset 0 0 0 2px #ffd27a,
+      inset 0 0 0 4px #8a3a05,
+      0 10px 30px rgba(0,0,0,0.7);
+    padding: 6px;
+  }
+
+  /* Внутренняя серая область */
+  .rw-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+      linear-gradient(180deg, #d9d9d9 0%, #c6c6c6 55%, #b3b3b3 100%);
+    border: 3px solid #555;
+    box-shadow:
+      inset 0 2px 0 #f0f0f0,
+      inset 0 -2px 0 #8a8a8a,
+      0 0 0 2px #3a3a3a;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .rw-titlebar {
+    flex: 0 0 auto;
+    text-align: center;
+    font-weight: 800;
     font-size: 15px;
-    line-height: 1.6;
-    color: rgba(220, 225, 235, 0.8);
-    max-width: 640px;
-  }
-  .tag {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 6px 14px;
-    border-radius: 6px;
-    background: rgba(255, 204, 68, 0.12);
-    border: 1px solid rgba(255, 204, 68, 0.4);
-    font-size: 12px;
-    letter-spacing: .14em;
+    letter-spacing: .12em;
+    color: #2a2a2a;
+    text-shadow: 0 1px 0 #fff;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #e8e8e8, #c0c0c0);
+    border-bottom: 2px solid #8a8a8a;
     text-transform: uppercase;
-    color: #ffcc44;
+  }
+
+  /* ===== РАБОЧАЯ ОБЛАСТЬ: СЛЕВА РАЗДЕЛЫ, СПРАВА КОНТЕНТ ===== */
+  .rw-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
+  .rw-sidebar {
+    flex: 0 0 150px;
+    background: linear-gradient(180deg, #bdbdbd, #9e9e9e);
+    border-right: 2px solid #7a7a7a;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .rw-tab {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: #2a2a2a;
+    background: linear-gradient(180deg, #e0e0e0, #b8b8b8);
+    border: 2px solid #6a6a6a;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 #888;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .rw-tab:hover { background: linear-gradient(180deg, #f0f0f0, #c8c8c8); }
+  .rw-tab.active {
+    background: linear-gradient(180deg, #ffd27a, #f09a2a);
+    border-color: #6a3a05;
+    color: #2a1204;
+    box-shadow:
+      inset 0 1px 0 #fff8dc,
+      inset 0 -1px 0 #a05a10;
+  }
+
+  .rw-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ===== СЕТКА ПРЕДМЕТОВ ===== */
+  .rw-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 58px);
+    grid-template-rows: repeat(4, 58px);
+    gap: 4px;
+    padding: 8px;
+    background: #9c9c9c;
+    border: 3px solid #5a5a5a;
+    box-shadow:
+      inset 0 2px 0 #d0d0d0,
+      inset 0 -2px 0 #6e6e6e,
+      0 0 0 2px #3a3a3a;
+  }
+
+  .rw-slot {
+    position: relative;
+    width: 58px; height: 58px;
+    background: linear-gradient(180deg, #b8b8b8, #8e8e8e);
+    border: 2px solid #555;
+    box-shadow:
+      inset 0 2px 0 #e0e0e0,
+      inset 0 -2px 0 #6a6a6a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .12s ease, transform .1s ease;
+  }
+  .rw-slot:hover {
+    background: linear-gradient(180deg, #e8e8e8, #b0b0b0);
+    transform: scale(1.04);
+    z-index: 2;
+  }
+  .rw-slot canvas {
+    width: 44px; height: 44px;
+    image-rendering: pixelated;
+  }
+
+  /* ===== ПОДСКАЗКА ===== */
+  #tooltip {
+    position: fixed;
+    z-index: 100;
+    min-width: 220px;
+    max-width: 300px;
+    padding: 10px 14px;
+    background: rgba(20, 12, 40, 0.95);
+    border: 2px solid #6a4aff;
+    box-shadow:
+      0 0 0 1px #1a0e3a,
+      0 8px 24px rgba(0,0,0,0.7),
+      inset 0 0 20px rgba(120, 80, 255, 0.15);
+    color: #f0f0f0;
+    font-size: 13px;
+    line-height: 1.5;
+    pointer-events: none;
+    display: none;
+  }
+  #tooltip.visible { display: block; }
+
+  #tooltip .tt-name {
+    font-weight: 800;
+    font-size: 14px;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-shadow: 0 1px 0 #000;
+  }
+  #tooltip .tt-price {
+    color: #ffd84a;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  #tooltip .tt-price .coin {
+    display: inline-block;
+    width: 14px; height: 14px;
+    vertical-align: middle;
+    margin-left: 4px;
+    background: linear-gradient(180deg, #7dff5a, #2aa81a);
+    border: 2px solid #0a4a08;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 #b6ffa0;
+  }
+  #tooltip .tt-id {
+    color: #9a9aa8;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  #tooltip .tt-comp {
+    color: #9a9aa8;
+    font-size: 11px;
+  }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 600px) {
+    .rw-sidebar { flex: 0 0 110px; }
+    .rw-grid {
+      grid-template-columns: repeat(5, 46px);
+      grid-template-rows: repeat(4, 46px);
+    }
+    .rw-slot { width: 46px; height: 46px; }
+    .rw-slot canvas { width: 36px; height: 36px; }
   }
 </style>
 </head>
 <body>
-  <h1>ReallyWorld</h1>
-  <p>Здесь будет информация о планете ReallyWorld. Страница-заглушка — наполни её своим контентом.</p>
-  <div class="tag">В разработке</div>
+
+<div class="rw-shell">
+  <div class="rw-top">
+    <div class="rw-logo"><span>R</span>W</div>
+  </div>
+
+  <div class="rw-window">
+    <div class="rw-inner">
+      <div class="rw-titlebar">Скупщик</div>
+      <div class="rw-body">
+        <div class="rw-sidebar">
+          <button class="rw-tab active">Скупщик</button>
+        </div>
+        <div class="rw-content">
+          <div class="rw-grid" id="rw-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip">
+  <div class="tt-name"></div>
+  <div class="tt-price">Цена продажи: <span class="price-val"></span> <span class="coin"></span></div>
+  <div class="tt-id"></div>
+  <div class="tt-comp"></div>
+</div>
+
+<script>
+/* ============================================================
+   ПРЕДМЕТЫ СКУПЩИКА (по скринам)
+   ============================================================ */
+const ITEMS = [
+  { name: 'Порох',                   price: 35,  id: 'minecraft:gunpowder',             draw: drawGunpowder },
+  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac',      draw: drawGlowInk },
+  { name: 'Иглобрюх',                price: 60,  id: 'minecraft:pufferfish',             draw: drawPufferfish },
+  { name: 'Кристалл Энда',           price: 75,  id: 'minecraft:end_crystal',            draw: drawEndCrystal },
+  { name: 'Панцирь шалкера',         price: 120, id: 'minecraft:shulker_shell',          draw: drawShulkerShell },
+  { name: 'Гнилая плоть',            price: 35,  id: 'minecraft:rotten_flesh',           draw: drawRottenFlesh },
+  { name: 'Сгусток смолы',           price: 50,  id: 'minecraft:resin_clump',            draw: drawResinClump },
+  { name: 'Око Эндера',              price: 60,  id: 'minecraft:ender_eye',              draw: drawEnderEye },
+  { name: 'Вихревой стержень',       price: 80,  id: 'minecraft:breeze_rod',             draw: drawBreezeRod },
+  { name: 'Череп визер-скелета',     price: 135, id: 'minecraft:wither_skeleton_skull',  draw: drawWitherSkull },
+  { name: 'Кость',                   price: 40,  id: 'minecraft:bone',                   draw: drawBone },
+  { name: 'Паучий глаз',             price: 55,  id: 'minecraft:spider_eye',             draw: drawSpiderEye },
+  { name: 'Визерская роза',          price: 65,  id: 'minecraft:wither_rose',            draw: drawWitherRose },
+  { name: 'Черепашье яйцо',          price: 80,  id: 'minecraft:turtle_egg',             draw: drawTurtleEgg },
+  { name: 'Яйцо нюхача',             price: 350, id: 'minecraft:sniffer_egg',            draw: drawSnifferEgg },
+  { name: 'Кожа',                    price: 45,  id: 'minecraft:leather',                draw: drawLeather },
+  { name: 'Кроличья шкурка',         price: 55,  id: 'minecraft:rabbit_hide',            draw: drawRabbitHide },
+  { name: 'Мембрана фантома',        price: 65,  id: 'minecraft:phantom_membrane',       draw: drawPhantomMembrane },
+  { name: 'Сгусток магмы',           price: 90,  id: 'minecraft:magma_cream',            draw: drawMagmaCream },
+  { name: 'Звезда Незера',           price: 500, id: 'minecraft:nether_star',            draw: drawNetherStar }
+];
+
+/* ============================================================
+   ПРОЦЕДУРНЫЕ ПИКСЕЛЬНЫЕ ТЕКСТУРЫ (16×16)
+   ============================================================ */
+const C = 16;
+
+function mk(drawFn) {
+  const canvas = document.createElement('canvas');
+  canvas.width = C; canvas.height = C;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  drawFn(ctx);
+  return canvas;
+}
+function px(ctx, x, y, col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+function rect(ctx, x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+
+function drawGunpowder(ctx) {
+  // Серый порошок
+  rect(ctx, 3, 5, 10, 8, '#4a4a4a');
+  rect(ctx, 4, 4, 8, 2, '#6a6a6a');
+  rect(ctx, 5, 3, 6, 2, '#5a5a5a');
+  for (let i = 0; i < 18; i++) {
+    px(ctx, 3 + Math.floor(Math.random() * 10), 4 + Math.floor(Math.random() * 9),
+      Math.random() < 0.5 ? '#8a8a8a' : '#2a2a2a');
+  }
+  rect(ctx, 5, 10, 6, 2, '#333');
+}
+
+function drawGlowInk(ctx) {
+  // Бирюзовый мешок
+  rect(ctx, 4, 4, 8, 9, '#1aa8a8');
+  rect(ctx, 3, 6, 10, 6, '#17c4c4');
+  rect(ctx, 5, 2, 6, 3, '#0f8080');
+  rect(ctx, 6, 1, 4, 2, '#0a6060');
+  for (let i = 0; i < 12; i++) {
+    px(ctx, 4 + Math.floor(Math.random() * 8), 5 + Math.floor(Math.random() * 7), '#7ff0ff');
+  }
+  rect(ctx, 6, 12, 4, 2, '#0a5a5a');
+}
+
+function drawPufferfish(ctx) {
+  // Жёлтая рыба-шар с шипами
+  rect(ctx, 4, 4, 8, 8, '#f0c020');
+  rect(ctx, 5, 3, 6, 1, '#f0c020');
+  rect(ctx, 5, 12, 6, 1, '#f0c020');
+  rect(ctx, 3, 5, 1, 6, '#e0a010');
+  rect(ctx, 12, 5, 1, 6, '#e0a010');
+  rect(ctx, 4, 4, 8, 2, '#ffe060');
+  // Шипы
+  px(ctx, 3, 3, '#c88000'); px(ctx, 12, 3, '#c88000');
+  px(ctx, 3, 12, '#c88000'); px(ctx, 12, 12, '#c88000');
+  px(ctx, 7, 2, '#c88000'); px(ctx, 8, 2, '#c88000');
+  // Глаз
+  px(ctx, 6, 6, '#ffffff'); px(ctx, 7, 6, '#000000');
+  // Рот
+  rect(ctx, 7, 9, 3, 1, '#a06000');
+}
+
+function drawEndCrystal(ctx) {
+  // Фиолетовый кристалл
+  rect(ctx, 6, 2, 4, 2, '#d0a0ff');
+  rect(ctx, 4, 4, 8, 2, '#a060ff');
+  rect(ctx, 3, 6, 10, 4, '#8040e0');
+  rect(ctx, 4, 10, 8, 2, '#6020c0');
+  rect(ctx, 6, 12, 4, 2, '#4010a0');
+  // Блик
+  rect(ctx, 5, 5, 2, 3, '#f0d0ff');
+  px(ctx, 9, 7, '#f0d0ff');
+  // Центр
+  px(ctx, 7, 7, '#ffffff'); px(ctx, 8, 8, '#ffffff');
+}
+
+function drawShulkerShell(ctx) {
+  // Фиолетовый панцирь
+  rect(ctx, 3, 4, 10, 8, '#6a3aa0');
+  rect(ctx, 4, 3, 8, 2, '#8a5ac0');
+  rect(ctx, 5, 2, 6, 2, '#a07ad0');
+  rect(ctx, 4, 5, 8, 2, '#7a4ab0');
+  // Сегменты
+  rect(ctx, 3, 7, 10, 1, '#4a2a80');
+  rect(ctx, 3, 9, 10, 1, '#4a2a80');
+  // Блик
+  rect(ctx, 5, 5, 2, 1, '#c0a0e8');
+  // Низ
+  rect(ctx, 4, 11, 8, 2, '#3a2070');
+}
+
+function drawRottenFlesh(ctx) {
+  // Коричнево-зелёная гниль
+  rect(ctx, 4, 4, 8, 8, '#8a5a3a');
+  rect(ctx, 5, 3, 6, 2, '#a06a4a');
+  rect(ctx, 3, 6, 2, 4, '#6a4a2a');
+  rect(ctx, 11, 5, 2, 5, '#6a4a2a');
+  // Зелёные пятна
+  px(ctx, 6, 6, '#5a8a3a'); px(ctx, 8, 8, '#5a8a3a');
+  px(ctx, 9, 6, '#5a8a3a'); px(ctx, 5, 9, '#5a8a3a');
+  // Кости
+  rect(ctx, 7, 10, 2, 2, '#e0d0a0');
+}
+
+function drawResinClump(ctx) {
+  // Оранжево-коричневый сгусток
+  rect(ctx, 4, 5, 8, 7, '#c06020');
+  rect(ctx, 5, 4, 6, 2, '#e08040');
+  rect(ctx, 6, 3, 4, 2, '#f0a060');
+  rect(ctx, 3, 7, 10, 4, '#d07030');
+  // Блик
+  rect(ctx, 5, 6, 2, 2, '#ffd0a0');
+  px(ctx, 9, 8, '#ffd0a0');
+  // Тень
+  rect(ctx, 5, 11, 6, 1, '#803a10');
+}
+
+function drawEnderEye(ctx) {
+  // Зелёный глаз
+  rect(ctx, 3, 4, 10, 8, '#2a8a3a');
+  rect(ctx, 4, 3, 8, 2, '#3aaa4a');
+  rect(ctx, 4, 11, 8, 2, '#1a6a2a');
+  // Белок
+  rect(ctx, 5, 5, 6, 6, '#e0e0c0');
+  // Зрачок (вертикальный)
+  rect(ctx, 7, 6, 2, 4, '#1a3a1a');
+  // Блик
+  px(ctx, 6, 6, '#ffffff');
+}
+
+function drawBreezeRod(ctx) {
+  // Голубой стержень по диагонали
+  for (let i = 0; i < 10; i++) {
+    px(ctx, 3 + i, 12 - i, '#6ac8ff');
+    px(ctx, 4 + i, 12 - i, '#3a98e0');
+    px(ctx, 3 + i, 11 - i, '#a0e0ff');
+  }
+  // Наконечники
+  rect(ctx, 2, 12, 3, 3, '#3a98e0');
+  rect(ctx, 11, 2, 3, 3, '#a0e0ff');
+}
+
+function drawWitherSkull(ctx) {
+  // Тёмный череп
+  rect(ctx, 3, 3, 10, 9, '#3a3a3a');
+  rect(ctx, 4, 2, 8, 2, '#4a4a4a');
+  rect(ctx, 4, 5, 8, 2, '#222222');
+  // Глаза
+  rect(ctx, 5, 6, 3, 2, '#000000');
+  rect(ctx, 8, 6, 3, 2, '#000000');
+  // Нос
+  rect(ctx, 7, 8, 2, 1, '#000000');
+  // Зубы
+  for (let i = 0; i < 4; i++) rect(ctx, 5 + i * 2, 10, 1, 2, '#111111');
+  // Блик
+  px(ctx, 5, 4, '#6a6a6a'); px(ctx, 10, 4, '#6a6a6a');
+}
+
+function drawBone(ctx) {
+  // Кость по диагонали
+  for (let i = 0; i < 10; i++) {
+    px(ctx, 3 + i, 12 - i, '#e8e0c8');
+    px(ctx, 4 + i, 12 - i, '#c8c0a0');
+  }
+  // Наконечники
+  rect(ctx, 2, 12, 3, 3, '#f0e8d0');
+  rect(ctx, 11, 2, 3, 3, '#f0e8d0');
+  rect(ctx, 2, 13, 2, 2, '#c8c0a0');
+  rect(ctx, 12, 2, 2, 2, '#c8c0a0');
+}
+
+function drawSpiderEye(ctx) {
+  // Красный глаз
+  rect(ctx, 4, 4, 8, 8, '#8a1a1a');
+  rect(ctx, 5, 3, 6, 2, '#b02a2a');
+  rect(ctx, 5, 11, 6, 2, '#6a0a0a');
+  // Зрачок
+  rect(ctx, 7, 6, 2, 4, '#1a0000');
+  // Блик
+  px(ctx, 6, 5, '#ff6a6a'); px(ctx, 8, 5, '#ff6a6a');
+}
+
+function drawWitherRose(ctx) {
+  // Тёмный цветок
+  rect(ctx, 7, 9, 2, 5, '#2a4a1a'); // стебель
+  // Лепестки
+  rect(ctx, 5, 4, 6, 2, '#2a2a3a');
+  rect(ctx, 4, 5, 8, 4, '#1a1a2a');
+  rect(ctx, 5, 7, 6, 2, '#3a3a4a');
+  // Центр
+  rect(ctx, 7, 6, 2, 2, '#6a3a6a');
+  // Шипы
+  px(ctx, 4, 4, '#1a1a2a'); px(ctx, 11, 4, '#1a1a2a');
+  px(ctx, 7, 3, '#1a1a2a');
+}
+
+function drawTurtleEgg(ctx) {
+  // Светлое яйцо с пятнами
+  rect(ctx, 5, 3, 6, 2, '#e0e0c8');
+  rect(ctx, 4, 5, 8, 7, '#d8d8c0');
+  rect(ctx, 5, 12, 6, 2, '#c0c0a0');
+  // Пятна
+  px(ctx, 6, 6, '#8a8a6a'); px(ctx, 9, 7, '#8a8a6a');
+  px(ctx, 7, 9, '#8a8a6a'); px(ctx, 10, 5, '#8a8a6a');
+  px(ctx, 5, 10, '#8a8a6a');
+  // Блик
+  rect(ctx, 6, 5, 2, 2, '#f8f8e8');
+}
+
+function drawSnifferEgg(ctx) {
+  // Большое красно-зелёное яйцо
+  rect(ctx, 4, 3, 8, 2, '#d04040');
+  rect(ctx, 3, 5, 10, 7, '#c03030');
+  rect(ctx, 4, 12, 8, 2, '#a02020');
+  // Зелёные пятна
+  rect(ctx, 5, 6, 3, 3, '#40a040');
+  rect(ctx, 9, 8, 3, 3, '#40a040');
+  rect(ctx, 6, 10, 2, 2, '#2a8a2a');
+  // Блик
+  rect(ctx, 5, 4, 2, 2, '#ff8080');
+}
+
+function drawLeather(ctx) {
+  // Коричневая кожа
+  rect(ctx, 3, 4, 10, 8, '#8a5a2a');
+  rect(ctx, 4, 3, 8, 2, '#a06a3a');
+  rect(ctx, 4, 11, 8, 2, '#6a4020');
+  // Швы
+  for (let i = 0; i < 4; i++) px(ctx, 5 + i * 2, 4, '#5a3a1a');
+  for (let i = 0; i < 4; i++) px(ctx, 5 + i * 2, 11, '#5a3a1a');
+  // Блик
+  rect(ctx, 5, 5, 2, 3, '#b07a4a');
+}
+
+function drawRabbitHide(ctx) {
+  // Светлая шкурка
+  rect(ctx, 4, 4, 8, 8, '#c8b89a');
+  rect(ctx, 5, 3, 6, 2, '#d8c8aa');
+  rect(ctx, 5, 11, 6, 2, '#a8987a');
+  // Пятна
+  px(ctx, 6, 6, '#8a7a5a'); px(ctx, 9, 7, '#8a7a5a');
+  px(ctx, 7, 9, '#8a7a5a');
+  // Блик
+  rect(ctx, 6, 5, 2, 2, '#f0e8d8');
+}
+
+function drawPhantomMembrane(ctx) {
+  // Полупрозрачная мембрана
+  rect(ctx, 3, 5, 10, 6, '#4a5a6a');
+  rect(ctx, 4, 4, 8, 2, '#6a7a8a');
+  rect(ctx, 4, 10, 8, 2, '#3a4a5a');
+  // Прожилки
+  rect(ctx, 5, 6, 6, 1, '#8a9aaa');
+  rect(ctx, 5, 8, 6, 1, '#8a9aaa');
+  // Блик
+  px(ctx, 6, 5, '#c0d0e0');
+}
+
+function drawMagmaCream(ctx) {
+  // Оранжевый сгусток
+  rect(ctx, 4, 5, 8, 7, '#e08020');
+  rect(ctx, 5, 4, 6, 2, '#f0a040');
+  rect(ctx, 6, 3, 4, 2, '#ffc060');
+  rect(ctx, 3, 7, 10, 4, '#d07010');
+  // Блик
+  rect(ctx, 5, 6, 2, 2, '#ffe0a0');
+  px(ctx, 9, 8, '#ffe0a0');
+  // Тень
+  rect(ctx, 5, 11, 6, 1, '#803a00');
+}
+
+function drawNetherStar(ctx) {
+  // Белая звезда
+  rect(ctx, 7, 2, 2, 12, '#f8f8f8');
+  rect(ctx, 2, 7, 12, 2, '#f8f8f8');
+  rect(ctx, 5, 5, 6, 6, '#e8e8e8');
+  // Лучи
+  px(ctx, 4, 4, '#c0c0c0'); px(ctx, 11, 4, '#c0c0c0');
+  px(ctx, 4, 11, '#c0c0c0'); px(ctx, 11, 11, '#c0c0c0');
+  // Блик
+  rect(ctx, 7, 6, 2, 2, '#ffffff');
+}
+
+/* ============================================================
+   ПОСТРОЕНИЕ СЕТКИ
+   ============================================================ */
+const gridEl = document.getElementById('rw-grid');
+
+ITEMS.forEach((item) => {
+  const slot = document.createElement('div');
+  slot.className = 'rw-slot';
+
+  const canvas = mk(item.draw);
+  slot.appendChild(canvas);
+
+  slot.addEventListener('mouseenter', (e) => showTooltip(item, e));
+  slot.addEventListener('mousemove', (e) => moveTooltip(e));
+  slot.addEventListener('mouseleave', hideTooltip);
+
+  gridEl.appendChild(slot);
+});
+
+/* ============================================================
+   ПОДСКАЗКА
+   ============================================================ */
+const tooltip = document.getElementById('tooltip');
+const ttName  = tooltip.querySelector('.tt-name');
+const ttPrice = tooltip.querySelector('.price-val');
+const ttId    = tooltip.querySelector('.tt-id');
+const ttComp  = tooltip.querySelector('.tt-comp');
+
+function showTooltip(item, e) {
+  ttName.textContent = item.name;
+  ttPrice.textContent = item.price;
+  ttId.textContent = item.id;
+  ttComp.textContent = '13 компонентов';
+  tooltip.classList.add('visible');
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const pad = 16;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  const w = tooltip.offsetWidth;
+  const h = tooltip.offsetHeight;
+  if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTooltip() {
+  tooltip.classList.remove('visible');
+}
+
+/* Закрытие подсказки при скролле */
+window.addEventListener('scroll', hideTooltip, true);
+</script>
 </body>
 </html>
