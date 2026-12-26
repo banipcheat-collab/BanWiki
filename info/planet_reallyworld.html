@@ -58,7 +58,7 @@
   }
   .rw-logo span { color: #fff2a8; }
 
-  /* ===== ОКНО: ОБЪЁМНОЕ ===== */
+  /* ===== ОКНО ===== */
   .rw-window {
     flex: 1 1 auto;
     min-height: 0;
@@ -131,18 +131,18 @@
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
+    flex-direction: column;
   }
 
-  .rw-sidebar {
-    flex: 0 0 160px;
-    background: linear-gradient(180deg, #20242d 0%, #171a21 100%);
-    border-right: 1px solid #2c313c;
-    box-shadow: inset -1px 0 0 rgba(255,255,255,0.03);
-    padding: 10px 8px;
+  /* ===== ГОРИЗОНТАЛЬНЫЕ ВКЛАДКИ ===== */
+  .rw-tabs {
+    flex: 0 0 auto;
     display: flex;
-    flex-direction: column;
     gap: 8px;
-    overflow-y: auto;
+    padding: 10px 12px;
+    background: linear-gradient(180deg, #20242d 0%, #171a21 100%);
+    border-bottom: 1px solid #2c313c;
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.03);
   }
 
   .rw-tab {
@@ -158,8 +158,8 @@
       inset 0 1px 0 rgba(255,255,255,0.08),
       0 2px 0 rgba(0,0,0,0.4),
       0 4px 10px rgba(0,0,0,0.35);
-    padding: 10px 12px;
-    text-align: left;
+    padding: 10px 18px;
+    text-align: center;
     cursor: pointer;
     transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
@@ -394,11 +394,10 @@
   #tooltip .tt-desc { color: #e8e0ff; font-size: 12px; margin: 6px 0; }
   #tooltip .tt-cmd { color: #4ad0ff; font-size: 12px; font-weight: 800; }
 
-  /* ===== ИНФО-ПАНЕЛЬ (как на скрине) ===== */
+  /* ===== ИНФО-ПАНЕЛЬ ===== */
   #tooltip .info-block { font-size: 12px; line-height: 1.55; }
   #tooltip .info-block .gold { color: #ffd84a; }
   #tooltip .info-block .purple { color: #d06aff; font-weight: 800; }
-  #tooltip .info-block .cyan { color: #4ad0ff; }
   #tooltip .bar {
     height: 10px; margin: 6px 0;
     border-radius: 3px;
@@ -413,12 +412,12 @@
   }
 
   @media (max-width: 600px) {
-    .rw-sidebar { flex: 0 0 110px; }
     .rw-grid { grid-template-columns: repeat(5, 46px); grid-template-rows: repeat(4, 46px); }
     .rw-slot { width: 46px; height: 46px; }
     .rw-slot img { width: 34px; height: 34px; }
     .calc-label { flex: 0 0 80px; font-size: 11px; }
     .calc-input { width: 80px; }
+    .rw-tab { padding: 8px 12px; font-size: 12px; }
   }
 </style>
 </head>
@@ -433,19 +432,22 @@
     <div class="rw-inner">
       <div class="rw-titlebar" id="rw-titlebar">Скупщик</div>
       <div class="rw-body">
-        <div class="rw-sidebar">
+
+        <!-- ГОРИЗОНТАЛЬНЫЕ ВКЛАДКИ: слева Скупщик, справа Шахтёр -->
+        <div class="rw-tabs">
           <button class="rw-tab active" data-tab="sellfish">Скупщик</button>
           <button class="rw-tab" data-tab="sellmine">Шахтёр</button>
         </div>
+
         <div class="rw-content">
 
           <!-- КНОПКИ ИНФЫ НАД СЕТКОЙ -->
           <div class="rw-topinfo">
-            <div class="info-btn" id="btn-info" title="Информация (/sellinfo)">
+            <div class="info-btn" id="btn-info" title="Информация">
               <img src="textures/bordure_indented_banner_pattern.png" alt="Информация"
                    onerror="this.onerror=null;this.src=makeInfoFallback();">
             </div>
-            <div class="info-btn" id="btn-quest" title="Квестовая цепочка (/quests)">
+            <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
               <img src="textures/paper.png" alt="Квесты"
                    onerror="this.onerror=null;this.src=makePaperFallback();">
             </div>
@@ -522,7 +524,7 @@
 
 <script>
 /* ============================================================
-   ДАННЫЕ: /sellfish (скупщик)
+   ДАННЫЕ: /sellfish
    ============================================================ */
 const FISH_ITEMS = [
   { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: 'textures/gunpowder.png' },
@@ -548,7 +550,7 @@ const FISH_ITEMS = [
 ];
 
 /* ============================================================
-   ДАННЫЕ: /sellmine (руда/камень)
+   ДАННЫЕ: /sellmine
    ============================================================ */
 const MINE_ITEMS = [
   { name: 'Камень',                         price: 10,   id: 'minecraft:stone',                    img: 'textures/stone.png' },
@@ -574,7 +576,7 @@ const MINE_ITEMS = [
 ];
 
 /* ============================================================
-   УРОВНИ ПРОФЕССИИ И ЛИМИТЫ
+   УРОВНИ ПРОФЕССИИ
    ============================================================ */
 const LEVELS = [
   { name: 'Новичок',   limit: 2000,  bonus: 0,  next: 6000  },
@@ -584,8 +586,33 @@ const LEVELS = [
   { name: 'Мастер',    limit: 25000, bonus: 8,  next: 60000 },
   { name: 'Легенда',   limit: 45000, bonus: 10, next: Infinity }
 ];
-
 let profession = { levelIdx: 0, sold: 0 };
+
+/* ============================================================
+   ЦВЕТА ДЛЯ FALLBACK-ИКОНОК (чтобы не было белых кубиков)
+   ============================================================ */
+const FALLBACK_COLORS = {
+  'minecraft:stone':                 ['#8a8a8a', '#6a6a6a'],
+  'minecraft:deepslate':             ['#4a4a52', '#2e2e36'],
+  'minecraft:raw_iron':              ['#c8a888', '#8a6a4a'],
+  'minecraft:obsidian':              ['#2a1e3a', '#151020'],
+  'minecraft:gold_ore':              ['#8a8a8a', '#d8b040'],
+  'minecraft:diorite':               ['#d8d8d8', '#a0a0a0'],
+  'minecraft:flint':                 ['#3a3a3a', '#1a1a1a'],
+  'minecraft:iron_ore':              ['#8a8a8a', '#c8a888'],
+  'minecraft:raw_gold':              ['#e0b040', '#a07020'],
+  'minecraft:deepslate_gold_ore':    ['#4a4a52', '#d8b040'],
+  'minecraft:granite':               ['#b08070', '#806050'],
+  'minecraft:coal':                  ['#2a2a2a', '#101010'],
+  'minecraft:deepslate_iron_ore':    ['#4a4a52', '#c8a888'],
+  'minecraft:gold_ingot':            ['#ffe060', '#d0a020'],
+  'minecraft:emerald_ore':           ['#8a8a8a', '#40d060'],
+  'minecraft:lapis_lazuli':          ['#4a6ae0', '#203090'],
+  'minecraft:coal_ore':              ['#8a8a8a', '#2a2a2a'],
+  'minecraft:lapis_ore':             ['#8a8a8a', '#4a6ae0'],
+  'minecraft:diamond':               ['#60e8e8', '#20a0b0'],
+  'minecraft:ancient_debris':        ['#5a3a2a', '#2a1a10']
+};
 
 /* ============================================================
    ПРОЦЕДУРНЫЕ ЗАГЛУШКИ
@@ -637,15 +664,36 @@ function makeSkullIcon() {
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(4, 11, 8, 1);
   return c.toDataURL();
 }
+
 function makeGenericIcon(item) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#8a8a8a'; ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = '#4a4a4a'; ctx.fillRect(2, 2, 12, 2);
-  ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 8px monospace';
-  ctx.textAlign = 'center'; ctx.fillText(item.name[0], 8, 11);
+
+  const colors = FALLBACK_COLORS[item.id] || ['#8a8a8a', '#4a4a4a'];
+  const [main, accent] = colors;
+
+  // Пиксельный «кубик»
+  ctx.fillStyle = main;
+  ctx.fillRect(2, 2, 12, 12);
+  ctx.fillStyle = accent;
+  ctx.fillRect(2, 2, 12, 2);
+  ctx.fillRect(2, 12, 12, 2);
+  ctx.fillRect(2, 2, 2, 12);
+  ctx.fillRect(12, 2, 2, 12);
+
+  // Блики
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(4, 4, 3, 1);
+  ctx.fillRect(4, 4, 1, 3);
+
+  // Тёмная грань
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(4, 12, 8, 1);
+  ctx.fillRect(12, 4, 1, 8);
+
   return c.toDataURL();
 }
+
 function makeInfoFallback() {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
@@ -732,7 +780,7 @@ function moveTooltip(e) {
 function hideTooltip() { tooltip.classList.remove('visible'); }
 
 /* ============================================================
-   ИНФО-ПАНЕЛЬ (кнопка "i")
+   ИНФО-ПАНЕЛЬ
    ============================================================ */
 const btnInfo = document.getElementById('btn-info');
 const btnQuest = document.getElementById('btn-quest');
@@ -789,13 +837,11 @@ btnQuest.addEventListener('mousemove', moveTooltip);
 btnQuest.addEventListener('mouseleave', hideTooltip);
 
 /* ============================================================
-   ВКЛАДКИ
+   ВКЛАДКИ (горизонтальные)
    ============================================================ */
 const tabs = document.querySelectorAll('.rw-tab');
-let currentType = 'fish';
 
 function switchTab(type) {
-  currentType = type;
   tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === 'sell' + type));
   gridFish.classList.toggle('hidden', type !== 'fish');
   gridMine.classList.toggle('hidden', type !== 'mine');
@@ -854,9 +900,7 @@ function getQty() {
   return q + s * STACK_SIZE + d * DCHEST_SIZE;
 }
 
-function getBonus() {
-  return LEVELS[profession.levelIdx].bonus;
-}
+function getBonus() { return LEVELS[profession.levelIdx].bonus; }
 
 function updateTotal() {
   if (!currentItem) return;
@@ -871,11 +915,10 @@ function updateTotal() {
 });
 
 /* ============================================================
-   ПРОДАЖА + ПРОКАЧКА ЛИМИТА
+   ПРОДАЖА
    ============================================================ */
 calcSell.addEventListener('click', () => {
   if (!currentItem) return;
-
   const qty = getQty();
   if (qty <= 0) return;
 
