@@ -28,7 +28,7 @@
     background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.82) 100%);
   }
 
-  /* ===== ЛОГОТИП В ЛЕВОМ ВЕРХНЕМ УГЛУ ===== */
+  /* ===== ЛОГОТИП ===== */
   .logo-stage {
     position: fixed;
     top: 14px;
@@ -52,15 +52,12 @@
   .logo-text {
     position: relative;
     z-index: 2;
-
     font-family: 'Russo One', sans-serif;
     font-size: 150px;
     line-height: 1;
     letter-spacing: -5px;
     font-weight: 900;
-
     color: #aaa;
-
     background: linear-gradient(
       180deg,
       #ffffff 0%,
@@ -72,11 +69,9 @@
       #bdbdbd 80%,
       #333333 100%
     );
-
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-
     filter:
       drop-shadow(0 1px 0 #fff)
       drop-shadow(0 3px 0 #777)
@@ -89,14 +84,11 @@
   .crown {
     position: absolute;
     z-index: 4;
-
     width: 205px;
     height: auto;
-
     top: -28px;
     left: 50%;
     transform: translateX(-50%);
-
     filter:
       drop-shadow(0 3px 1px #fff)
       drop-shadow(0 8px 4px #111)
@@ -120,7 +112,7 @@
     filter: blur(25px);
   }
 
-  /* ===== МОДАЛКА "В РАЗРАБОТКЕ" ===== */
+  /* ===== МОДАЛКА ===== */
   #info-modal {
     position: fixed;
     inset: 0;
@@ -141,7 +133,8 @@
   }
 
   .info-window {
-    width: min(520px, 92vw);
+    width: min(760px, 94vw);
+    height: min(560px, 86vh);
     background: linear-gradient(180deg, #1b1d22 0%, #0e1014 100%);
     border: 3px solid #5a5f6b;
     box-shadow:
@@ -149,21 +142,30 @@
       0 0 40px rgba(180, 190, 210, 0.12),
       0 20px 60px rgba(0, 0, 0, 0.8),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    padding: 28px 26px 24px;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
     transform: scale(0.9) translateY(16px);
     transition: transform .35s cubic-bezier(.16,1,.3,1);
+    overflow: hidden;
   }
   #info-modal.open .info-window {
     transform: scale(1) translateY(0);
   }
 
+  .info-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: linear-gradient(180deg, #2a2d34 0%, #1b1e24 100%);
+    border-bottom: 2px solid #3a3f4a;
+  }
+
   .info-title {
     font-family: 'Russo One', sans-serif;
-    font-size: clamp(20px, 3vw, 28px);
+    font-size: clamp(16px, 2vw, 20px);
     font-weight: 900;
     letter-spacing: .06em;
-    margin-bottom: 14px;
     background: linear-gradient(180deg, #ffffff 0%, #cfd4de 55%, #8a909c 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -171,39 +173,28 @@
     filter: drop-shadow(0 2px 0 #000);
   }
 
-  .info-text {
-    font-size: clamp(13px, 1.6vw, 15px);
-    line-height: 1.6;
-    color: rgba(200, 208, 222, 0.8);
-    margin-bottom: 24px;
-  }
-
   .info-close {
     border: 0;
     outline: 0;
     cursor: pointer;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 800;
-    letter-spacing: .16em;
-    padding: 12px 40px;
-    color: #121418;
-    background: linear-gradient(180deg, #e6ebf5, #9aa2b2 60%, #6a7280);
-    box-shadow:
-      0 0 20px rgba(200, 210, 230, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      0 8px 20px rgba(0, 0, 0, 0.5);
-    transition: transform .2s ease, box-shadow .25s ease;
+    width: 34px;
+    height: 34px;
+    color: #e6ebf5;
+    background: #3a3f4a;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.5);
+    transition: background .2s ease, transform .15s ease;
   }
-  .info-close:hover {
-    transform: translateY(-2px) scale(1.04);
-    box-shadow:
-      0 0 30px rgba(220, 230, 250, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 10px 26px rgba(0, 0, 0, 0.55);
-  }
-  .info-close:active {
-    transform: scale(0.97);
+  .info-close:hover { background: #5a6270; }
+  .info-close:active { transform: scale(0.94); }
+
+  .info-iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #0b0d11;
   }
 
   @media (max-width: 600px) {
@@ -260,9 +251,11 @@
 <!-- МОДАЛКА -->
 <div id="info-modal" role="dialog" aria-modal="true">
   <div class="info-window">
-    <div class="info-title">В разработке</div>
-    <div class="info-text">Информация об этой планете скоро появится. Следи за обновлениями!</div>
-    <button class="info-close" id="info-close">ПОНЯТНО</button>
+    <div class="info-header">
+      <div class="info-title" id="info-title">Информация</div>
+      <button class="info-close" id="info-close" title="Закрыть (Esc)">✕</button>
+    </div>
+    <iframe class="info-iframe" id="info-iframe" title="Информация"></iframe>
   </div>
 </div>
 
@@ -312,9 +305,9 @@ centerGlow.position.set(0, 0.2, 2);
 scene.add(centerGlow);
 
 /* ============================================================
-   ПРОЦЕДУРНАЯ ТЕКСТУРА ШАРА (светло-серый / каменный)
+   ПРОЦЕДУРНЫЕ ТЕКСТУРЫ ПЛАНЕТ
    ============================================================ */
-function makePlanetTexture(seed, baseCol, spotCol) {
+function makePlanetTexture(seed, baseCol, spotCol, iceCol) {
   const S = 256;
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -340,6 +333,21 @@ function makePlanetTexture(seed, baseCol, spotCol) {
   }
   x.globalAlpha = 1;
 
+  // Полярные шапки
+  if (iceCol) {
+    const gTop = x.createLinearGradient(0, 0, 0, 28);
+    gTop.addColorStop(0, iceCol);
+    gTop.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gTop;
+    x.fillRect(0, 0, S, 28);
+
+    const gBot = x.createLinearGradient(0, S, 0, S - 28);
+    gBot.addColorStop(0, iceCol);
+    gBot.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gBot;
+    x.fillRect(0, S - 28, S, 28);
+  }
+
   // Полосы
   for (let y = 0; y < S; y += 16) {
     x.fillStyle = 'rgba(0,0,0,0.06)';
@@ -354,7 +362,7 @@ function makePlanetTexture(seed, baseCol, spotCol) {
 }
 
 /* ============================================================
-   ТЕКСТУРА НАДПИСИ ReallyWorld (3D на шаре)
+   ТЕКСТУРА ReallyWorld
    ============================================================ */
 function makeReallyWorldTexture() {
   const W = 1024, H = 512;
@@ -362,7 +370,6 @@ function makeReallyWorldTexture() {
   c.width = W; c.height = H;
   const x = c.getContext('2d');
 
-  // Фон шара (тёмно-синий/чёрный)
   const bg = x.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#0a1220');
   bg.addColorStop(0.5, '#0e1a30');
@@ -370,29 +377,24 @@ function makeReallyWorldTexture() {
   x.fillStyle = bg;
   x.fillRect(0, 0, W, H);
 
-  // Лёгкая сетка/текстура
   for (let i = 0; i < 160; i++) {
     x.fillStyle = 'rgba(120,150,200,0.05)';
     x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 20, 1);
   }
 
-  // Надпись ReallyWorld по центру
   const cx = W / 2, cy = H / 2;
   x.font = '900 110px "Arial Black", "Trebuchet MS", sans-serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
 
-  // Тень
   x.fillStyle = 'rgba(0,0,0,0.9)';
   x.fillText('ReallyWorld', cx + 6, cy + 6);
 
-  // Обводка
   x.lineWidth = 14;
   x.lineJoin = 'round';
   x.strokeStyle = '#000000';
   x.strokeText('ReallyWorld', cx, cy);
 
-  // Градиент: белый -> жёлтый
   const g = x.createLinearGradient(0, cy - 60, 0, cy + 60);
   g.addColorStop(0, '#ffffff');
   g.addColorStop(0.5, '#fff2a8');
@@ -400,7 +402,6 @@ function makeReallyWorldTexture() {
   x.fillStyle = g;
   x.fillText('ReallyWorld', cx, cy);
 
-  // Второй слой (тонкий блик)
   x.lineWidth = 2;
   x.strokeStyle = 'rgba(255,255,255,0.8)';
   x.strokeText('ReallyWorld', cx, cy - 2);
@@ -413,13 +414,12 @@ function makeReallyWorldTexture() {
 }
 
 /* ============================================================
-   ПЛАНЕТЫ И КОЛЬЦО
+   КОЛЬЦО И ПЛАНЕТЫ
    ============================================================ */
 const RING_RADIUS = 4.2;
 const ringGroup = new THREE.Group();
 scene.add(ringGroup);
 
-// Кольцо (тонкий тор)
 const ringMat = new THREE.MeshStandardMaterial({
   color: 0x6a7280,
   roughness: 0.5,
@@ -431,52 +431,62 @@ const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 0.05, 12, 128),
 ring.rotation.x = Math.PI / 2;
 ringGroup.add(ring);
 
-// Лёгкое свечение кольца
-const ringGlowMat = new THREE.MeshBasicMaterial({
-  color: 0xbfc8dd, transparent: true, opacity: 0.18
-});
+const ringGlowMat = new THREE.MeshBasicMaterial({ color: 0xbfc8dd, transparent: true, opacity: 0.18 });
 const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 0.12, 8, 128), ringGlowMat);
 ringGlow.rotation.x = Math.PI / 2;
 ringGroup.add(ringGlow);
 
-// 4 планеты
 const planets = [];
 const planetRadius = 0.85;
-
-const rwTex = makeReallyWorldTexture();
 
 const planetConfigs = [
   {
     name: 'ReallyWorld',
     angle: 0,
-    tex: rwTex,
+    tex: makeReallyWorldTexture(),
+    color: 0xffffff,
     emissive: 0xffcc44,
-    emissiveIntensity: 0.4,
-    color: 0xffffff
+    emissiveIntensity: 0.45,
+    atmoColor: 0xffdd66,
+    atmoStrength: 0.9,
+    infoTitle: 'ReallyWorld',
+    infoUrl: './info/planet_reallyworld.html'
   },
   {
-    name: 'Planet2',
+    name: 'Ледяная',
     angle: Math.PI / 2,
-    tex: makePlanetTexture(101, '#2a2e36', '#4a505c'),
-    emissive: 0x000000,
-    emissiveIntensity: 0,
-    color: 0x8a909c
+    tex: makePlanetTexture(101, '#1e3a66', '#4f8fd0', 'rgba(220,240,255,0.85)'),
+    color: 0xffffff,
+    emissive: 0x2255aa,
+    emissiveIntensity: 0.35,
+    atmoColor: 0x66aaff,
+    atmoStrength: 0.85,
+    infoTitle: 'Ледяная планета',
+    infoUrl: './info/planet_ice.html'
   },
   {
-    name: 'Planet3',
+    name: 'Красная',
     angle: Math.PI,
-    tex: makePlanetTexture(202, '#2a2e36', '#4a505c'),
-    emissive: 0x000000,
-    emissiveIntensity: 0,
-    color: 0x8a909c
+    tex: makePlanetTexture(202, '#8a3020', '#d06040', 'rgba(255,180,140,0.7)'),
+    color: 0xffffff,
+    emissive: 0x551a08,
+    emissiveIntensity: 0.35,
+    atmoColor: 0xff7755,
+    atmoStrength: 0.75,
+    infoTitle: 'Красная планета',
+    infoUrl: './info/planet_red.html'
   },
   {
-    name: 'Planet4',
+    name: 'Тёмная',
     angle: Math.PI * 1.5,
-    tex: makePlanetTexture(303, '#2a2e36', '#4a505c'),
-    emissive: 0x000000,
-    emissiveIntensity: 0,
-    color: 0x8a909c
+    tex: makePlanetTexture(303, '#2a1e4a', '#7a5ac0', 'rgba(210,190,255,0.7)'),
+    color: 0xffffff,
+    emissive: 0x221144,
+    emissiveIntensity: 0.35,
+    atmoColor: 0xaa88ff,
+    atmoStrength: 0.85,
+    infoTitle: 'Тёмная планета',
+    infoUrl: './info/planet_void.html'
   }
 ];
 
@@ -497,11 +507,10 @@ planetConfigs.forEach((cfg, idx) => {
   mesh.receiveShadow = true;
   group.add(mesh);
 
-  // Атмосфера-свечение
   const atmoMat = new THREE.ShaderMaterial({
     uniforms: {
-      uColor: { value: new THREE.Color(idx === 0 ? 0xffdd66 : 0x8899bb) },
-      uStrength: { value: idx === 0 ? 0.9 : 0.5 }
+      uColor: { value: new THREE.Color(cfg.atmoColor) },
+      uStrength: { value: cfg.atmoStrength }
     },
     vertexShader: `
       varying vec3 vN;
@@ -525,12 +534,10 @@ planetConfigs.forEach((cfg, idx) => {
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(planetRadius * 1.18, 32, 24), atmoMat);
   group.add(atmo);
 
-  // Позиция на кольце
   const x = Math.cos(cfg.angle) * RING_RADIUS;
   const z = Math.sin(cfg.angle) * RING_RADIUS;
   group.position.set(x, 0, z);
 
-  // Хитбокс (невидимый шар чуть больше)
   const hitGeo = new THREE.SphereGeometry(planetRadius * 1.25, 12, 10);
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const hitbox = new THREE.Mesh(hitGeo, hitMat);
@@ -541,18 +548,20 @@ planetConfigs.forEach((cfg, idx) => {
   planets.push({
     idx,
     name: cfg.name,
+    infoTitle: cfg.infoTitle,
+    infoUrl: cfg.infoUrl,
     group,
     mesh,
     hitbox,
     atmo,
     basePos: new THREE.Vector3(x, 0, z),
     hoverAmt: 0,
-    hovered: false
+    baseEmissive: cfg.emissiveIntensity
   });
 });
 
 /* ============================================================
-   ВЗАИМОДЕЙСТВИЕ: ВРАЩЕНИЕ КОЛЬЦА + НАВЕДЕНИЕ + КЛИК
+   ВЗАИМОДЕЙСТВИЕ
    ============================================================ */
 let dragging = false;
 let lastX = 0;
@@ -563,18 +572,22 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2(-10, -10);
 let hoveredPlanet = null;
 
-// Модалка
 const modal = document.getElementById('info-modal');
+const modalTitle = document.getElementById('info-title');
+const modalIframe = document.getElementById('info-iframe');
 const modalClose = document.getElementById('info-close');
 let modalOpen = false;
 
-function openModal() {
+function openModal(planet) {
   modalOpen = true;
+  modalTitle.textContent = planet.infoTitle;
+  modalIframe.src = planet.infoUrl;
   modal.classList.add('open');
 }
 function closeModal() {
   modalOpen = false;
   modal.classList.remove('open');
+  modalIframe.src = 'about:blank';
 }
 modalClose.addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
@@ -584,7 +597,6 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && modalOpen) closeModal();
 });
 
-// Указатель
 canvas.addEventListener('pointerdown', (e) => {
   if (modalOpen) return;
   dragging = true;
@@ -594,7 +606,6 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (modalOpen) return;
 
-  // Обновляем NDC для наведения
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
@@ -610,12 +621,14 @@ canvas.addEventListener('pointerup', (e) => {
   try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
 
   if (wasClick && !modalOpen) {
-    // Проверка клика по планете
     raycaster.setFromCamera(pointer, camera);
     const hitboxes = planets.map(p => p.hitbox);
     const hits = raycaster.intersectObjects(hitboxes, false);
     if (hits.length > 0) {
-      openModal();
+      const hitObj = hits[0].object;
+      for (const p of planets) {
+        if (p.hitbox === hitObj) { openModal(p); break; }
+      }
     }
   }
 });
@@ -653,11 +666,9 @@ function animate(now) {
   lastTime = t;
   elapsed += dt;
 
-  // Плавное вращение кольца
   ringAngle += (targetRingAngle - ringAngle) * Math.min(1, dt * 8);
   ringGroup.rotation.y = ringAngle;
 
-  // Наведение на планету
   hoveredPlanet = null;
   if (!modalOpen) {
     raycaster.setFromCamera(pointer, camera);
@@ -671,32 +682,21 @@ function animate(now) {
     }
   }
 
-  // Обновляем планеты (парение, наведение, вращение)
   for (const p of planets) {
     const isHovered = (hoveredPlanet === p);
     p.hoverAmt += ((isHovered ? 1 : 0) - p.hoverAmt) * Math.min(1, dt * 10);
 
-    // Планета чуть приподнимается и увеличивается при наведении
     const lift = p.hoverAmt * 0.5;
     const scale = 1 + p.hoverAmt * 0.18;
 
-    // Позиция в локальных координатах кольца + подъём по Y
     p.group.position.copy(p.basePos);
     p.group.position.y = lift + Math.sin(elapsed * 1.3 + p.idx) * 0.06;
     p.group.scale.setScalar(scale);
 
-    // Вращение шара
     p.mesh.rotation.y += dt * (0.35 + p.idx * 0.1);
-
-    // Свечение при наведении
-    if (p.idx === 0) {
-      p.mesh.material.emissiveIntensity = 0.4 + p.hoverAmt * 0.6;
-    } else {
-      p.mesh.material.emissiveIntensity = p.hoverAmt * 0.35;
-    }
+    p.mesh.material.emissiveIntensity = p.baseEmissive + p.hoverAmt * 0.5;
   }
 
-  // Частицы
   const arr = particles.geometry.attributes.position.array;
   for (let i = 0; i < arr.length; i += 3) {
     arr[i + 1] += dt * 0.15;
@@ -704,12 +704,10 @@ function animate(now) {
   }
   particles.geometry.attributes.position.needsUpdate = true;
 
-  // Лёгкое покачивание камеры
   camera.position.x = Math.sin(elapsed * 0.25) * 0.25;
   camera.position.y = 0.2 + Math.sin(elapsed * 0.35) * 0.1;
   camera.lookAt(0, 0.2, 0);
 
-  // Курсор
   canvas.style.cursor = hoveredPlanet ? 'pointer' : (dragging ? 'grabbing' : 'grab');
 
   renderer.render(scene, camera);
