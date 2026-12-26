@@ -134,7 +134,7 @@
     flex-direction: row;
   }
 
-  /* ===== ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ С ВКЛАДКАМИ ===== */
+  /* ===== ЛЕВАЯ ПАНЕЛЬ (одна вкладка "Скупщик") ===== */
   .rw-sidebar {
     flex: 0 0 170px;
     background: linear-gradient(180deg, #20242d 0%, #171a21 100%);
@@ -165,10 +165,6 @@
     cursor: pointer;
     transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
   }
-  .rw-tab:hover {
-    background: linear-gradient(180deg, #3a4150 0%, #2a303b 100%);
-    transform: translateY(-1px);
-  }
   .rw-tab.active {
     background: linear-gradient(180deg, #ffd27a 0%, #f09a2a 55%, #c9741a 100%);
     border-color: #6a3a05;
@@ -195,13 +191,59 @@
       linear-gradient(180deg, #1b1f27 0%, #151820 100%);
   }
 
-  /* ===== КНОПКИ-ИНФА НАД СЕТКОЙ ===== */
-  .rw-topinfo {
+  /* ===== ВЕРХНИЙ РЯД: слева /sellfish, справа /sellmine, между ними i и paper ===== */
+  .rw-topbar {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rw-topbar .center-info {
     display: flex;
     gap: 10px;
     align-items: center;
     justify-content: center;
   }
+  .side-mode {
+    width: 46px; height: 46px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #343b49 0%, #232833 100%);
+    border: 1px solid #0d1015;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.10),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      0 2px 6px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .side-mode:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #404859 0%, #2e3440 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.14),
+      inset 0 -2px 0 rgba(0,0,0,0.55),
+      0 0 0 1px rgba(255,210,122,0.45),
+      0 6px 14px rgba(0,0,0,0.6),
+      0 0 18px rgba(255,190,90,0.25);
+  }
+  .side-mode.active {
+    background: linear-gradient(180deg, #ffd27a 0%, #f09a2a 55%, #c9741a 100%);
+    border-color: #6a3a05;
+    box-shadow:
+      inset 0 1px 0 #fff8dc,
+      inset 0 -2px 0 rgba(120,60,0,0.5),
+      0 0 0 1px rgba(255,220,150,0.35),
+      0 4px 14px rgba(255,160,40,0.35);
+  }
+  .side-mode img {
+    width: 30px; height: 30px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
+  }
+
   .info-btn {
     position: relative;
     width: 42px; height: 42px;
@@ -434,23 +476,34 @@
       <div class="rw-titlebar" id="rw-titlebar">Скупщик</div>
       <div class="rw-body">
 
-        <!-- ЛЕВАЯ ПАНЕЛЬ ВКЛАДОК -->
+        <!-- ОДНА ВКЛАДКА СЛЕВА -->
         <div class="rw-sidebar">
-          <button class="rw-tab active" data-tab="sellfish">Скупщик</button>
-          <button class="rw-tab" data-tab="sellmine">Шахтёр</button>
+          <button class="rw-tab active">Скупщик</button>
         </div>
 
         <div class="rw-content">
 
-          <!-- КНОПКИ ИНФЫ НАД СЕТКОЙ -->
-          <div class="rw-topinfo">
-            <div class="info-btn" id="btn-info" title="Информация">
-              <img src="../textures/bordure_indented_banner_pattern.png" alt="Информация"
-                   onerror="this.onerror=null;this.src=makeInfoFallback();">
+          <!-- ВЕРХНИЙ РЯД: слева /sellfish, по центру i и paper, справа /sellmine -->
+          <div class="rw-topbar">
+            <div class="side-mode active" id="btn-fish" title="/sellfish">
+              <img src="textures/gunpowder.png" alt="/sellfish"
+                   onerror="this.onerror=null;this.src=makeFallbackIcon({id:'minecraft:gunpowder'});">
             </div>
-            <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
-              <img src="../textures/paper.png" alt="Квесты"
-                   onerror="this.onerror=null;this.src=makePaperFallback();">
+
+            <div class="center-info">
+              <div class="info-btn" id="btn-info" title="Информация">
+                <img src="textures/bordure_indented_banner_pattern.png" alt="Информация"
+                     onerror="this.onerror=null;this.src=makeInfoFallback();">
+              </div>
+              <div class="info-btn" id="btn-quest" title="Квестовая цепочка">
+                <img src="textures/paper.png" alt="Квесты"
+                     onerror="this.onerror=null;this.src=makePaperFallback();">
+              </div>
+            </div>
+
+            <div class="side-mode" id="btn-mine" title="/sellmine">
+              <img src="textures/diamond.png" alt="/sellmine"
+                   onerror="this.onerror=null;this.src=makeFallbackIcon({id:'minecraft:diamond'});">
             </div>
           </div>
 
@@ -528,52 +581,52 @@
    ДАННЫЕ: /sellfish
    ============================================================ */
 const FISH_ITEMS = [
-  { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: '../textures/gunpowder.png' },
-  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac',      img: '../textures/glow_ink_sac.png' },
-  { name: 'Иглобрюх',                 price: 60,  id: 'minecraft:pufferfish',            img: '../textures/pufferfish.png' },
-  { name: 'Кристалл Энда',            price: 75,  id: 'minecraft:end_crystal',           img: '../textures/end_crystal.png' },
-  { name: 'Панцирь шалкера',          price: 120, id: 'minecraft:shulker_shell',         img: '../textures/shulker_shell.png' },
-  { name: 'Гнилая плоть',             price: 35,  id: 'minecraft:rotten_flesh',          img: '../textures/rotten_flesh.png' },
-  { name: 'Сгусток смолы',            price: 50,  id: 'minecraft:resin_clump',           img: '../textures/resin_clump.png' },
-  { name: 'Око Эндера',               price: 60,  id: 'minecraft:ender_eye',             img: '../textures/ender_eye.png' },
-  { name: 'Вихревой стержень',        price: 80,  id: 'minecraft:breeze_rod',            img: '../textures/breeze_rod.png' },
-  { name: 'Череп визер-скелета',      price: 135, id: 'minecraft:wither_skeleton_skull', img: '../textures/wither_skeleton_skull.png' },
-  { name: 'Кость',                    price: 40,  id: 'minecraft:bone',                  img: '../textures/bone.png' },
-  { name: 'Паучий глаз',              price: 55,  id: 'minecraft:spider_eye',            img: '../textures/spider_eye.png' },
-  { name: 'Визерская роза',           price: 65,  id: 'minecraft:wither_rose',           img: '../textures/wither_rose.png' },
-  { name: 'Черепашье яйцо',           price: 80,  id: 'minecraft:turtle_egg',            img: '../textures/turtle_egg.png' },
-  { name: 'Яйцо нюхача',              price: 350, id: 'minecraft:sniffer_egg',           img: '../textures/sniffer_egg.png' },
-  { name: 'Кожа',                     price: 45,  id: 'minecraft:leather',               img: '../textures/leather.png' },
-  { name: 'Кроличья шкурка',          price: 55,  id: 'minecraft:rabbit_hide',           img: '../textures/rabbit_hide.png' },
-  { name: 'Мембрана фантома',         price: 65,  id: 'minecraft:phantom_membrane',      img: '../textures/phantom_membrane.png' },
-  { name: 'Сгусток магмы',            price: 90,  id: 'minecraft:magma_cream',           img: '../textures/magma_cream.png' },
-  { name: 'Звезда Незера',            price: 500, id: 'minecraft:nether_star',           img: '../textures/nether_star.png' }
+  { name: 'Порох',                    price: 35,  id: 'minecraft:gunpowder',            img: 'textures/gunpowder.png' },
+  { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac',      img: 'textures/glow_ink_sac.png' },
+  { name: 'Иглобрюх',                 price: 60,  id: 'minecraft:pufferfish',            img: 'textures/pufferfish.png' },
+  { name: 'Кристалл Энда',            price: 75,  id: 'minecraft:end_crystal',           img: 'textures/end_crystal.png' },
+  { name: 'Панцирь шалкера',          price: 120, id: 'minecraft:shulker_shell',         img: 'textures/shulker_shell.png' },
+  { name: 'Гнилая плоть',             price: 35,  id: 'minecraft:rotten_flesh',          img: 'textures/rotten_flesh.png' },
+  { name: 'Сгусток смолы',            price: 50,  id: 'minecraft:resin_clump',           img: 'textures/resin_clump.png' },
+  { name: 'Око Эндера',               price: 60,  id: 'minecraft:ender_eye',             img: 'textures/ender_eye.png' },
+  { name: 'Вихревой стержень',        price: 80,  id: 'minecraft:breeze_rod',            img: 'textures/breeze_rod.png' },
+  { name: 'Череп визер-скелета',      price: 135, id: 'minecraft:wither_skeleton_skull', img: 'textures/wither_skeleton_skull.png' },
+  { name: 'Кость',                    price: 40,  id: 'minecraft:bone',                  img: 'textures/bone.png' },
+  { name: 'Паучий глаз',              price: 55,  id: 'minecraft:spider_eye',            img: 'textures/spider_eye.png' },
+  { name: 'Визерская роза',           price: 65,  id: 'minecraft:wither_rose',           img: 'textures/wither_rose.png' },
+  { name: 'Черепашье яйцо',           price: 80,  id: 'minecraft:turtle_egg',            img: 'textures/turtle_egg.png' },
+  { name: 'Яйцо нюхача',              price: 350, id: 'minecraft:sniffer_egg',           img: 'textures/sniffer_egg.png' },
+  { name: 'Кожа',                     price: 45,  id: 'minecraft:leather',               img: 'textures/leather.png' },
+  { name: 'Кроличья шкурка',          price: 55,  id: 'minecraft:rabbit_hide',           img: 'textures/rabbit_hide.png' },
+  { name: 'Мембрана фантома',         price: 65,  id: 'minecraft:phantom_membrane',      img: 'textures/phantom_membrane.png' },
+  { name: 'Сгусток магмы',            price: 90,  id: 'minecraft:magma_cream',           img: 'textures/magma_cream.png' },
+  { name: 'Звезда Незера',            price: 500, id: 'minecraft:nether_star',           img: 'textures/nether_star.png' }
 ];
 
 /* ============================================================
    ДАННЫЕ: /sellmine
    ============================================================ */
 const MINE_ITEMS = [
-  { name: 'Камень',                         price: 10,   id: 'minecraft:stone',                    img: '../textures/stone.png' },
-  { name: 'Глубинный сланец',               price: 30,   id: 'minecraft:deepslate',                img: '../textures/deepslate.png' },
-  { name: 'Рудное железо',                  price: 135,  id: 'minecraft:raw_iron',                 img: '../textures/raw_iron.png' },
-  { name: 'Обсидиан',                       price: 250,  id: 'minecraft:obsidian',                 img: '../textures/obsidian.png' },
-  { name: 'Золотая руда',                   price: 320,  id: 'minecraft:gold_ore',                 img: '../textures/gold_ore.png' },
-  { name: 'Диорит',                         price: 25,   id: 'minecraft:diorite',                  img: '../textures/diorite.png' },
-  { name: 'Кремень',                        price: 60,   id: 'minecraft:flint',                    img: '../textures/flint.png' },
-  { name: 'Железная руда',                  price: 150,  id: 'minecraft:iron_ore',                 img: '../textures/iron_ore.png' },
-  { name: 'Рудное золото',                  price: 250,  id: 'minecraft:raw_gold',                 img: '../textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда',  price: 320,  id: 'minecraft:deepslate_gold_ore',       img: '../textures/deepslate_gold_ore.png' },
-  { name: 'Гранит',                         price: 25,   id: 'minecraft:granite',                  img: '../textures/granite.png' },
-  { name: 'Уголь',                          price: 80,   id: 'minecraft:coal',                     img: '../textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150,  id: 'minecraft:deepslate_iron_ore',       img: '../textures/deepslate_iron_ore.png' },
-  { name: 'Золотой слиток',                 price: 270,  id: 'minecraft:gold_ingot',               img: '../textures/gold_ingot.png' },
-  { name: 'Изумрудная руда',                price: 400,  id: 'minecraft:emerald_ore',              img: '../textures/emerald_ore.png' },
-  { name: 'Лазурит',                        price: 25,   id: 'minecraft:lapis_lazuli',             img: '../textures/lapis_lazuli.png' },
-  { name: 'Угольная руда',                  price: 120,  id: 'minecraft:coal_ore',                 img: '../textures/coal_ore.png' },
-  { name: 'Лазуритовая руда',               price: 150,  id: 'minecraft:lapis_ore',                img: '../textures/lapis_ore.png' },
-  { name: 'Алмаз',                          price: 300,  id: 'minecraft:diamond',                  img: '../textures/diamond.png' },
-  { name: 'Древние обломки',                price: 3500, id: 'minecraft:ancient_debris',           img: '../textures/ancient_debris.png' }
+  { name: 'Камень',                         price: 10,   id: 'minecraft:stone',                    img: 'textures/stone.png' },
+  { name: 'Глубинный сланец',               price: 30,   id: 'minecraft:deepslate',                img: 'textures/deepslate.png' },
+  { name: 'Рудное железо',                  price: 135,  id: 'minecraft:raw_iron',                 img: 'textures/raw_iron.png' },
+  { name: 'Обсидиан',                       price: 250,  id: 'minecraft:obsidian',                 img: 'textures/obsidian.png' },
+  { name: 'Золотая руда',                   price: 320,  id: 'minecraft:gold_ore',                 img: 'textures/gold_ore.png' },
+  { name: 'Диорит',                         price: 25,   id: 'minecraft:diorite',                  img: 'textures/diorite.png' },
+  { name: 'Кремень',                        price: 60,   id: 'minecraft:flint',                    img: 'textures/flint.png' },
+  { name: 'Железная руда',                  price: 150,  id: 'minecraft:iron_ore',                 img: 'textures/iron_ore.png' },
+  { name: 'Рудное золото',                  price: 250,  id: 'minecraft:raw_gold',                 img: 'textures/raw_gold.png' },
+  { name: 'Губинносланцевая золотая руда',  price: 320,  id: 'minecraft:deepslate_gold_ore',       img: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит',                         price: 25,   id: 'minecraft:granite',                  img: 'textures/granite.png' },
+  { name: 'Уголь',                          price: 80,   id: 'minecraft:coal',                     img: 'textures/coal.png' },
+  { name: 'Губинносланцевая железная руда', price: 150,  id: 'minecraft:deepslate_iron_ore',       img: 'textures/deepslate_iron_ore.png' },
+  { name: 'Золотой слиток',                 price: 270,  id: 'minecraft:gold_ingot',               img: 'textures/gold_ingot.png' },
+  { name: 'Изумрудная руда',                price: 400,  id: 'minecraft:emerald_ore',              img: 'textures/emerald_ore.png' },
+  { name: 'Лазурит',                        price: 25,   id: 'minecraft:lapis_lazuli',             img: 'textures/lapis_lazuli.png' },
+  { name: 'Угольная руда',                  price: 120,  id: 'minecraft:coal_ore',                 img: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда',               price: 150,  id: 'minecraft:lapis_ore',                img: 'textures/lapis_ore.png' },
+  { name: 'Алмаз',                          price: 300,  id: 'minecraft:diamond',                  img: 'textures/diamond.png' },
+  { name: 'Древние обломки',                price: 3500, id: 'minecraft:ancient_debris',           img: 'textures/ancient_debris.png' }
 ];
 
 /* ============================================================
@@ -823,12 +876,14 @@ btnQuest.addEventListener('mousemove', moveTooltip);
 btnQuest.addEventListener('mouseleave', hideTooltip);
 
 /* ============================================================
-   ВКЛАДКИ
+   ПЕРЕКЛЮЧЕНИЕ /sellfish <-> /sellmine (два квадрата по краям)
    ============================================================ */
-const tabs = document.querySelectorAll('.rw-tab');
+const btnFish = document.getElementById('btn-fish');
+const btnMine = document.getElementById('btn-mine');
 
-function switchTab(type) {
-  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === 'sell' + type));
+function switchMode(type) {
+  btnFish.classList.toggle('active', type === 'fish');
+  btnMine.classList.toggle('active', type === 'mine');
   gridFish.classList.toggle('hidden', type !== 'fish');
   gridMine.classList.toggle('hidden', type !== 'mine');
   titlebar.textContent = type === 'fish' ? 'Скупщик' : 'Шахтёр';
@@ -836,9 +891,8 @@ function switchTab(type) {
   hideTooltip();
 }
 
-tabs.forEach(t => {
-  t.addEventListener('click', () => switchTab(t.dataset.tab === 'sellmine' ? 'mine' : 'fish'));
-});
+btnFish.addEventListener('click', () => switchMode('fish'));
+btnMine.addEventListener('click', () => switchMode('mine'));
 
 /* ============================================================
    КАЛЬКУЛЯТОР
