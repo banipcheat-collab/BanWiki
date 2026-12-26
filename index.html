@@ -20,7 +20,7 @@
   }
   #vignette {
     position: fixed; inset: 0; z-index: 2; pointer-events: none;
-    background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.75) 100%);
+    background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%);
   }
   #loader {
     position: fixed; inset: 0; z-index: 5;
@@ -62,11 +62,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050506, 0.028);
+scene.fog = new THREE.FogExp2(0x050506, 0.03);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-camera.position.set(0, 1.5, 16);
-camera.lookAt(0, 1.2, 0);
+camera.position.set(0, 1.2, 14);
+camera.lookAt(0, 1.0, 0);
 
 /* ============================================================
    СВЕТ
@@ -93,7 +93,7 @@ const bottomLight = new THREE.PointLight(0x667799, 2.2, 30, 2);
 bottomLight.position.set(0, -2, 4);
 scene.add(bottomLight);
 
-const centerGlow = new THREE.PointLight(0xffffff, 1.2, 18, 2);
+const centerGlow = new THREE.PointLight(0xffffff, 1.0, 18, 2);
 centerGlow.position.set(0, 2.5, 4);
 scene.add(centerGlow);
 
@@ -159,96 +159,30 @@ const stoneMat = new THREE.MeshStandardMaterial({
    ПИКСЕЛЬНЫЕ БУКВЫ (5×7) ДЛЯ BanWiki
    ============================================================ */
 const LETTERS = {
-  'B': [
-    '11110',
-    '10001',
-    '10001',
-    '11110',
-    '10001',
-    '10001',
-    '11110'
-  ],
-  'a': [
-    '00000',
-    '00000',
-    '01110',
-    '00001',
-    '01111',
-    '10001',
-    '01111'
-  ],
-  'n': [
-    '00000',
-    '00000',
-    '11110',
-    '10001',
-    '10001',
-    '10001',
-    '10001'
-  ],
-  'W': [
-    '10001',
-    '10001',
-    '10001',
-    '10101',
-    '10101',
-    '11011',
-    '10001'
-  ],
-  'i': [
-    '00100',
-    '00000',
-    '00100',
-    '00100',
-    '00100',
-    '00100',
-    '00100'
-  ],
-  'k': [
-    '10000',
-    '10000',
-    '10010',
-    '10100',
-    '11000',
-    '10100',
-    '10010'
-  ]
+  'B': ['11110','10001','10001','11110','10001','10001','11110'],
+  'a': ['00000','00000','01110','00001','01111','10001','01111'],
+  'n': ['00000','00000','11110','10001','10001','10001','10001'],
+  'W': ['10001','10001','10001','10101','10101','11011','10001'],
+  'i': ['00100','00000','00100','00100','00100','00100','00100'],
+  'k': ['10000','10000','10010','10100','11000','10100','10010']
 };
 
 function buildPixelText(text, pixelSize, depth) {
   const group = new THREE.Group();
-
-  // Считаем ширину в пикселях
   let totalW = 0;
-  const letterWidths = [];
-  for (const ch of text) {
-    const pat = LETTERS[ch];
-    const w = pat[0].length;
-    letterWidths.push(w);
-    totalW += w + 1; // +1 пробел между буквами
-  }
+  for (const ch of text) totalW += LETTERS[ch][0].length + 1;
   totalW -= 1;
 
   let cursorX = -totalW / 2;
-
   for (let li = 0; li < text.length; li++) {
     const ch = text[li];
     const pat = LETTERS[ch];
-    const w = pat[0].length;
-    const h = pat.length;
-
+    const w = pat[0].length, h = pat.length;
     for (let py = 0; py < h; py++) {
       for (let px = 0; px < w; px++) {
         if (pat[py][px] === '1') {
-          const cube = new THREE.Mesh(
-            new THREE.BoxGeometry(pixelSize, pixelSize, depth),
-            stoneMat
-          );
-          cube.position.set(
-            (cursorX + px) * pixelSize,
-            ((h - 1 - py) - h / 2) * pixelSize,
-            0
-          );
+          const cube = new THREE.Mesh(new THREE.BoxGeometry(pixelSize, pixelSize, depth), stoneMat);
+          cube.position.set((cursorX + px) * pixelSize, ((h - 1 - py) - h / 2) * pixelSize, 0);
           cube.castShadow = true;
           cube.receiveShadow = true;
           group.add(cube);
@@ -257,111 +191,88 @@ function buildPixelText(text, pixelSize, depth) {
     }
     cursorX += w + 1;
   }
-
   return group;
 }
 
 /* ============================================================
-   СОЗДАНИЕ НАДПИСИ
+   НАДПИСЬ В ЛЕВОМ ВЕРХНЕМ УГЛУ
    ============================================================ */
-const pixelSize = 0.22;
-const logo = buildPixelText('BanWiki', pixelSize, 0.5);
-logo.position.set(0, 0.9, 0);
+const pixelSize = 0.16;
+const logo = buildPixelText('BanWiki', pixelSize, 0.38);
+
+// Позиция: левый верхний угол, привязана к камере (чтобы не уезжала при движении)
+// Но камера почти статична, поэтому ставим в мировые координаты так, чтобы
+// надпись была в верхнем левом углу.
+logo.position.set(-6.4, 3.5, -4.5);
+logo.rotation.set(0.08, 0.35, 0.02);
 scene.add(logo);
 
-// Тёмная подложка сзади (обводка)
-const logoBack = buildPixelText('BanWiki', pixelSize, 0.4);
-logoBack.position.set(0, 0.9, -0.32);
+// Тёмная подложка-обводка
+const logoBack = buildPixelText('BanWiki', pixelSize, 0.30);
+logoBack.position.copy(logo.position);
+logoBack.position.z -= 0.14;
+logoBack.position.x -= 0.04;
+logoBack.position.y -= 0.04;
+logoBack.rotation.copy(logo.rotation);
 logoBack.traverse(o => {
-  if (o.isMesh) {
-    o.material = new THREE.MeshBasicMaterial({ color: 0x050506 });
-  }
+  if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
 });
 scene.add(logoBack);
 
 /* ============================================================
-   КОРОНА
+   КОРОНА НАД НАДПИСЬЮ
    ============================================================ */
 function buildCrown() {
   const g = new THREE.Group();
 
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.0, 1.1, 0.35, 8, 1, true),
-    stoneMat
-  );
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 0.24, 8, 1, true), stoneMat);
   base.castShadow = true;
   g.add(base);
 
   const teeth = 8;
   for (let i = 0; i < teeth; i++) {
     const a = (i / teeth) * Math.PI * 2;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.26), stoneMat);
-    tooth.position.set(Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.95);
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.17), stoneMat);
+    tooth.position.set(Math.cos(a) * 0.62, 0.30, Math.sin(a) * 0.62);
     tooth.rotation.y = -a;
     tooth.castShadow = true;
     g.add(tooth);
 
     const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 8, 6),
+      new THREE.SphereGeometry(0.085, 8, 6),
       new THREE.MeshStandardMaterial({ color: 0xd6dbe6, roughness: 0.4, metalness: 0.5 })
     );
-    ball.position.set(Math.cos(a) * 0.95, 0.78, Math.sin(a) * 0.95);
+    ball.position.set(Math.cos(a) * 0.62, 0.52, Math.sin(a) * 0.62);
     ball.castShadow = true;
     g.add(ball);
   }
 
-  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.85, 0.34), stoneMat);
-  centerTooth.position.set(0, 0.6, 0);
+  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.22), stoneMat);
+  centerTooth.position.set(0, 0.40, 0);
   centerTooth.castShadow = true;
   g.add(centerTooth);
 
   const centerBall = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.SphereGeometry(0.105, 10, 8),
     new THREE.MeshStandardMaterial({ color: 0xe4e9f2, roughness: 0.35, metalness: 0.55 })
   );
-  centerBall.position.set(0, 1.08, 0);
+  centerBall.position.set(0, 0.72, 0);
   centerBall.castShadow = true;
   g.add(centerBall);
 
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.08, 8, 24), stoneMat);
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.055, 8, 24), stoneMat);
   inner.rotation.x = Math.PI / 2;
-  inner.position.y = 0.18;
+  inner.position.y = 0.12;
   g.add(inner);
 
-  g.position.set(0, 3.35, 0);
+  // Ставим над надписью
+  g.position.set(-6.4, 5.0, -4.6);
   g.rotation.y = Math.PI / 8;
+  g.rotation.z = 0.02;
   scene.add(g);
   return g;
 }
 const crown = buildCrown();
-
-/* ============================================================
-   ПАРЯЩИЕ КУБЫ
-   ============================================================ */
-const blocks = [];
-for (let i = 0; i < 26; i++) {
-  const size = 0.25 + Math.random() * 0.9;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), stoneMat.clone());
-  m.material.color = new THREE.Color().setHSL(0.6, 0.05, 0.35 + Math.random() * 0.25);
-
-  const angle = Math.random() * Math.PI * 2;
-  const radius = 5 + Math.random() * 9;
-  const height = -2 + Math.random() * 9;
-  m.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius - 3);
-  m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  scene.add(m);
-
-  blocks.push({
-    mesh: m,
-    speed: 0.15 + Math.random() * 0.25,
-    phase: Math.random() * Math.PI * 2,
-    baseY: height,
-    amp: 0.15 + Math.random() * 0.3,
-    rotSpeed: (Math.random() - 0.5) * 0.4
-  });
-}
 
 /* ============================================================
    ПОЛ
@@ -372,19 +283,6 @@ floor.rotation.x = -Math.PI / 2;
 floor.position.y = -2.2;
 floor.receiveShadow = true;
 scene.add(floor);
-
-const tileMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x6a707c, roughness: 0.8, metalness: 0.2 });
-for (let i = 0; i < 40; i++) {
-  const s = 0.5 + Math.random() * 1.4;
-  const tile = new THREE.Mesh(new THREE.BoxGeometry(s, 0.3, s), tileMat);
-  const a = Math.random() * Math.PI * 2;
-  const r = 3 + Math.random() * 16;
-  tile.position.set(Math.cos(a) * r, -2.05, Math.sin(a) * r - 2);
-  tile.rotation.y = Math.random() * Math.PI;
-  tile.receiveShadow = true;
-  tile.castShadow = true;
-  scene.add(tile);
-}
 
 /* ============================================================
    ЧАСТИЦЫ
@@ -428,14 +326,8 @@ function animate(now) {
   elapsed += dt;
 
   if (crown) {
-    crown.position.y = 3.35 + Math.sin(elapsed * 1.1) * 0.08;
-    crown.rotation.y = Math.PI / 8 + Math.sin(elapsed * 0.4) * 0.12;
-  }
-
-  for (const b of blocks) {
-    b.mesh.position.y = b.baseY + Math.sin(elapsed * b.speed + b.phase) * b.amp;
-    b.mesh.rotation.x += b.rotSpeed * dt;
-    b.mesh.rotation.y += b.rotSpeed * 0.8 * dt;
+    crown.position.y = 5.0 + Math.sin(elapsed * 1.1) * 0.05;
+    crown.rotation.y = Math.PI / 8 + Math.sin(elapsed * 0.4) * 0.10;
   }
 
   const arr = particles.geometry.attributes.position.array;
@@ -445,9 +337,9 @@ function animate(now) {
   }
   particles.geometry.attributes.position.needsUpdate = true;
 
-  camera.position.x = Math.sin(elapsed * 0.25) * 0.4;
-  camera.position.y = 1.5 + Math.sin(elapsed * 0.35) * 0.15;
-  camera.lookAt(0, 1.2, 0);
+  camera.position.x = Math.sin(elapsed * 0.25) * 0.3;
+  camera.position.y = 1.2 + Math.sin(elapsed * 0.35) * 0.10;
+  camera.lookAt(0, 1.0, 0);
 
   renderer.render(scene, camera);
 }
