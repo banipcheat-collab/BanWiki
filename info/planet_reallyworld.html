@@ -580,7 +580,33 @@ let profession = { levelIdx: 0, sold: 0 };
 function makeFallbackIcon(item) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#8a8a8a'; ctx.fillRect(2, 2, 12, 12);
+  const colors = {
+    'minecraft:stone': ['#8a8a8a', '#6a6a6a'],
+    'minecraft:deepslate': ['#4a4a52', '#2e2e36'],
+    'minecraft:raw_iron': ['#c8a888', '#8a6a4a'],
+    'minecraft:obsidian': ['#2a1e3a', '#151020'],
+    'minecraft:gold_ore': ['#8a8a8a', '#d8b040'],
+    'minecraft:diorite': ['#d8d8d8', '#a0a0a0'],
+    'minecraft:flint': ['#3a3a3a', '#1a1a1a'],
+    'minecraft:iron_ore': ['#8a8a8a', '#c8a888'],
+    'minecraft:raw_gold': ['#e0b040', '#a07020'],
+    'minecraft:deepslate_gold_ore': ['#4a4a52', '#d8b040'],
+    'minecraft:granite': ['#b08070', '#806050'],
+    'minecraft:coal': ['#2a2a2a', '#101010'],
+    'minecraft:deepslate_iron_ore': ['#4a4a52', '#c8a888'],
+    'minecraft:gold_ingot': ['#ffe060', '#d0a020'],
+    'minecraft:emerald_ore': ['#8a8a8a', '#40d060'],
+    'minecraft:lapis_lazuli': ['#4a6ae0', '#203090'],
+    'minecraft:coal_ore': ['#8a8a8a', '#2a2a2a'],
+    'minecraft:lapis_ore': ['#8a8a8a', '#4a6ae0'],
+    'minecraft:diamond': ['#60e8e8', '#20a0b0'],
+    'minecraft:ancient_debris': ['#5a3a2a', '#2a1a10']
+  };
+  const [main, accent] = colors[item.id] || ['#8a8a8a', '#4a4a4a'];
+  ctx.fillStyle = main; ctx.fillRect(2, 2, 12, 12);
+  ctx.fillStyle = accent;
+  ctx.fillRect(2, 2, 12, 2); ctx.fillRect(2, 12, 12, 2);
+  ctx.fillRect(2, 2, 2, 12); ctx.fillRect(12, 2, 2, 12);
   return c.toDataURL();
 }
 
@@ -602,7 +628,6 @@ function buildGrid(container, items, type) {
     slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
-    // ВАЖНО: передаём item.img (исходный путь), а не img.src
     slot.addEventListener('click', () => selectItem(item, slot, item.img, type));
 
     container.appendChild(slot);
