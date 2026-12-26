@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>BanWiki</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -14,29 +17,162 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Фон космоса */
   #scene {
     position: fixed; inset: 0; z-index: 1; display: block;
     width: 100%; height: 100%;
   }
+
+  /* Виньетка */
   #vignette {
     position: fixed; inset: 0; z-index: 2; pointer-events: none;
-    background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%);
+    background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.82) 100%);
   }
-  #loader {
-    position: fixed; inset: 0; z-index: 5;
-    display: flex; align-items: center; justify-content: center;
-    background: #050506;
-    color: rgba(200,200,210,0.6);
-    font-size: 13px; letter-spacing: .3em; text-transform: uppercase;
-    transition: opacity .6s ease, visibility .6s ease;
+
+  /* ===== ЛОГОТИП В ЛЕВОМ ВЕРХНЕМ УГЛУ ===== */
+  .logo-stage {
+    position: fixed;
+    top: 14px;
+    left: 18px;
+    z-index: 10;
+    pointer-events: none;
+    overflow: visible;
   }
-  #loader.hide { opacity: 0; visibility: hidden; }
+
+  .banwiki {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 52px;
+    isolation: isolate;
+    transform-origin: top left;
+    transform: scale(0.36);
+  }
+
+  .logo-text {
+    position: relative;
+    z-index: 2;
+
+    font-family: 'Russo One', sans-serif;
+    font-size: 150px;
+    line-height: 1;
+    letter-spacing: -5px;
+    font-weight: 900;
+
+    color: #aaa;
+
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #dedede 10%,
+      #999999 24%,
+      #eeeeee 34%,
+      #777777 48%,
+      #484848 68%,
+      #bdbdbd 80%,
+      #333333 100%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter:
+      drop-shadow(0 1px 0 #fff)
+      drop-shadow(0 3px 0 #777)
+      drop-shadow(0 6px 0 #333)
+      drop-shadow(0 10px 0 #191919)
+      drop-shadow(0 15px 0 #080808)
+      drop-shadow(0 23px 15px #000);
+  }
+
+  .crown {
+    position: absolute;
+    z-index: 4;
+
+    width: 205px;
+    height: auto;
+
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    filter:
+      drop-shadow(0 3px 1px #fff)
+      drop-shadow(0 8px 4px #111)
+      drop-shadow(0 15px 10px #000);
+  }
+
+  .banwiki::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 90%;
+    height: 45%;
+    bottom: 0;
+    left: 5%;
+    background: radial-gradient(
+      ellipse,
+      rgba(210,210,210,.25),
+      rgba(100,100,100,.08) 45%,
+      transparent 75%
+    );
+    filter: blur(25px);
+  }
+
+  @media (max-width: 600px) {
+    .banwiki { transform: scale(0.24); }
+    .logo-stage { top: 8px; left: 10px; }
+  }
 </style>
 </head>
 <body>
+
 <canvas id="scene"></canvas>
 <div id="vignette"></div>
-<div id="loader">Загрузка…</div>
+
+<!-- ЛОГОТИП -->
+<div class="logo-stage">
+  <div class="banwiki">
+    <svg class="crown" viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="silver" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="20%" stop-color="#d8d8d8"/>
+          <stop offset="48%" stop-color="#777777"/>
+          <stop offset="75%" stop-color="#393939"/>
+          <stop offset="100%" stop-color="#111111"/>
+        </linearGradient>
+        <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#999"/>
+          <stop offset="100%" stop-color="#151515"/>
+        </linearGradient>
+      </defs>
+
+      <path d="M28 53 L82 91 L103 17 L130 79 L157 17 L178 91 L232 53 L213 139 L47 139 Z"
+        fill="#090909" stroke="#080808" stroke-width="12" stroke-linejoin="bevel"/>
+      <path d="M28 45 L82 83 L103 9 L130 71 L157 9 L178 83 L232 45 L213 130 L47 130 Z"
+        fill="url(#silver)" stroke="#171717" stroke-width="6" stroke-linejoin="bevel"/>
+      <path d="M28 45 L82 83 L103 9 L100 82 L47 130 Z" fill="#c9c9c9" opacity=".65"/>
+      <path d="M103 9 L130 71 L130 130 L100 82 Z" fill="#f1f1f1" opacity=".35"/>
+      <path d="M157 9 L178 83 L213 130 L160 82 Z" fill="#555" opacity=".5"/>
+      <path d="M232 45 L178 83 L160 82 L213 130 Z" fill="#e1e1e1" opacity=".3"/>
+      <path d="M28 45 L82 83 L103 9 M157 9 L178 83 L232 45" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+      <path d="M47 130 L213 130 L201 151 L59 151 Z" fill="url(#side)" stroke="#080808" stroke-width="6"/>
+      <path d="M59 135 L201 135" stroke="#ddd" stroke-width="3" opacity=".8"/>
+      <g fill="#fff" stroke="#333" stroke-width="4">
+        <circle cx="28" cy="45" r="7"/>
+        <circle cx="103" cy="9" r="7"/>
+        <circle cx="157" cy="9" r="7"/>
+        <circle cx="232" cy="45" r="7"/>
+      </g>
+    </svg>
+
+    <div class="logo-text">BanWiki</div>
+  </div>
+</div>
 
 <script type="importmap">
 {
@@ -50,7 +186,7 @@
 import * as THREE from 'three';
 
 /* ============================================================
-   СЦЕНА
+   СЦЕНА (чёрно-серый космос)
    ============================================================ */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -58,11 +194,9 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.setClearColor(0x050506, 1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050506, 0.035);
+scene.fog = new THREE.FogExp2(0x050506, 0.028);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
 camera.position.set(0, 1.2, 14);
@@ -71,274 +205,33 @@ camera.lookAt(0, 1.0, 0);
 /* ============================================================
    СВЕТ
    ============================================================ */
-scene.add(new THREE.AmbientLight(0x505058, 1.0));
+scene.add(new THREE.AmbientLight(0x404048, 1.0));
 
-const keyLight = new THREE.DirectionalLight(0xe6ebf5, 2.4);
+const keyLight = new THREE.DirectionalLight(0xdfe4ee, 1.8);
 keyLight.position.set(-6, 10, 8);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0x8899bb, 1.2);
+const rimLight = new THREE.DirectionalLight(0x8899bb, 1.0);
 rimLight.position.set(8, 4, -10);
 scene.add(rimLight);
 
-const bottomLight = new THREE.PointLight(0x667799, 2.4, 30, 2);
-bottomLight.position.set(0, -2, 4);
-scene.add(bottomLight);
-
 /* ============================================================
-   КАМЕННАЯ ТЕКСТУРА 16×16
+   ПОЛ (тёмный, с металлическим отблеском)
    ============================================================ */
-function makeStoneTexture(seed) {
-  const S = 64;
-  const c = document.createElement('canvas');
-  c.width = c.height = S;
-  const x = c.getContext('2d');
-  x.imageSmoothingEnabled = false;
-
-  let s = seed;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-
-  x.fillStyle = '#3c4046';
-  x.fillRect(0, 0, S, S);
-
-  const block = 8;
-  const shades = ['#2f3338', '#3c4046', '#484c54', '#565b64', '#3a3e44', '#4e535c'];
-  for (let by = 0; by < S; by += block) {
-    for (let bx = 0; bx < S; bx += block) {
-      const col = shades[Math.floor(rnd() * shades.length)];
-      x.fillStyle = col;
-      x.fillRect(bx, by, block, block);
-      x.fillStyle = 'rgba(255,255,255,0.08)';
-      x.fillRect(bx, by, block, 1);
-      x.fillStyle = 'rgba(0,0,0,0.30)';
-      x.fillRect(bx, by + block - 1, block, 1);
-      x.fillStyle = 'rgba(0,0,0,0.18)';
-      x.fillRect(bx + block - 1, by, 1, block);
-    }
-  }
-
-  for (let i = 0; i < 60; i++) {
-    x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.18)';
-    x.fillRect(Math.floor(rnd() * S), Math.floor(rnd() * S), 1, 1);
-  }
-
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.needsUpdate = true;
-  return t;
-}
-
-const stoneTex = makeStoneTexture(1337);
-
-const stoneMat = new THREE.MeshStandardMaterial({
-  map: stoneTex,
-  color: 0xc4c9d2,
-  roughness: 0.78,
-  metalness: 0.22,
-  emissive: 0x0a0c10,
-  emissiveIntensity: 0.6
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0x0c0e12,
+  roughness: 0.35,
+  metalness: 0.75
 });
-
-/* ============================================================
-   ПИКСЕЛЬНАЯ КАРТА БУКВ (как на скрине — толстые, 7×9)
-   ============================================================ */
-const LETTERS = {
-  'B': [
-    '1111110',
-    '1000001',
-    '1000001',
-    '1000001',
-    '1111110',
-    '1000001',
-    '1000001',
-    '1000001',
-    '1111110'
-  ],
-  'a': [
-    '0000000',
-    '0000000',
-    '0111110',
-    '0000001',
-    '0111111',
-    '1000001',
-    '1000001',
-    '0111111'
-  ],
-  'n': [
-    '0000000',
-    '0000000',
-    '1111110',
-    '1000001',
-    '1000001',
-    '1000001',
-    '1000001',
-    '1000001'
-  ],
-  'W': [
-    '1000001',
-    '1000001',
-    '1000001',
-    '1010101',
-    '1010101',
-    '1101011',
-    '1000001',
-    '1000001'
-  ],
-  'i': [
-    '00100',
-    '00000',
-    '00100',
-    '00100',
-    '00100',
-    '00100',
-    '00100',
-    '00100'
-  ],
-  'k': [
-    '1000000',
-    '1000000',
-    '1000010',
-    '1000100',
-    '1001000',
-    '1110000',
-    '1001000',
-    '1000100'
-  ]
-};
-
-/* ============================================================
-   ОБЪЁМНАЯ НАДПИСЬ (как на скрине: толстые 3D-буквы)
-   ============================================================ */
-function buildLogo(text, pixelSize, depth) {
-  const group = new THREE.Group();
-
-  let totalW = 0;
-  for (const ch of text) totalW += LETTERS[ch][0].length + 1;
-  totalW -= 1;
-
-  let cursorX = -totalW / 2;
-
-  for (let li = 0; li < text.length; li++) {
-    const ch = text[li];
-    const pat = LETTERS[ch];
-    const w = pat[0].length, h = pat.length;
-
-    for (let py = 0; py < h; py++) {
-      for (let px = 0; px < w; px++) {
-        if (pat[py][px] === '1') {
-          const cube = new THREE.Mesh(
-            new THREE.BoxGeometry(pixelSize, pixelSize, depth),
-            stoneMat
-          );
-          cube.position.set(
-            (cursorX + px) * pixelSize,
-            ((h - 1 - py) - h / 2) * pixelSize,
-            0
-          );
-          cube.castShadow = true;
-          cube.receiveShadow = true;
-          group.add(cube);
-        }
-      }
-    }
-    cursorX += w + 1;
-  }
-
-  return group;
-}
-
-/* ============================================================
-   НАДПИСЬ В ЛЕВОМ ВЕРХНЕМ УГЛУ (ровно, без наклона)
-   ============================================================ */
-const pixelSize = 0.115;
-const depth = 0.55;
-
-const logo = buildLogo('BanWiki', pixelSize, depth);
-logo.position.set(-6.35, 4.15, -5.0);
-logo.rotation.set(0, 0, 0);
-scene.add(logo);
-
-// Тёмная подложка-обводка сзади
-const logoBack = buildLogo('BanWiki', pixelSize, depth * 0.9);
-logoBack.position.set(-6.35, 4.15, -5.0 - depth * 0.55);
-logoBack.rotation.set(0, 0, 0);
-logoBack.traverse(o => {
-  if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
-});
-scene.add(logoBack);
-
-/* ============================================================
-   КОРОНА НАД НАДПИСЬЮ
-   ============================================================ */
-function buildCrown() {
-  const g = new THREE.Group();
-
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.14, 8, 1, true), stoneMat);
-  base.castShadow = true;
-  g.add(base);
-
-  const teeth = 8;
-  for (let i = 0; i < teeth; i++) {
-    const a = (i / teeth) * Math.PI * 2;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.10), stoneMat);
-    tooth.position.set(Math.cos(a) * 0.36, 0.18, Math.sin(a) * 0.36);
-    tooth.rotation.y = -a;
-    tooth.castShadow = true;
-    g.add(tooth);
-
-    const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.05, 8, 6),
-      new THREE.MeshStandardMaterial({ color: 0xd8dde8, roughness: 0.4, metalness: 0.55 })
-    );
-    ball.position.set(Math.cos(a) * 0.36, 0.31, Math.sin(a) * 0.36);
-    ball.castShadow = true;
-    g.add(ball);
-  }
-
-  const centerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.14), stoneMat);
-  centerTooth.position.set(0, 0.24, 0);
-  centerTooth.castShadow = true;
-  g.add(centerTooth);
-
-  const centerBall = new THREE.Mesh(
-    new THREE.SphereGeometry(0.065, 10, 8),
-    new THREE.MeshStandardMaterial({ color: 0xe6ebf5, roughness: 0.35, metalness: 0.6 })
-  );
-  centerBall.position.set(0, 0.44, 0);
-  centerBall.castShadow = true;
-  g.add(centerBall);
-
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.032, 8, 24), stoneMat);
-  inner.rotation.x = Math.PI / 2;
-  inner.position.y = 0.07;
-  g.add(inner);
-
-  g.position.set(-6.35, 5.35, -5.02);
-  g.rotation.y = Math.PI / 8;
-  scene.add(g);
-  return g;
-}
-const crown = buildCrown();
-
-/* ============================================================
-   ПОЛ
-   ============================================================ */
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.35, metalness: 0.75 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = -2.2;
-floor.receiveShadow = true;
 scene.add(floor);
 
 /* ============================================================
-   ЧАСТИЦЫ
+   ЧАСТИЦЫ (мелкие светящиеся пылинки)
    ============================================================ */
-const N = 160;
+const N = 180;
 const pos = new Float32Array(N * 3);
 for (let i = 0; i < N; i++) {
   pos[i*3]   = (Math.random() - 0.5) * 40;
@@ -348,20 +241,15 @@ for (let i = 0; i < N; i++) {
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 const pMat = new THREE.PointsMaterial({
-  color: 0xbfc8dd, size: 0.06, transparent: true, opacity: 0.55,
-  depthWrite: false, blending: THREE.AdditiveBlending
+  color: 0xbfc8dd,
+  size: 0.06,
+  transparent: true,
+  opacity: 0.55,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
 });
 const particles = new THREE.Points(pGeo, pMat);
 scene.add(particles);
-
-/* ============================================================
-   ЗАГРУЗКА
-   ============================================================ */
-document.getElementById('loader').classList.add('hide');
-setTimeout(() => {
-  const l = document.getElementById('loader');
-  if (l && l.parentNode) l.parentNode.removeChild(l);
-}, 700);
 
 /* ============================================================
    АНИМАЦИЯ
@@ -375,11 +263,6 @@ function animate(now) {
   const dt = Math.min((t - lastTime) / 1000, 0.05);
   lastTime = t;
   elapsed += dt;
-
-  if (crown) {
-    crown.position.y = 5.35 + Math.sin(elapsed * 1.1) * 0.04;
-    crown.rotation.y = Math.PI / 8 + Math.sin(elapsed * 0.4) * 0.08;
-  }
 
   const arr = particles.geometry.attributes.position.array;
   for (let i = 0; i < arr.length; i += 3) {
