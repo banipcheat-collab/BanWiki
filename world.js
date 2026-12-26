@@ -206,8 +206,8 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   const sunLight = new THREE.DirectionalLight(0xfff7e6, 1.3);
   sunLight.position.set(14, 24, 12);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 1024;
-  sunLight.shadow.mapSize.height = 1024;
+  sunLight.shadow.mapSize.width = 512;
+  sunLight.shadow.mapSize.height = 512;
   sunLight.shadow.camera.near = 2;
   sunLight.shadow.camera.far = 65;
   const d = 16;
@@ -257,7 +257,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   celestialPivot.add(moonMesh);
 
   const starGeo = new THREE.BufferGeometry();
-  const starCount = 180;
+  const starCount = 80;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const theta = hash(i, 1, 91) * Math.PI * 2;
@@ -292,7 +292,7 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     new Array(new Array(0, 0, 5, 2), new Array(1, 1, 4, 2))
   );
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 6; i++) {
     const cloudGroup = new THREE.Group();
     const pattern = cloudShapes[i % cloudShapes.length];
     for (let p = 0; p < pattern.length; p++) {
@@ -595,9 +595,14 @@ export function initWorld(THREE, scene, camera, app, domElement) {
   buildHouse( 3,  3, 'north');
 
   const swordPivot = new THREE.Group();
-  const swordVoxelGroup = new THREE.Group();
 
-  const swordGrid = new Array(
+const swordCanvas = document.createElement('canvas');
+swordCanvas.width = 16; swordCanvas.height = 16;
+{
+  const ctx = swordCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const palette = { '.': null, 'O': '#0e3f44', 'D': '#1e8c93', 'C': '#33ebcb', 'L': '#9efcf0', 'G': '#145a60', 'B': '#25a7b0', 'W': '#684e1e', 'H': '#493615' };
+  const grid = [
     '.............OOO',
     '............OLCO',
     '...........OLCDO',
@@ -614,45 +619,26 @@ export function initWorld(THREE, scene, camera, app, domElement) {
     '.HWW...GG.......',
     'GGG.............',
     'GBG.............'
-  );
-
-  const swordColorMap = {
-    'O': 0x0e3f44,
-    'D': 0x1e8c93,
-    'C': 0x33ebcb,
-    'L': 0x9efcf0,
-    'G': 0x145a60,
-    'B': 0x25a7b0,
-    'W': 0x684e1e,
-    'H': 0x493615
-  };
-
-  const pixelSize = 0.036;
-  const pixelGeo = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize * 0.9);
-  const matCache = {};
-
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const ch = swordGrid[y][x];
-      if (ch === '.') continue;
-      if (!matCache[ch]) {
-        matCache[ch] = new THREE.MeshLambertMaterial({ color: swordColorMap[ch] });
-      }
-      const voxel = new THREE.Mesh(pixelGeo, matCache[ch]);
-      voxel.position.set(
-        (x - 3) * pixelSize,
-        (13 - y) * pixelSize,
-        0
-      );
-      swordVoxelGroup.add(voxel);
-    }
+  ];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const c = palette[grid[y][x]];
+    if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
   }
+}
+const swordTex = new THREE.CanvasTexture(swordCanvas);
+swordTex.magFilter = THREE.NearestFilter;
+swordTex.minFilter = THREE.NearestFilter;
+swordTex.generateMipmaps = false;
 
-  swordVoxelGroup.rotation.set(0.18, -1.25, 0.32);
-  swordPivot.add(swordVoxelGroup);
-  swordPivot.position.set(0.52, -0.34, -0.62);
-  camera.add(swordPivot);
-  scene.add(camera);
+const swordMat = new THREE.MeshLambertMaterial({
+  map: swordTex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide
+});
+const swordMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.48), swordMat);
+swordMesh.rotation.set(0.18, -1.25, 0.32);
+swordPivot.add(swordMesh);
+swordPivot.position.set(0.52, -0.34, -0.62);
+camera.add(swordPivot);
+scene.add(camera);
 
   function createFaceTexture(type) {
     return createPixelTexture(16, (ctx) => {
