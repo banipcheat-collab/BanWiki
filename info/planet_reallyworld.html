@@ -439,6 +439,12 @@
     .rw-slot img { width: 76%; height: 76%; }
     .calc-label { flex-basis: 100%; }
   }
+  .rw-level { font-weight: 900; font-size: 13px; color: #f0d9a8; letter-spacing: .06em; }
+  .rw-slot.locked { cursor: not-allowed; }
+  .rw-slot.locked img { filter: grayscale(1) brightness(.35); }
+  .rw-slot.locked::after { content: "🔒"; position: absolute; right: 2px; bottom: 1px; font-size: 13px; }
+  #btn-reset { flex: 0 0 auto; }
+  #btn-reset.armed { background: #7a2318; border-color: #d0503c; color: #fff; }
 </style>
 </head>
 <body>
@@ -461,7 +467,7 @@
 
           <div class="rw-topbar">
             <div class="side-mode active" id="btn-fish" title="/sellfish">
-              <img alt="/sellfish" data-gh="item/gunpowder" data-local="textures/gunpowder.png">
+              <img alt="/sellfish" id="img-fish">
             </div>
             <div class="center-info">
               <div class="info-btn" id="btn-info" title="Информация">
@@ -476,8 +482,11 @@
             </div>
           </div>
 
+          <div class="rw-level" id="rw-level"></div>
+
           <div class="rw-grid" id="rw-grid-fish"></div>
           <div class="rw-grid hidden" id="rw-grid-mine"></div>
+          <button class="calc-btn" id="btn-reset">Сбросить прогресс</button>
 
           <div class="rw-calc" id="rw-calc">
             <div class="calc-head">
@@ -551,7 +560,7 @@ const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-
    ДАННЫЕ: /sellfish (предметы, GitHub + локальный fallback)
    ============================================================ */
 const FISH_ITEMS = [
-  { name: 'Порох', price: 35, id: 'minecraft:gunpowder', gh: 'item/gunpowder', local: 'textures/gunpowder.png' },
+  { name: 'Порох', price: 35, id: 'minecraft:gunpowder', draw: 'gunpowder' },
   { name: 'Светящийся чернильный мешок', price: 50, id: 'minecraft:glow_ink_sac', gh: 'item/glow_ink_sac', local: 'textures/glow_ink_sac.png' },
   { name: 'Иглобрюх', price: 60, id: 'minecraft:pufferfish', gh: 'item/pufferfish', local: 'textures/pufferfish.png' },
   { name: 'Кристалл Энда', price: 75, id: 'minecraft:end_crystal', gh: 'item/end_crystal', local: 'textures/end_crystal.png' },
@@ -560,7 +569,7 @@ const FISH_ITEMS = [
   { name: 'Сгусток смолы', price: 50, id: 'minecraft:resin_clump', gh: 'item/resin_clump', local: 'textures/resin_clump.png' },
   { name: 'Око Эндера', price: 60, id: 'minecraft:ender_eye', gh: 'item/ender_eye', local: 'textures/ender_eye.png' },
   { name: 'Вихревой стержень', price: 80, id: 'minecraft:breeze_rod', gh: 'item/breeze_rod', local: 'textures/breeze_rod.png' },
-  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', head: 'entity/skeleton/wither_skeleton', local: 'textures/wither_skeleton_skull.png' },
+  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', draw: 'wither_skeleton_skull' },
   { name: 'Кость', price: 40, id: 'minecraft:bone', gh: 'item/bone', local: 'textures/bone.png' },
   { name: 'Паучий глаз', price: 55, id: 'minecraft:spider_eye', gh: 'item/spider_eye', local: 'textures/spider_eye.png' },
   { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', gh: 'block/wither_rose', local: 'textures/wither_rose.png' },
@@ -578,24 +587,24 @@ const FISH_ITEMS = [
    Блоки рисуются кубиком из текстур граней, предметы — GitHub
    ============================================================ */
 const MINE_ITEMS = [
-  { name: 'Камень', price: 10, id: 'minecraft:stone', cube: 'stone', local: 'textures/stone.png' },
-  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', cube: 'deepslate', top: 'deepslate_top', local: 'textures/deepslate.png' },
+  { name: 'Камень', price: 10, id: 'minecraft:stone', draw: 'stone' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', draw: 'deepslate' },
   { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
-  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', cube: 'obsidian', local: 'textures/obsidian.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', draw: 'obsidian' },
   { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', cube: 'gold_ore', local: 'textures/gold_ore.png' },
-  { name: 'Диорит', price: 25, id: 'minecraft:diorite', cube: 'diorite', local: 'textures/diorite.png' },
-  { name: 'Кремень', price: 60, id: 'minecraft:flint', gh: 'item/flint', local: 'textures/flint.png' },
-  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', cube: 'iron_ore', local: 'textures/iron_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite', draw: 'diorite' },
+  { name: 'Кремень', price: 60, id: 'minecraft:flint', draw: 'flint' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', draw: 'iron_ore' },
   { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
-  { name: 'Глубинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', cube: 'deepslate_gold_ore', local: 'textures/deepslate_gold_ore.png' },
+  { name: 'Глубинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', draw: 'deepslate_gold_ore' },
   { name: 'Гранит', price: 25, id: 'minecraft:granite', cube: 'granite', local: 'textures/granite.png' },
-  { name: 'Уголь', price: 80, id: 'minecraft:coal', gh: 'item/coal', local: 'textures/coal.png' },
-  { name: 'Глубинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', cube: 'deepslate_iron_ore', local: 'textures/deepslate_iron_ore.png' },
+  { name: 'Уголь', price: 80, id: 'minecraft:coal', draw: 'coal' },
+  { name: 'Глубинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', draw: 'deepslate_iron_ore' },
   { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', cube: 'emerald_ore', local: 'textures/emerald_ore.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', draw: 'emerald_ore' },
   { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', cube: 'coal_ore', local: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', cube: 'lapis_ore', local: 'textures/lapis_ore.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', draw: 'coal_ore' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', draw: 'lapis_ore' },
   { name: 'Алмаз', price: 300, id: 'minecraft:diamond', gh: 'item/diamond', local: 'textures/diamond.png' },
   { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', cube: 'ancient_debris_side', top: 'ancient_debris_top', local: 'textures/ancient_debris.png' }
 ];
@@ -611,11 +620,22 @@ const LEVELS = [
   { name: 'Мастер', limit: 25000, bonus: 8, next: 60000 },
   { name: 'Легенда', limit: 45000, bonus: 10, next: Infinity }
 ];
-let profession = { levelIdx: 0, sold: 0 };
+const COLUMNS = 5;                       // уровень 1 открывает первый столбец, уровень 5 — все
+let mode = 'fish';
+const fresh = () => ({ levelIdx: 0, sold: 0 });
+const progress = { fish: fresh(), mine: fresh() };
 try {
-  const saved = JSON.parse(localStorage.getItem('rw-profession'));
-  if (saved && LEVELS[saved.levelIdx] && saved.sold >= 0) profession = saved;
+  const saved = JSON.parse(localStorage.getItem('rw-progress'));
+  for (const key in progress) {
+    const v = saved && saved[key];
+    if (v && LEVELS[v.levelIdx] && v.sold >= 0) progress[key] = v;
+  }
 } catch (_) {}
+function saveProgress() {
+  try { localStorage.setItem('rw-progress', JSON.stringify(progress)); } catch (_) {}
+}
+const isLocked = (index, type) => index % COLUMNS > progress[type].levelIdx;
+const unlockText = index => 'Откроется на уровне ' + (index % COLUMNS + 1) + ' «' + LEVELS[index % COLUMNS].name + '»';
 
 /* ============================================================
    ЗАГРУЗКА КАРТИНОК: wiki / gh / local -> цветная заглушка
@@ -684,15 +704,89 @@ function drawCube(top, left, right) {
   return c.toDataURL();
 }
 
+/* Свои пиксельные текстуры 16×16: серые и тёмные файлы из внешнего источника выходят белыми */
+function pixels(seed, paint) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const ctx = c.getContext('2d');
+  let n = seed;
+  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  paint(ctx, rnd);
+  return c;
+}
+const dot = (ctx, x, y, color, w = 1, h = 1) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+
+/* каменная порода: фон из четырёх оттенков и короткие горизонтальные пятна */
+function rock(colors, seed, stretch = 2) {
+  return pixels(seed, (ctx, rnd) => {
+    dot(ctx, 0, 0, colors[1], 16, 16);
+    for (let i = 0; i < 75; i++)
+      dot(ctx, rnd() * 16 | 0, rnd() * 16 | 0, colors[rnd() * colors.length | 0], 1 + (rnd() * stretch | 0), 1);
+  });
+}
+const STONE = ['#6e6e6e', '#7d7d7d', '#878787', '#959595'];
+const SLATE = ['#3a3a40', '#4b4b52', '#57575e', '#66666c'];
+function ore(base, dark, light, seed) {
+  const c = rock(base, seed), ctx = c.getContext('2d');
+  [[2,2],[10,1],[6,6],[12,8],[2,10],[8,12]].forEach(([x, y]) => {
+    dot(ctx, x, y + 1, dark, 3, 2);
+    dot(ctx, x + 1, y, light, 2, 2);
+  });
+  return c;
+}
+
+/* плоский предмет по контуру */
+function shape(points, colors, seed) {
+  return pixels(seed, (ctx, rnd) => {
+    const inside = (x, y) => points.reduce((hit, [ax, ay], i) => {
+      const [bx, by] = points[(i + points.length - 1) % points.length];
+      return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !hit : hit;
+    }, false);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const px = x + .5, py = y + .5;
+      if (!inside(px, py)) continue;
+      const edge = !inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1);
+      dot(ctx, x, y, edge ? colors[0] : colors[1 + (rnd() * (colors.length - 1) | 0)]);
+    }
+  });
+}
+
+const DRAW = {
+  stone:      () => rock(STONE, 11, 3),
+  deepslate:  () => rock(SLATE, 23, 4),
+  obsidian:   () => rock(['#0b0813', '#140f22', '#1f1733', '#3c2a63'], 37),
+  diorite:    () => rock(['#8f8f92', '#c4c4c6', '#dadadb', '#ededee'], 41),
+  coal_ore:   () => ore(STONE, '#151515', '#383838', 11),
+  iron_ore:   () => ore(STONE, '#a9795a', '#e0b699', 11),
+  emerald_ore:() => ore(STONE, '#0e8a3c', '#41e27a', 11),
+  lapis_ore:  () => ore(STONE, '#163a94', '#3f6fe0', 11),
+  deepslate_gold_ore: () => ore(SLATE, '#b07a12', '#ffd84a', 23),
+  deepslate_iron_ore: () => ore(SLATE, '#a9795a', '#e0b699', 23),
+  gunpowder:  () => shape([[1,13],[4,8],[6,7],[8,3],[11,6],[13,9],[15,13],[11,15],[5,15]], ['#2e2e30','#55555a','#6c6c70','#88888c'], 5),
+  flint:      () => shape([[10,1],[14,4],[13,9],[8,14],[3,15],[2,11],[5,5]], ['#101012','#2b2b30','#3d3d44','#5a5a63'], 7),
+  coal:       () => shape([[5,2],[10,1],[14,5],[15,10],[11,14],[5,15],[1,11],[2,5]], ['#050506','#161618','#222226','#3b3b42'], 9),
+};
+function drawSkull() {
+  const colors = ['#232325', '#2b2b2e', '#353538'];
+  const side = rock(colors, 51), front = rock(colors, 53), ctx = front.getContext('2d');
+  dot(ctx, 2, 7, '#070707', 4, 3);
+  dot(ctx, 10, 7, '#070707', 4, 3);
+  dot(ctx, 7, 10, '#0b0b0b', 2, 2);
+  for (let x = 3; x < 13; x += 2) dot(ctx, x, 13, '#0b0b0b', 1, 2);
+  return drawCube([side, 0, 0, 16], [front, 0, 0, 16], [side, 0, 0, 16]);
+}
+
 async function iconFor(item) {
+  if (item.draw === 'wither_skeleton_skull') return drawSkull();
+  if (item.draw) {
+    const t = DRAW[item.draw]();
+    const flat = ['gunpowder', 'flint', 'coal'].includes(item.draw);
+    return flat ? t.toDataURL() : drawCube([t, 0, 0, 16], [t, 0, 0, 16], [t, 0, 0, 16]);
+  }
   if (item.cube) {
     const side = await load(GH_BASE + 'block/' + item.cube + '.png');
     const top = item.top ? await load(GH_BASE + 'block/' + item.top + '.png').catch(() => side) : side;
     return drawCube([top, 0, 0, 16], [side, 0, 0, 16], [side, 0, 0, 16]);
-  }
-  if (item.head) {
-    const t = await load(GH_BASE + item.head + '.png');
-    return drawCube([t, 8, 0, 8], [t, 8, 8, 8], [t, 16, 8, 8]);
   }
   return (await load(GH_BASE + item.gh + '.png')).src;
 }
@@ -715,7 +809,7 @@ const titlebar = document.getElementById('rw-titlebar');
 
 function buildGrid(container, items, type) {
   container.innerHTML = '';
-  items.forEach((item) => {
+  items.forEach((item, index) => {
     const slot = document.createElement('div');
     slot.className = 'rw-slot';
 
@@ -724,10 +818,17 @@ function buildGrid(container, items, type) {
     setImageWithFallback(img, item);
     slot.appendChild(img);
 
-    slot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTooltip(item, e, type); });
+    slot.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      showTooltip(item, e, type);
+      if (isLocked(index, type)) { ttDesc.textContent = unlockText(index); ttDesc.style.display = 'block'; }
+    });
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
-    slot.addEventListener('click', () => selectItem(item, slot, type));
+    slot.addEventListener('click', () => {
+      if (isLocked(index, type)) showToast(unlockText(index));
+      else selectItem(item, slot, type);
+    });
 
     container.appendChild(slot);
   });
@@ -735,6 +836,38 @@ function buildGrid(container, items, type) {
 
 buildGrid(gridFish, FISH_ITEMS, 'fish');
 buildGrid(gridMine, MINE_ITEMS, 'mine');
+setImageWithFallback(document.getElementById('img-fish'), FISH_ITEMS[0]);
+
+function updateLocks() {
+  for (const [grid, type] of [[gridFish, 'fish'], [gridMine, 'mine']])
+    [...grid.children].forEach((slot, i) => slot.classList.toggle('locked', isLocked(i, type)));
+  document.getElementById('rw-level').textContent =
+    'Уровень ' + (progress[mode].levelIdx + 1) + ' · ' + LEVELS[progress[mode].levelIdx].name;
+}
+updateLocks();
+
+/* сброс: второе нажатие в течение 3 секунд подтверждает */
+const btnReset = document.getElementById('btn-reset');
+let resetTimer = 0;
+function disarmReset() {
+  clearTimeout(resetTimer);
+  btnReset.classList.remove('armed');
+  btnReset.textContent = 'Сбросить прогресс';
+}
+btnReset.addEventListener('click', () => {
+  if (!btnReset.classList.contains('armed')) {
+    btnReset.classList.add('armed');
+    btnReset.textContent = 'Точно сбросить? Нажмите ещё раз';
+    resetTimer = setTimeout(disarmReset, 3000);
+    return;
+  }
+  disarmReset();
+  progress[mode] = fresh();
+  saveProgress();
+  closeCalc();
+  updateLocks();
+  showToast('Прогресс вкладки «' + titlebar.textContent + '» сброшен');
+});
 
 /* ============================================================
    ПОДСКАЗКА
@@ -795,6 +928,7 @@ const btnInfo = document.getElementById('btn-info');
 const btnQuest = document.getElementById('btn-quest');
 
 function showInfoTooltip(e) {
+  const profession = progress[mode];
   const lvl = LEVELS[profession.levelIdx];
   const next = lvl.next === Infinity ? lvl.limit : lvl.next;
   const sold = profession.sold;
@@ -850,6 +984,8 @@ const btnFish = document.getElementById('btn-fish');
 const btnMine = document.getElementById('btn-mine');
 
 function switchMode(type) {
+  mode = type;
+  disarmReset();
   btnFish.classList.toggle('active', type === 'fish');
   btnMine.classList.toggle('active', type === 'mine');
   gridFish.classList.toggle('hidden', type !== 'fish');
@@ -857,6 +993,7 @@ function switchMode(type) {
   titlebar.textContent = type === 'fish' ? 'Скупщик' : 'Шахтёр';
   closeCalc();
   hideTooltip();
+  updateLocks();
 }
 
 btnFish.addEventListener('click', () => switchMode('fish'));
@@ -907,7 +1044,7 @@ function getQty() {
   const d = Math.max(0, parseInt(calcDChests.value, 10) || 0);
   return q + s * STACK_SIZE + d * DCHEST_SIZE;
 }
-function getBonus() { return LEVELS[profession.levelIdx].bonus; }
+function getBonus() { return LEVELS[progress[mode].levelIdx].bonus; }
 function updateTotal() {
   if (!currentItem) return;
   const total = Math.round(getQty() * currentItem.price * (1 + getBonus() / 100));
@@ -919,6 +1056,7 @@ calcSell.addEventListener('click', () => {
   if (!currentItem) return;
   const qty = getQty();
   if (qty <= 0) return;
+  const profession = progress[mode];
   const lvl = LEVELS[profession.levelIdx];
   const next = lvl.next === Infinity ? lvl.limit : lvl.next;
   const remainingToNext = next === Infinity ? qty : Math.max(0, next - profession.sold);
@@ -931,7 +1069,8 @@ calcSell.addEventListener('click', () => {
     profession.levelIdx++;
     leveledUp = true;
   }
-  try { localStorage.setItem('rw-profession', JSON.stringify(profession)); } catch (_) {}
+  saveProgress();
+  updateLocks();
   showToast(accepted === 0 ? 'Лимит продаж достигнут'
     : 'Продано: ' + currentItem.name + ' × ' + accepted
       + (accepted < qty ? ' из ' + qty : '')
