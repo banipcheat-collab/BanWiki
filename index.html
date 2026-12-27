@@ -2,727 +2,382 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060c">
 <title>BanWiki</title>
-
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
-
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: #050506;
-    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-    color: #f0f0f0;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; overflow:hidden; }
+body {
+  background:
+    radial-gradient(ellipse 55% 45% at 18% 28%, rgba(88,60,190,.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 84% 70%, rgba(30,120,190,.18), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 70% 16%, rgba(190,70,90,.10), transparent 70%),
+    #05060c;
+  color:#eef1f8; font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  user-select:none; -webkit-tap-highlight-color:transparent;
+}
+#orbit,#scene,#labels { position:fixed; inset:0; width:100%; height:100%; }
+#orbit { pointer-events:none; }
+#scene { touch-action:none; cursor:grab; }
+#labels { pointer-events:none; }
+.label {
+  position:absolute; left:0; top:0; transform:translate(-50%,0);
+  font:400 clamp(12px,1.6vw,16px) 'Russo One',sans-serif; letter-spacing:.08em; white-space:nowrap;
+  padding:6px 14px; border-radius:99px; color:#fff;
+  background:rgba(8,10,20,.72); border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  text-shadow:0 0 10px var(--c);
+}
 
-  #scene {
-    position: fixed; inset: 0; z-index: 1; display: block;
-    width: 100%; height: 100%;
-  }
+header { position:fixed; top:max(14px,env(safe-area-inset-top)); left:0; right:0; text-align:center; pointer-events:none; }
+.crown { display:block; width:clamp(54px,8vw,86px); margin:0 auto -4px; filter:drop-shadow(0 4px 8px #000); }
+h1 {
+  font:400 clamp(44px,8vw,92px)/1 'Russo One',sans-serif; letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff 0%,#e3e8f2 30%,#8f97a8 52%,#f4f7ff 66%,#6d7487 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 0 #1b1e28) drop-shadow(0 10px 18px rgba(0,0,0,.8));
+}
+header p { margin-top:8px; font-size:clamp(11px,1.6vw,13px); letter-spacing:.34em; text-transform:uppercase; color:#8d96ad; }
 
-  #vignette {
-    position: fixed; inset: 0; z-index: 2; pointer-events: none;
-    background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.82) 100%);
-  }
+nav {
+  position:fixed; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translateX(-50%);
+  display:flex; gap:8px; padding:8px; width:max-content; max-width:calc(100% - 16px); overflow-x:auto;
+  background:rgba(14,17,30,.82); border:1px solid rgba(255,255,255,.1); border-radius:18px;
+  box-shadow:0 16px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+}
+nav button {
+  flex:0 0 auto; display:flex; align-items:center; gap:9px; cursor:pointer;
+  font:700 14px inherit; font-family:inherit; color:#cbd2e4; background:transparent;
+  border:1px solid transparent; border-radius:12px; padding:10px 14px; transition:background .2s,border-color .2s;
+}
+nav button::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c); }
+nav button:hover, nav button:focus-visible, nav button.on {
+  outline:none; color:#fff; background:color-mix(in srgb,var(--c) 14%,transparent); border-color:color-mix(in srgb,var(--c) 55%,transparent);
+}
 
-  /* ===== ЛОГОТИП ===== */
-  .logo-stage {
-    position: fixed;
-    top: 14px;
-    left: 18px;
-    z-index: 10;
-    pointer-events: none;
-    overflow: visible;
-  }
+#modal {
+  position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:12px;
+  background:rgba(2,3,8,.8); opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s;
+}
+#modal.open { opacity:1; visibility:visible; }
+.window {
+  width:min(980px,100%); height:min(720px,100%); display:flex; flex-direction:column; overflow:hidden;
+  background:#0e1014; border:1px solid color-mix(in srgb,var(--c) 45%,#2a2f3d); border-radius:18px;
+  box-shadow:0 30px 80px #000, 0 0 60px color-mix(in srgb,var(--c) 22%,transparent);
+  transform:translateY(18px) scale(.97); transition:transform .3s cubic-bezier(.16,1,.3,1);
+}
+#modal.open .window { transform:none; }
+.bar { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 12px 20px; background:#161922; border-bottom:2px solid var(--c); }
+.bar h2 { font:400 clamp(17px,2.6vw,22px) 'Russo One',sans-serif; letter-spacing:.06em; }
+#close { width:36px; height:36px; border:0; border-radius:10px; cursor:pointer; color:#fff; background:#2b303d; font-size:16px; }
+#close:hover, #close:focus-visible { background:#454c5f; }
+iframe { flex:1; width:100%; border:0; background:#0b0d11; }
 
-  .banwiki {
-    position: relative;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 150px;
-    isolation: isolate;
-    transform-origin: top left;
-    transform: scale(0.36);
-  }
-
-  .logo-text {
-    position: relative;
-    z-index: 2;
-    font-family: 'Russo One', sans-serif;
-    font-size: 150px;
-    line-height: 1;
-    letter-spacing: -5px;
-    font-weight: 900;
-    color: #aaa;
-    background: linear-gradient(
-      180deg,
-      #ffffff 0%,
-      #dedede 10%,
-      #999999 24%,
-      #eeeeee 34%,
-      #777777 48%,
-      #484848 68%,
-      #bdbdbd 80%,
-      #333333 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter:
-      drop-shadow(0 1px 0 #fff)
-      drop-shadow(0 3px 0 #777)
-      drop-shadow(0 6px 0 #333)
-      drop-shadow(0 10px 0 #191919)
-      drop-shadow(0 15px 0 #080808)
-      drop-shadow(0 23px 15px #000);
-  }
-
-  .crown {
-    position: absolute;
-    z-index: 4;
-    width: 205px;
-    height: auto;
-    top: -28px;
-    left: 50%;
-    transform: translateX(-50%);
-    filter:
-      drop-shadow(0 3px 1px #fff)
-      drop-shadow(0 8px 4px #111)
-      drop-shadow(0 15px 10px #000);
-  }
-
-  .banwiki::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 90%;
-    height: 45%;
-    bottom: 0;
-    left: 5%;
-    background: radial-gradient(
-      ellipse,
-      rgba(210,210,210,.25),
-      rgba(100,100,100,.08) 45%,
-      transparent 75%
-    );
-    filter: blur(25px);
-  }
-
-  /* ===== МОДАЛКА ===== */
-  #info-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    opacity: 0;
-    transition: opacity .35s ease;
-  }
-  #info-modal.open {
-    display: flex;
-    opacity: 1;
-  }
-
-  .info-window {
-    width: min(980px, 96vw);
-    height: min(720px, 92vh);
-    background: linear-gradient(180deg, #1b1d22 0%, #0e1014 100%);
-    border: 3px solid #5a5f6b;
-    box-shadow:
-      0 0 0 2px #0a0b0e,
-      0 0 40px rgba(180, 190, 210, 0.12),
-      0 20px 60px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    display: flex;
-    flex-direction: column;
-    transform: scale(0.9) translateY(16px);
-    transition: transform .35s cubic-bezier(.16,1,.3,1);
-    overflow: hidden;
-  }
-  #info-modal.open .info-window {
-    transform: scale(1) translateY(0);
-  }
-
-  .info-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    background: linear-gradient(180deg, #2a2d34 0%, #1b1e24 100%);
-    border-bottom: 2px solid #3a3f4a;
-  }
-
-  .info-title {
-    font-family: 'Russo One', sans-serif;
-    font-size: clamp(18px, 2.4vw, 24px);
-    font-weight: 900;
-    letter-spacing: .06em;
-    background: linear-gradient(180deg, #ffffff 0%, #cfd4de 55%, #8a909c 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 2px 0 #000);
-  }
-
-  .info-close {
-    border: 0;
-    outline: 0;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 800;
-    width: 34px;
-    height: 34px;
-    color: #e6ebf5;
-    background: #3a3f4a;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.5);
-    transition: background .2s ease, transform .15s ease;
-  }
-  .info-close:hover { background: #5a6270; }
-  .info-close:active { transform: scale(0.94); }
-
-  .info-iframe {
-    flex: 1;
-    width: 100%;
-    border: 0;
-    background: #0b0d11;
-  }
-
-  @media (max-width: 600px) {
-    .banwiki { transform: scale(0.24); }
-    .logo-stage { top: 8px; left: 10px; }
-  }
+@media (max-height:520px) { .crown, header p { display:none; } h1 { font-size:34px; } }
+@media (max-width:520px) { nav { display:grid; grid-template-columns:1fr 1fr; width:calc(100% - 24px); gap:4px; } nav button { padding:9px 10px; font-size:13px; } }
+@media (prefers-reduced-motion:reduce) { *{ transition:none!important; } }
 </style>
 </head>
 <body>
 
-<canvas id="scene"></canvas>
-<div id="vignette"></div>
+<svg id="orbit" aria-hidden="true">
+  <ellipse id="o1" fill="none" stroke="rgba(170,190,255,.30)" stroke-width="1.5"/>
+  <ellipse id="o2" fill="none" stroke="rgba(170,190,255,.07)" stroke-width="10"/>
+</svg>
+<canvas id="scene" aria-label="Карта планет: перетаскивайте, чтобы вращать"></canvas>
+<div id="labels" aria-hidden="true"></div>
 
-<!-- ЛОГОТИП -->
-<div class="logo-stage">
-  <div class="banwiki">
-    <svg class="crown" viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="silver" x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="20%" stop-color="#d8d8d8"/>
-          <stop offset="48%" stop-color="#777777"/>
-          <stop offset="75%" stop-color="#393939"/>
-          <stop offset="100%" stop-color="#111111"/>
-        </linearGradient>
-        <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#999"/>
-          <stop offset="100%" stop-color="#151515"/>
-        </linearGradient>
-      </defs>
-      <path d="M28 53 L82 91 L103 17 L130 79 L157 17 L178 91 L232 53 L213 139 L47 139 Z"
-        fill="#090909" stroke="#080808" stroke-width="12" stroke-linejoin="bevel"/>
-      <path d="M28 45 L82 83 L103 9 L130 71 L157 9 L178 83 L232 45 L213 130 L47 130 Z"
-        fill="url(#silver)" stroke="#171717" stroke-width="6" stroke-linejoin="bevel"/>
-      <path d="M28 45 L82 83 L103 9 L100 82 L47 130 Z" fill="#c9c9c9" opacity=".65"/>
-      <path d="M103 9 L130 71 L130 130 L100 82 Z" fill="#f1f1f1" opacity=".35"/>
-      <path d="M157 9 L178 83 L213 130 L160 82 Z" fill="#555" opacity=".5"/>
-      <path d="M232 45 L178 83 L160 82 L213 130 Z" fill="#e1e1e1" opacity=".3"/>
-      <path d="M28 45 L82 83 L103 9 M157 9 L178 83 L232 45" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
-      <path d="M47 130 L213 130 L201 151 L59 151 Z" fill="url(#side)" stroke="#080808" stroke-width="6"/>
-      <path d="M59 135 L201 135" stroke="#ddd" stroke-width="3" opacity=".8"/>
-      <g fill="#fff" stroke="#333" stroke-width="4">
-        <circle cx="28" cy="45" r="7"/>
-        <circle cx="103" cy="9" r="7"/>
-        <circle cx="157" cy="9" r="7"/>
-        <circle cx="232" cy="45" r="7"/>
-      </g>
-    </svg>
+<header>
+  <svg class="crown" viewBox="0 0 260 160" aria-hidden="true">
+    <defs><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9aa1b2"/><stop offset="1" stop-color="#3a3f4c"/>
+    </linearGradient></defs>
+    <path d="M28 45 82 83 103 9l27 62 27-62 21 74 54-38-19 85H47Z" fill="url(#silver)" stroke="#12141b" stroke-width="6"/>
+    <path d="M47 130h166l-12 21H59Z" fill="#596072" stroke="#12141b" stroke-width="6"/>
+    <g fill="#fff"><circle cx="28" cy="45" r="9"/><circle cx="103" cy="11" r="9"/><circle cx="157" cy="11" r="9"/><circle cx="232" cy="45" r="9"/></g>
+  </svg>
+  <h1>BanWiki</h1>
+  <p>Выберите планету</p>
+</header>
 
-    <div class="logo-text">BanWiki</div>
+<nav id="dock" aria-label="Разделы"></nav>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+  <div class="window">
+    <div class="bar"><h2 id="title"></h2><button id="close" aria-label="Закрыть">✕</button></div>
+    <iframe id="frame" title="Информация"></iframe>
   </div>
 </div>
 
-<!-- МОДАЛКА -->
-<div id="info-modal" role="dialog" aria-modal="true">
-  <div class="info-window">
-    <div class="info-header">
-      <div class="info-title" id="info-title">Информация</div>
-      <button class="info-close" id="info-close" title="Закрыть (Esc)">✕</button>
-    </div>
-    <iframe class="info-iframe" id="info-iframe" title="Информация"></iframe>
-  </div>
-</div>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
-
-<script type="module">
-import * as THREE from 'three';
-
-/* ============================================================
-   СЦЕНА
-   ============================================================ */
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(window.innerWidth, window.innerHeight, false);
-renderer.setClearColor(0x050506, 1);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050506, 0.03);
-
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-camera.position.set(0, 0.2, 12.5);
-camera.lookAt(0, 0.2, 0);
-
-/* ============================================================
-   СВЕТ
-   ============================================================ */
-scene.add(new THREE.AmbientLight(0x404048, 1.1));
-
-const keyLight = new THREE.DirectionalLight(0xe6ebf5, 2.2);
-keyLight.position.set(-6, 10, 8);
-scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(0x8899bb, 1.0);
-rimLight.position.set(8, 4, -10);
-scene.add(rimLight);
-
-const centerGlow = new THREE.PointLight(0xbfc8dd, 1.4, 20, 2);
-centerGlow.position.set(0, 0.2, 2);
-scene.add(centerGlow);
-
-/* ============================================================
-   ПРОЦЕДУРНЫЕ ТЕКСТУРЫ ПЛАНЕТ
-   ============================================================ */
-function makePlanetTexture(seed, baseCol, spotCol, iceCol) {
-  const S = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = S;
-  const x = c.getContext('2d');
-  x.imageSmoothingEnabled = false;
-
-  let s = seed;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-
-  x.fillStyle = baseCol;
-  x.fillRect(0, 0, S, S);
-
-  // Пятна
-  for (let i = 0; i < 220; i++) {
-    const px = Math.floor(rnd() * S);
-    const py = Math.floor(rnd() * S);
-    const r = 6 + rnd() * 40;
-    x.beginPath();
-    x.arc(px, py, r, 0, Math.PI * 2);
-    x.fillStyle = spotCol;
-    x.globalAlpha = 0.12 + rnd() * 0.2;
-    x.fill();
-  }
-  x.globalAlpha = 1;
-
-  // Полярные шапки
-  if (iceCol) {
-    const gTop = x.createLinearGradient(0, 0, 0, 28);
-    gTop.addColorStop(0, iceCol);
-    gTop.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gTop;
-    x.fillRect(0, 0, S, 28);
-
-    const gBot = x.createLinearGradient(0, S, 0, S - 28);
-    gBot.addColorStop(0, iceCol);
-    gBot.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gBot;
-    x.fillRect(0, S - 28, S, 28);
-  }
-
-  // Полосы
-  for (let y = 0; y < S; y += 16) {
-    x.fillStyle = 'rgba(0,0,0,0.06)';
-    x.fillRect(0, y, S, 2);
-  }
-
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  return t;
-}
-
-/* ============================================================
-   ТЕКСТУРА ReallyWorld
-   ============================================================ */
-function makeReallyWorldTexture() {
-  const W = 1024, H = 512;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const x = c.getContext('2d');
-
-  const bg = x.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0a1220');
-  bg.addColorStop(0.5, '#0e1a30');
-  bg.addColorStop(1, '#05080f');
-  x.fillStyle = bg;
-  x.fillRect(0, 0, W, H);
-
-  for (let i = 0; i < 160; i++) {
-    x.fillStyle = 'rgba(120,150,200,0.05)';
-    x.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 20, 1);
-  }
-
-  const cx = W / 2, cy = H / 2;
-  x.font = '900 110px "Arial Black", "Trebuchet MS", sans-serif';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-
-  x.fillStyle = 'rgba(0,0,0,0.9)';
-  x.fillText('ReallyWorld', cx + 6, cy + 6);
-
-  x.lineWidth = 14;
-  x.lineJoin = 'round';
-  x.strokeStyle = '#000000';
-  x.strokeText('ReallyWorld', cx, cy);
-
-  const g = x.createLinearGradient(0, cy - 60, 0, cy + 60);
-  g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.5, '#fff2a8');
-  g.addColorStop(1, '#ffb400');
-  x.fillStyle = g;
-  x.fillText('ReallyWorld', cx, cy);
-
-  x.lineWidth = 2;
-  x.strokeStyle = 'rgba(255,255,255,0.8)';
-  x.strokeText('ReallyWorld', cx, cy - 2);
-
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  return t;
-}
-
-/* ============================================================
-   КОЛЬЦО И ПЛАНЕТЫ
-   ============================================================ */
-const RING_RADIUS = 4.2;
-const ringGroup = new THREE.Group();
-scene.add(ringGroup);
-
-const ringMat = new THREE.MeshStandardMaterial({
-  color: 0x6a7280,
-  roughness: 0.5,
-  metalness: 0.7,
-  emissive: 0x1a1e28,
-  emissiveIntensity: 0.8
-});
-const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 0.05, 12, 128), ringMat);
-ring.rotation.x = Math.PI / 2;
-ringGroup.add(ring);
-
-const ringGlowMat = new THREE.MeshBasicMaterial({ color: 0xbfc8dd, transparent: true, opacity: 0.18 });
-const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 0.12, 8, 128), ringGlowMat);
-ringGlow.rotation.x = Math.PI / 2;
-ringGroup.add(ringGlow);
-
-const planets = [];
-const planetRadius = 0.85;
-
-const planetConfigs = [
-  {
-    name: 'ReallyWorld',
-    angle: 0,
-    tex: makeReallyWorldTexture(),
-    color: 0xffffff,
-    emissive: 0xffcc44,
-    emissiveIntensity: 0.45,
-    atmoColor: 0xffdd66,
-    atmoStrength: 0.9,
-    infoTitle: 'ReallyWorld',
-    infoUrl: './info/planet_reallyworld.html'
-  },
-  {
-    name: 'Ледяная',
-    angle: Math.PI / 2,
-    tex: makePlanetTexture(101, '#1e3a66', '#4f8fd0', 'rgba(220,240,255,0.85)'),
-    color: 0xffffff,
-    emissive: 0x2255aa,
-    emissiveIntensity: 0.35,
-    atmoColor: 0x66aaff,
-    atmoStrength: 0.85,
-    infoTitle: 'Ледяная планета',
-    infoUrl: './info/planet_ice.html'
-  },
-  {
-    name: 'Красная',
-    angle: Math.PI,
-    tex: makePlanetTexture(202, '#8a3020', '#d06040', 'rgba(255,180,140,0.7)'),
-    color: 0xffffff,
-    emissive: 0x551a08,
-    emissiveIntensity: 0.35,
-    atmoColor: 0xff7755,
-    atmoStrength: 0.75,
-    infoTitle: 'Красная планета',
-    infoUrl: './info/planet_red.html'
-  },
-  {
-    name: 'Тёмная',
-    angle: Math.PI * 1.5,
-    tex: makePlanetTexture(303, '#2a1e4a', '#7a5ac0', 'rgba(210,190,255,0.7)'),
-    color: 0xffffff,
-    emissive: 0x221144,
-    emissiveIntensity: 0.35,
-    atmoColor: 0xaa88ff,
-    atmoStrength: 0.85,
-    infoTitle: 'Тёмная планета',
-    infoUrl: './info/planet_void.html'
-  }
+<script>
+'use strict';
+/* a, b — два цвета поверхности; type: 0 материки, 1 лёд, 2 лава, 3 туманные полосы */
+const PLANETS = [
+  { name:'ReallyWorld', title:'ReallyWorld',     url:'info/planet_reallyworld.html', c:'#ffc83d', a:[120,62,10],  b:[255,205,80],  type:0 },
+  { name:'Ледяная',     title:'Ледяная планета', url:'info/planet_ice.html',         c:'#66b8ff', a:[30,74,140],  b:[196,232,255], type:1 },
+  { name:'Красная',     title:'Красная планета', url:'info/planet_red.html',         c:'#ff6a4d', a:[92,26,18],   b:[232,104,58],  type:2 },
+  { name:'Тёмная',      title:'Тёмная планета',  url:'info/planet_void.html',        c:'#a987ff', a:[24,14,52],   b:[146,108,220], type:3 }
 ];
 
-planetConfigs.forEach((cfg, idx) => {
-  const group = new THREE.Group();
+const $ = id => document.getElementById(id);
+const canvas = $('scene'), modal = $('modal'), frame = $('frame');
+const gl = canvas.getContext('webgl', { antialias:false, premultipliedAlpha:true });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const geo = new THREE.SphereGeometry(planetRadius, 48, 32);
-  const mat = new THREE.MeshStandardMaterial({
-    map: cfg.tex,
-    color: cfg.color,
-    roughness: 0.55,
-    metalness: 0.25,
-    emissive: new THREE.Color(cfg.emissive),
-    emissiveIntensity: cfg.emissiveIntensity
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  group.add(mesh);
+/* ---------- текстуры: считаются один раз, бесшовный 3D-шум ---------- */
+const hash = (x,y,z) => { let h = Math.imul(x,374761393) + Math.imul(y,668265263) + Math.imul(z,1274126177); h = Math.imul(h ^ (h>>>13), 1103515245); return ((h ^ (h>>>16)) >>> 0) / 4294967295; };
+const mix = (a,b,t) => a + (b-a)*t;
+function noise(x,y,z) {
+  const xi=Math.floor(x), yi=Math.floor(y), zi=Math.floor(z);
+  let u=x-xi, v=y-yi, w=z-zi; u*=u*(3-2*u); v*=v*(3-2*v); w*=w*(3-2*w);
+  const L = (dy,dz) => mix(hash(xi,yi+dy,zi+dz), hash(xi+1,yi+dy,zi+dz), u);
+  return mix(mix(L(0,0),L(1,0),v), mix(L(0,1),L(1,1),v), w);
+}
+const fbm = (x,y,z) => noise(x,y,z)*.53 + noise(x*2.1,y*2.1,z*2.1)*.27 + noise(x*4.3,y*4.3,z*4.3)*.13 + noise(x*8.7,y*8.7,z*8.7)*.07;
+const clamp = v => v<0?0:v>1?1:v;
 
-  const atmoMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(cfg.atmoColor) },
-      uStrength: { value: cfg.atmoStrength }
-    },
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uStrength;
-      varying vec3 vN;
-      void main() {
-        float f = pow(1.0 - abs(vN.z), 2.6);
-        gl_FragColor = vec4(uColor * f * uStrength, f * uStrength * 0.75);
-      }`,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.BackSide
-  });
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(planetRadius * 1.18, 32, 24), atmoMat);
-  group.add(atmo);
+function surface(p, seed) {
+  const W=256, H=128, data=new Uint8Array(W*H*4);
+  for (let j=0;j<H;j++) {
+    const lat=(j/(H-1)-.5)*Math.PI, cl=Math.cos(lat), y=Math.sin(lat);
+    for (let i=0;i<W;i++) {
+      const lon=i/W*Math.PI*2, x=cl*Math.cos(lon), z=cl*Math.sin(lon);
+      const n=fbm(x*2.4+seed, y*2.4, z*2.4);
+      let t, glow=0;
+      if (p.type===0)      t = clamp((n-.46)*5)*.75 + n*.25;
+      else if (p.type===1) t = clamp((n-.34)*2 + Math.max(0,Math.abs(y)-.68)*3);
+      else if (p.type===2) { t = clamp((n-.3)*1.8); glow = clamp(1-Math.abs(fbm(x*3.5,y*3.5+seed,z*3.5)-.5)*22); }
+      else                 t = clamp(.5 + Math.sin(y*11 + n*7)*.5) * n * 1.4;
+      const k=(j*W+i)*4;
+      data[k]   = mix(mix(p.a[0],p.b[0],t),255,glow);
+      data[k+1] = mix(mix(p.a[1],p.b[1],t),170,glow);
+      data[k+2] = mix(mix(p.a[2],p.b[2],t),60,glow);
+      data[k+3] = 255;
+    }
+  }
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return tex;
+}
 
-  const x = Math.cos(cfg.angle) * RING_RADIUS;
-  const z = Math.sin(cfg.angle) * RING_RADIUS;
-  group.position.set(x, 0, z);
+/* ---------- шейдеры ---------- */
+function program(vs, fs) {
+  const p=gl.createProgram();
+  for (const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+    const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
+  }
+  gl.bindAttribLocation(p,0,'a'); gl.linkProgram(p); return p;
+}
+let ball, stars, quadBuf, starBuf, textures, loc, starLoc;
+const STARS=260;
 
-  const hitGeo = new THREE.SphereGeometry(planetRadius * 1.25, 12, 10);
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  const hitbox = new THREE.Mesh(hitGeo, hitMat);
-  group.add(hitbox);
+function initGL() {
+  ball = program(
+    'attribute vec2 a; uniform vec2 res,pos; uniform float r; varying vec2 p;' +
+    'void main(){ p=a*1.6; vec2 s=(pos+vec2(p.x,-p.y)*r)/res; gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0,1); }',
+    `precision mediump float;
+     varying vec2 p; uniform sampler2D map; uniform vec3 color,light; uniform float spin,sun,px;
+     void main(){
+       float d=length(p);
+       float halo=pow(clamp((1.6-d)/.6,0.,1.),2.5);
+       if(sun>.5){
+         float core=1.-smoothstep(.0,1.,d);
+         float a=clamp(core*core*1.4+pow(clamp(1.-d/1.6,0.,1.),2.)*.55,0.,1.);
+         gl_FragColor=vec4(mix(color,vec3(1.),core)*a,a); return;
+       }
+       vec3 n=vec3(p,sqrt(max(0.,1.-d*d)));
+       vec3 t=vec3(n.x*.94-n.y*.34, n.x*.34+n.y*.94, n.z);
+       vec2 uv=vec2(fract((atan(t.x,t.z)+spin)/6.28318), asin(clamp(t.y,-1.,1.))/3.14159+.5);
+       float lit=max(dot(n,light),0.);
+       vec3 c=texture2D(map,uv).rgb*(.34+lit*.95);
+       c+=color*pow(1.-n.z,2.5)*.9;
+       float in_=1.-smoothstep(1.-px,1.+px,d);
+       float g=halo*.55*(1.-in_);
+       gl_FragColor=vec4(c*in_+color*g, in_+g);
+     }`);
+  stars = program(
+    'attribute vec3 a; uniform float t,dpr; varying float o;' +
+    'void main(){ gl_Position=vec4(a.x,a.y,0,1); gl_PointSize=(1.+a.z*1.8)*dpr; o=.25+.6*a.z*(.65+.35*sin(t*1.7+a.x*40.)); }',
+    'precision mediump float; varying float o; void main(){ float a=o*(1.-smoothstep(.25,.5,length(gl_PointCoord-.5))); gl_FragColor=vec4(vec3(.8,.86,1.)*a,a); }');
+  quadBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const s=new Float32Array(STARS*3);
+  for (let i=0;i<STARS;i++) s.set([hash(i,1,0)*2-1, hash(i,2,0)*2-1, hash(i,3,0)**3], i*3);
+  starBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,starBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,s,gl.STATIC_DRAW);
+  loc={}; for (const n of ['res','pos','r','color','light','spin','sun','px','map']) loc[n]=gl.getUniformLocation(ball,n);
+  starLoc={ t:gl.getUniformLocation(stars,'t'), dpr:gl.getUniformLocation(stars,'dpr') };
+  textures=PLANETS.map((p,i)=>surface(p,i*17+3));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
 
-  ringGroup.add(group);
+/* ---------- разметка ---------- */
+const view={ w:0, h:0, dpr:1, cx:0, cy:0, rx:0, ry:0, r:0 };
+function resize() {
+  const w=innerWidth, h=innerHeight, dpr=Math.min(devicePixelRatio||1, 1.5);
+  const top=document.querySelector('header').getBoundingClientRect().bottom;
+  const bottom=$('dock').getBoundingClientRect().top;
+  const free=Math.max(120,bottom-top);
+  const r=Math.max(22, Math.min(w*.11, free*.14, 90));
+  Object.assign(view,{ w,h,dpr,r, cx:w/2, cy:top+free*.46, rx:Math.max(60,Math.min(w/2-r*1.25, 560)),
+    ry:Math.max(30,Math.min(free*.5-r*1.6, w>h ? w*.16 : free*.3)) });
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  for (const id of ['o1','o2']) { const e=$(id); e.setAttribute('cx',view.cx); e.setAttribute('cy',view.cy); e.setAttribute('rx',view.rx); e.setAttribute('ry',view.ry); }
+  wake();
+}
 
-  planets.push({
-    idx,
-    name: cfg.name,
-    infoTitle: cfg.infoTitle,
-    infoUrl: cfg.infoUrl,
-    group,
-    mesh,
-    hitbox,
-    atmo,
-    basePos: new THREE.Vector3(x, 0, z),
-    hoverAmt: 0,
-    baseEmissive: cfg.emissiveIntensity
-  });
+/* ---------- подписи и нижнее меню ---------- */
+let angle=0, target=0, hover=-1, dockHover=-1, last=0, time=0, raf=0, opener=null, timer=0;
+const base = i => Math.PI/2 + i*Math.PI*2/PLANETS.length;
+const state = PLANETS.map((p,i)=>({ x:0, y:0, r:0, z:0, grow:0, i }));
+
+const labels = PLANETS.map(p => {
+  const el=document.createElement('div'); el.className='label'; el.textContent=p.name; el.style.setProperty('--c',p.c);
+  $('labels').appendChild(el); return el;
 });
+const buttons = PLANETS.map((p,i) => {
+  const b=document.createElement('button'); b.textContent=p.name; b.style.setProperty('--c',p.c);
+  b.onclick=()=>{ bringToFront(i); clearTimeout(timer); timer=setTimeout(()=>open(i,b), calm||!gl?0:380); };
+  b.onpointerenter=b.onfocus=()=>{ dockHover=i; wake(); };
+  b.onpointerleave=b.onblur=()=>{ dockHover=-1; };
+  $('dock').appendChild(b); return b;
+});
+function bringToFront(i) {
+  const want=Math.PI/2-base(i);
+  target=want+Math.round((target-want)/(Math.PI*2))*Math.PI*2;
+  wake();
+}
 
-/* ============================================================
-   ВЗАИМОДЕЙСТВИЕ
-   ============================================================ */
-let dragging = false;
-let lastX = 0;
-let ringAngle = 0;
-let targetRingAngle = 0;
+/* ---------- кадр ---------- */
+function draw(now) {
+  raf=0;
+  const dt=Math.min((now-last)/1000||.016, .05); last=now;
+  if (!calm) time+=dt;
+  angle += (target-angle)*(calm?1:Math.min(1,dt*7));
+  const { w,h,dpr,cx,cy,rx,ry,r }=view;
 
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2(-10, -10);
-let hoveredPlanet = null;
+  for (const s of state) {
+    const a=base(s.i)+angle, on=(hover===s.i||dockHover===s.i);
+    s.grow += ((on?1:0)-s.grow)*Math.min(1,dt*10);
+    s.z=Math.sin(a);
+    s.r=r*(.72+.34*(s.z+1)/2)*(1+s.grow*.14);
+    s.x=cx+Math.cos(a)*rx;
+    s.y=cy+s.z*ry+(calm?0:Math.sin(time*1.2+s.i*2)*4);
+    const l=labels[s.i];
+    l.style.transform=`translate(${s.x}px,${s.y+s.r+10}px) translateX(-50%)`;
+    l.style.opacity=.55+.45*(s.z+1)/2;
+    l.style.zIndex=Math.round(s.z*10)+20;
+    buttons[s.i].classList.toggle('on', on);
+  }
 
-const modal = document.getElementById('info-modal');
-const modalTitle = document.getElementById('info-title');
-const modalIframe = document.getElementById('info-iframe');
-const modalClose = document.getElementById('info-close');
-let modalOpen = false;
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(stars);
+  gl.bindBuffer(gl.ARRAY_BUFFER,starBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+  gl.uniform1f(starLoc.t,time); gl.uniform1f(starLoc.dpr,dpr);
+  gl.drawArrays(gl.POINTS,0,STARS);
 
-function openModal(planet) {
-  modalOpen = true;
-  modalTitle.textContent = planet.infoTitle;
-  modalIframe.src = planet.infoUrl + '?v=' + Date.now();
+  gl.useProgram(ball);
+  gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.uniform2f(loc.res,w,h);
+
+  const order=[...state, {sun:true,z:0}].sort((a,b)=>a.z-b.z);
+  for (const s of order) {
+    if (s.sun) {
+      gl.uniform1f(loc.sun,1);
+      gl.uniform2f(loc.pos,cx,cy);
+      gl.uniform1f(loc.r,r*.95*(1+(calm?0:Math.sin(time*1.4)*.04)));
+      gl.uniform3f(loc.color,.55,.66,1);
+    } else {
+      const p=PLANETS[s.i], c=parseInt(p.c.slice(1),16);
+      let lx=(cx-s.x)/(rx||1), ly=-(cy-s.y)/(ry||1)*.4+.45, lz=.75-s.z*.35;
+      const len=Math.hypot(lx,ly,lz);
+      gl.uniform1f(loc.sun,0);
+      gl.uniform2f(loc.pos,s.x,s.y);
+      gl.uniform1f(loc.r,s.r);
+      gl.uniform1f(loc.px,1.5/(s.r*dpr));
+      gl.uniform3f(loc.color,(c>>16&255)/255,(c>>8&255)/255,(c&255)/255);
+      gl.uniform3f(loc.light,lx/len,ly/len,lz/len);
+      gl.uniform1f(loc.spin,(time*(.25+s.i*.06))%(Math.PI*2));
+      gl.bindTexture(gl.TEXTURE_2D,textures[s.i]);
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  if (!calm || Math.abs(target-angle)>.001 || state.some(s=>s.grow>.01&&s.grow<.99)) wake();
+}
+function wake() {
+  if (gl && textures && !raf && !document.hidden && !modal.classList.contains('open')) raf=requestAnimationFrame(draw);
+}
+
+/* ---------- управление ---------- */
+function pick(x,y) {
+  let best=-1, z=-2;
+  for (const s of state) if (Math.hypot(x-s.x,y-s.y)<s.r*1.15 && s.z>z) { best=s.i; z=s.z; }
+  return best;
+}
+let drag=null;
+canvas.onpointerdown=e=>{ drag={ x:e.clientX, start:e.clientX, moved:false }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove=e=>{
+  if (drag) {
+    target+=(drag.x-e.clientX)*.006; drag.x=e.clientX;
+    if (Math.abs(e.clientX-drag.start)>6) drag.moved=true;
+  }
+  hover=e.pointerType==='mouse'?pick(e.clientX,e.clientY):-1;
+  canvas.style.cursor=drag&&drag.moved?'grabbing':hover>=0?'pointer':'grab';
+  wake();
+};
+canvas.onpointerup=e=>{
+  const i=drag&&!drag.moved?pick(e.clientX,e.clientY):-1;
+  drag=null; if (i>=0) open(i);
+};
+canvas.onpointercancel=()=>{ drag=null; };
+canvas.onpointerleave=()=>{ hover=-1; };
+
+function open(i, from) {
+  const p=PLANETS[i];
+  opener=from||buttons[i];
+  $('title').textContent=p.title;
+  modal.style.setProperty('--c',p.c);
+  frame.src=p.url;
   modal.classList.add('open');
+  hover=dockHover=-1;
+  cancelAnimationFrame(raf); raf=0;
+  setTimeout(()=>$('close').focus(),60);
 }
-function closeModal() {
-  modalOpen = false;
+function close() {
+  clearTimeout(timer);
   modal.classList.remove('open');
-  modalIframe.src = 'about:blank';
+  frame.src='about:blank';
+  opener&&opener.focus({preventScroll:true});
+  dockHover=-1; wake();
 }
-modalClose.addEventListener('click', closeModal);
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) closeModal();
-});
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && modalOpen) closeModal();
-});
+const onKey=e=>{
+  if (e.key==='Escape' && modal.classList.contains('open')) close();
+  else if (!modal.classList.contains('open') && (e.key==='ArrowLeft'||e.key==='ArrowRight')) { target+=(e.key==='ArrowLeft'?1:-1)*Math.PI/2; wake(); }
+};
+$('close').onclick=close;
+modal.onclick=e=>{ if (e.target===modal) close(); };
+addEventListener('keydown',onKey);
+/* Esc должен работать и когда фокус внутри окна */
+frame.onload=()=>{ try { frame.contentWindow.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); }); } catch(_){} };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ cancelAnimationFrame(raf); raf=0; } else wake(); });
+addEventListener('resize',resize);
 
-canvas.addEventListener('pointerdown', (e) => {
-  if (modalOpen) return;
-  dragging = true;
-  lastX = e.clientX;
-  try { canvas.setPointerCapture(e.pointerId); } catch(_) {}
-});
-canvas.addEventListener('pointermove', (e) => {
-  if (modalOpen) return;
-
-  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-
-  if (dragging) {
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    targetRingAngle -= dx * 0.008;
-  }
-});
-canvas.addEventListener('pointerup', (e) => {
-  const wasClick = dragging && Math.abs(e.clientX - lastX) < 4;
-  dragging = false;
-  try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
-
-  if (wasClick && !modalOpen) {
-    raycaster.setFromCamera(pointer, camera);
-    const hitboxes = planets.map(p => p.hitbox);
-    const hits = raycaster.intersectObjects(hitboxes, false);
-    if (hits.length > 0) {
-      const hitObj = hits[0].object;
-      for (const p of planets) {
-        if (p.hitbox === hitObj) { openModal(p); break; }
-      }
-    }
-  }
-});
-canvas.addEventListener('pointercancel', () => { dragging = false; });
-
-/* ============================================================
-   ЧАСТИЦЫ
-   ============================================================ */
-const N = 160;
-const pos = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) {
-  pos[i*3]   = (Math.random() - 0.5) * 40;
-  pos[i*3+1] = -1 + Math.random() * 16;
-  pos[i*3+2] = -8 + Math.random() * 20;
-}
-const pGeo = new THREE.BufferGeometry();
-pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-const pMat = new THREE.PointsMaterial({
-  color: 0xbfc8dd, size: 0.06, transparent: true, opacity: 0.55,
-  depthWrite: false, blending: THREE.AdditiveBlending
-});
-const particles = new THREE.Points(pGeo, pMat);
-scene.add(particles);
-
-/* ============================================================
-   АНИМАЦИЯ
-   ============================================================ */
-let lastTime = performance.now();
-let elapsed = 0;
-
-function animate(now) {
-  requestAnimationFrame(animate);
-  const t = now || performance.now();
-  const dt = Math.min((t - lastTime) / 1000, 0.05);
-  lastTime = t;
-  elapsed += dt;
-
-  ringAngle += (targetRingAngle - ringAngle) * Math.min(1, dt * 8);
-  ringGroup.rotation.y = ringAngle;
-
-  hoveredPlanet = null;
-  if (!modalOpen) {
-    raycaster.setFromCamera(pointer, camera);
-    const hitboxes = planets.map(p => p.hitbox);
-    const hits = raycaster.intersectObjects(hitboxes, false);
-    if (hits.length > 0) {
-      const hitObj = hits[0].object;
-      for (const p of planets) {
-        if (p.hitbox === hitObj) { hoveredPlanet = p; break; }
-      }
-    }
-  }
-
-  for (const p of planets) {
-    const isHovered = (hoveredPlanet === p);
-    p.hoverAmt += ((isHovered ? 1 : 0) - p.hoverAmt) * Math.min(1, dt * 10);
-
-    const lift = p.hoverAmt * 0.5;
-    const scale = 1 + p.hoverAmt * 0.18;
-
-    p.group.position.copy(p.basePos);
-    p.group.position.y = lift + Math.sin(elapsed * 1.3 + p.idx) * 0.06;
-    p.group.scale.setScalar(scale);
-
-    p.mesh.rotation.y += dt * (0.35 + p.idx * 0.1);
-    p.mesh.material.emissiveIntensity = p.baseEmissive + p.hoverAmt * 0.5;
-  }
-
-  const arr = particles.geometry.attributes.position.array;
-  for (let i = 0; i < arr.length; i += 3) {
-    arr[i + 1] += dt * 0.15;
-    if (arr[i + 1] > 15) arr[i + 1] = -1;
-  }
-  particles.geometry.attributes.position.needsUpdate = true;
-
-  camera.position.x = Math.sin(elapsed * 0.25) * 0.25;
-  camera.position.y = 0.2 + Math.sin(elapsed * 0.35) * 0.1;
-  camera.lookAt(0, 0.2, 0);
-
-  canvas.style.cursor = hoveredPlanet ? 'pointer' : (dragging ? 'grabbing' : 'grab');
-
-  renderer.render(scene, camera);
-}
-requestAnimationFrame(animate);
-
-/* ============================================================
-   РЕСАЙЗ
-   ============================================================ */
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-});
+if (gl) {
+  canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); cancelAnimationFrame(raf); raf=0; textures=null; });
+  canvas.addEventListener('webglcontextrestored',()=>{ initGL(); wake(); });
+  initGL();
+} else { $('labels').hidden=true; $('orbit').style.display='none'; }  /* без WebGL остаётся нижнее меню */
+resize();
+document.fonts&&document.fonts.ready.then(resize);
 </script>
 </body>
 </html>
