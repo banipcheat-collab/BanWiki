@@ -417,6 +417,28 @@
     background: repeating-linear-gradient(90deg, #b8b8c8 0 3px, #8a8a9a 3px 5px);
     width: 0%;
   }
+
+  .rw-slot img:not([src]), .calc-icon img:not([src]) { visibility: hidden; }
+  .rw-slot.selected { background: linear-gradient(180deg, #4a4233, #2a261e); }
+  .rw-grid { flex: 0 0 auto; }
+  .rw-calc { flex: 0 0 auto; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 120;
+    width: max-content; max-width: calc(100% - 24px); padding: 12px 18px; white-space: pre-line; text-align: center;
+    border-radius: 10px; background: #14210f; border: 1px solid #6fc23a; color: #e9ffe0; font-weight: 800; font-size: 13px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.7); display: none; }
+  #toast.visible { display: block; }
+
+  @media (max-width: 560px) {
+    .rw-shell { padding: 6px; }
+    .rw-top, .rw-sidebar { display: none; }
+    .rw-content { padding: 10px 6px; }
+    .rw-grid { grid-template-columns: repeat(5, minmax(0, 56px)); grid-template-rows: none; gap: 4px; padding: 6px;
+      width: 100%; justify-content: center; }
+    .rw-grid.hidden { display: none; }
+    .rw-slot { width: 100%; height: auto; aspect-ratio: 1; }
+    .rw-slot img { width: 76%; height: 76%; }
+    .calc-label { flex-basis: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -505,6 +527,8 @@
   </div>
 </div>
 
+<div id="toast" role="status"></div>
+
 <div id="tooltip">
   <div class="tt-name"></div>
   <div class="tt-price">Цена продажи: <span class="price-val"></span>
@@ -522,7 +546,6 @@
 
 <script>
 const GH_BASE = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/';
-const WIKI_BASE = 'https://minecraft.wiki/images/';
 
 /* ============================================================
    ДАННЫЕ: /sellfish (предметы, GitHub + локальный fallback)
@@ -537,10 +560,10 @@ const FISH_ITEMS = [
   { name: 'Сгусток смолы', price: 50, id: 'minecraft:resin_clump', gh: 'item/resin_clump', local: 'textures/resin_clump.png' },
   { name: 'Око Эндера', price: 60, id: 'minecraft:ender_eye', gh: 'item/ender_eye', local: 'textures/ender_eye.png' },
   { name: 'Вихревой стержень', price: 80, id: 'minecraft:breeze_rod', gh: 'item/breeze_rod', local: 'textures/breeze_rod.png' },
-  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', gh: 'item/wither_skeleton_skull', local: 'textures/wither_skeleton_skull.png' },
+  { name: 'Череп визер-скелета', price: 135, id: 'minecraft:wither_skeleton_skull', head: 'entity/skeleton/wither_skeleton', local: 'textures/wither_skeleton_skull.png' },
   { name: 'Кость', price: 40, id: 'minecraft:bone', gh: 'item/bone', local: 'textures/bone.png' },
   { name: 'Паучий глаз', price: 55, id: 'minecraft:spider_eye', gh: 'item/spider_eye', local: 'textures/spider_eye.png' },
-  { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', gh: 'item/wither_rose', local: 'textures/wither_rose.png' },
+  { name: 'Визерская роза', price: 65, id: 'minecraft:wither_rose', gh: 'block/wither_rose', local: 'textures/wither_rose.png' },
   { name: 'Черепашье яйцо', price: 80, id: 'minecraft:turtle_egg', gh: 'item/turtle_egg', local: 'textures/turtle_egg.png' },
   { name: 'Яйцо нюхача', price: 350, id: 'minecraft:sniffer_egg', gh: 'item/sniffer_egg', local: 'textures/sniffer_egg.png' },
   { name: 'Кожа', price: 45, id: 'minecraft:leather', gh: 'item/leather', local: 'textures/leather.png' },
@@ -552,29 +575,29 @@ const FISH_ITEMS = [
 
 /* ============================================================
    ДАННЫЕ: /sellmine
-   Блоки — minecraft.wiki (3D-рендеры), предметы — GitHub
+   Блоки рисуются кубиком из текстур граней, предметы — GitHub
    ============================================================ */
 const MINE_ITEMS = [
-  { name: 'Камень', price: 10, id: 'minecraft:stone', wiki: 'Stone.png', local: 'textures/stone.png' },
-  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', wiki: 'Deepslate.png', local: 'textures/deepslate.png' },
+  { name: 'Камень', price: 10, id: 'minecraft:stone', cube: 'stone', local: 'textures/stone.png' },
+  { name: 'Глубинный сланец', price: 30, id: 'minecraft:deepslate', cube: 'deepslate', top: 'deepslate_top', local: 'textures/deepslate.png' },
   { name: 'Рудное железо', price: 135, id: 'minecraft:raw_iron', gh: 'item/raw_iron', local: 'textures/raw_iron.png' },
-  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', wiki: 'Obsidian.png', local: 'textures/obsidian.png' },
-  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', wiki: 'Gold_Ore.png', local: 'textures/gold_ore.png' },
-  { name: 'Диорит', price: 25, id: 'minecraft:diorite', wiki: 'Diorite.png', local: 'textures/diorite.png' },
+  { name: 'Обсидиан', price: 250, id: 'minecraft:obsidian', cube: 'obsidian', local: 'textures/obsidian.png' },
+  { name: 'Золотая руда', price: 320, id: 'minecraft:gold_ore', cube: 'gold_ore', local: 'textures/gold_ore.png' },
+  { name: 'Диорит', price: 25, id: 'minecraft:diorite', cube: 'diorite', local: 'textures/diorite.png' },
   { name: 'Кремень', price: 60, id: 'minecraft:flint', gh: 'item/flint', local: 'textures/flint.png' },
-  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', wiki: 'Iron_Ore.png', local: 'textures/iron_ore.png' },
+  { name: 'Железная руда', price: 150, id: 'minecraft:iron_ore', cube: 'iron_ore', local: 'textures/iron_ore.png' },
   { name: 'Рудное золото', price: 250, id: 'minecraft:raw_gold', gh: 'item/raw_gold', local: 'textures/raw_gold.png' },
-  { name: 'Губинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', wiki: 'Deepslate_Gold_Ore.png', local: 'textures/deepslate_gold_ore.png' },
-  { name: 'Гранит', price: 25, id: 'minecraft:granite', wiki: 'Granite.png', local: 'textures/granite.png' },
+  { name: 'Глубинносланцевая золотая руда', price: 320, id: 'minecraft:deepslate_gold_ore', cube: 'deepslate_gold_ore', local: 'textures/deepslate_gold_ore.png' },
+  { name: 'Гранит', price: 25, id: 'minecraft:granite', cube: 'granite', local: 'textures/granite.png' },
   { name: 'Уголь', price: 80, id: 'minecraft:coal', gh: 'item/coal', local: 'textures/coal.png' },
-  { name: 'Губинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', wiki: 'Deepslate_Iron_Ore.png', local: 'textures/deepslate_iron_ore.png' },
+  { name: 'Глубинносланцевая железная руда', price: 150, id: 'minecraft:deepslate_iron_ore', cube: 'deepslate_iron_ore', local: 'textures/deepslate_iron_ore.png' },
   { name: 'Золотой слиток', price: 270, id: 'minecraft:gold_ingot', gh: 'item/gold_ingot', local: 'textures/gold_ingot.png' },
-  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', wiki: 'Emerald_Ore.png', local: 'textures/emerald_ore.png' },
+  { name: 'Изумрудная руда', price: 400, id: 'minecraft:emerald_ore', cube: 'emerald_ore', local: 'textures/emerald_ore.png' },
   { name: 'Лазурит', price: 25, id: 'minecraft:lapis_lazuli', gh: 'item/lapis_lazuli', local: 'textures/lapis_lazuli.png' },
-  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', wiki: 'Coal_Ore.png', local: 'textures/coal_ore.png' },
-  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', wiki: 'Lapis_Lazuli_Ore.png', local: 'textures/lapis_ore.png' },
+  { name: 'Угольная руда', price: 120, id: 'minecraft:coal_ore', cube: 'coal_ore', local: 'textures/coal_ore.png' },
+  { name: 'Лазуритовая руда', price: 150, id: 'minecraft:lapis_ore', cube: 'lapis_ore', local: 'textures/lapis_ore.png' },
   { name: 'Алмаз', price: 300, id: 'minecraft:diamond', gh: 'item/diamond', local: 'textures/diamond.png' },
-  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', wiki: 'Ancient_Debris.png', local: 'textures/ancient_debris.png' }
+  { name: 'Древние обломки', price: 3500, id: 'minecraft:ancient_debris', cube: 'ancient_debris_side', top: 'ancient_debris_top', local: 'textures/ancient_debris.png' }
 ];
 
 /* ============================================================
@@ -589,6 +612,10 @@ const LEVELS = [
   { name: 'Легенда', limit: 45000, bonus: 10, next: Infinity }
 ];
 let profession = { levelIdx: 0, sold: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem('rw-profession'));
+  if (saved && LEVELS[saved.levelIdx] && saved.sold >= 0) profession = saved;
+} catch (_) {}
 
 /* ============================================================
    ЗАГРУЗКА КАРТИНОК: wiki / gh / local -> цветная заглушка
@@ -618,44 +645,65 @@ const FALLBACK_COLORS = {
 
 function makeFallbackIcon(item) {
   const c = document.createElement('canvas');
-  c.width = 16; c.height = 16;
+  c.width = c.height = 16;
   const ctx = c.getContext('2d');
   const [main, accent] = FALLBACK_COLORS[item && item.id] || ['#8a8a8a', '#4a4a4a'];
-  ctx.fillStyle = main;
-  ctx.fillRect(2, 2, 12, 12);
-  ctx.fillStyle = accent;
-  ctx.fillRect(2, 2, 12, 2);
-  ctx.fillRect(2, 12, 12, 2);
-  ctx.fillRect(2, 2, 2, 12);
-  ctx.fillRect(12, 2, 2, 12);
+  ctx.fillStyle = accent; ctx.fillRect(2, 2, 12, 12);
+  ctx.fillStyle = main;   ctx.fillRect(4, 4, 8, 8);
   return c.toDataURL();
 }
 
-function buildSources(item) {
-  const src = [];
-  if (item.wiki) src.push(WIKI_BASE + item.wiki);
-  if (item.gh) src.push(GH_BASE + item.gh + '.png');
-  if (item.local) src.push(item.local);
-  return src;
+/* Каждая текстура скачивается один раз */
+const cache = new Map();
+function load(url) {
+  if (!cache.has(url)) cache.set(url, new Promise((ok, fail) => {
+    const i = new Image();
+    i.crossOrigin = 'anonymous';
+    i.onload = () => ok(i);
+    i.onerror = fail;
+    i.src = url;
+  }));
+  return cache.get(url);
 }
 
-function setImageWithFallback(img, item) {
-  const sources = buildSources(item);
-  if (!sources.length) {
-    img.src = makeFallbackIcon(item);
-    return;
+/* Одна грань куба: кусок 16×16 (или 8×8 у головы), натянутый на параллелограмм */
+function face(ctx, img, sx, sy, size, m, shade) {
+  ctx.setTransform(...m);
+  ctx.drawImage(img, sx, sy, size, size, 0, 0, 32, 32);
+  ctx.fillStyle = 'rgba(0,0,0,' + shade + ')';
+  ctx.fillRect(0, 0, 32, 32);
+}
+function drawCube(top, left, right) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  face(ctx, ...top,   [ .875,  .4375, -.875, .4375, 32, 2],  0);
+  face(ctx, ...left,  [ .875,  .4375,  0,    1,      4, 16], .22);
+  face(ctx, ...right, [ .875, -.4375,  0,    1,     32, 30], .42);
+  return c.toDataURL();
+}
+
+async function iconFor(item) {
+  if (item.cube) {
+    const side = await load(GH_BASE + 'block/' + item.cube + '.png');
+    const top = item.top ? await load(GH_BASE + 'block/' + item.top + '.png').catch(() => side) : side;
+    return drawCube([top, 0, 0, 16], [side, 0, 0, 16], [side, 0, 0, 16]);
   }
-  let i = 0;
-  img.onerror = () => {
-    i++;
-    if (i < sources.length) {
-      img.src = sources[i];
-    } else {
-      img.onerror = null;
-      img.src = makeFallbackIcon(item);
-    }
-  };
-  img.src = sources[0];
+  if (item.head) {
+    const t = await load(GH_BASE + item.head + '.png');
+    return drawCube([t, 8, 0, 8], [t, 8, 8, 8], [t, 16, 8, 8]);
+  }
+  return (await load(GH_BASE + item.gh + '.png')).src;
+}
+
+const icons = new Map();
+function setImageWithFallback(img, item) {
+  if (!icons.has(item.id)) icons.set(item.id,
+    iconFor(item)
+      .catch(() => load(item.local).then(i => i.src))
+      .catch(() => makeFallbackIcon(item)));
+  icons.get(item.id).then(src => { img.src = src; });
 }
 
 /* ============================================================
@@ -676,7 +724,7 @@ function buildGrid(container, items, type) {
     setImageWithFallback(img, item);
     slot.appendChild(img);
 
-    slot.addEventListener('mouseenter', (e) => showTooltip(item, e, type));
+    slot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTooltip(item, e, type); });
     slot.addEventListener('mousemove', (e) => moveTooltip(e));
     slot.addEventListener('mouseleave', hideTooltip);
     slot.addEventListener('click', () => selectItem(item, slot, type));
@@ -793,6 +841,7 @@ btnInfo.addEventListener('mouseleave', hideTooltip);
 btnQuest.addEventListener('mouseenter', showQuestTooltip);
 btnQuest.addEventListener('mousemove', moveTooltip);
 btnQuest.addEventListener('mouseleave', hideTooltip);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.info-btn')) hideTooltip(); });
 
 /* ============================================================
    ПЕРЕКЛЮЧЕНИЕ /sellfish <-> /sellmine
@@ -849,6 +898,7 @@ function selectItem(item, slotEl, type) {
   calcDChests.value = 0;
   updateTotal();
   calcEl.classList.add('visible');
+  calcEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 function getQty() {
@@ -881,9 +931,23 @@ calcSell.addEventListener('click', () => {
     profession.levelIdx++;
     leveledUp = true;
   }
-  alert('Продано: ' + currentItem.name + ' × ' + accepted + '\nВыручка: ' + total + ' ⛃' + (leveledUp ? '\nНовый уровень: ' + LEVELS[profession.levelIdx].name : ''));
+  try { localStorage.setItem('rw-profession', JSON.stringify(profession)); } catch (_) {}
+  showToast(accepted === 0 ? 'Лимит продаж достигнут'
+    : 'Продано: ' + currentItem.name + ' × ' + accepted
+      + (accepted < qty ? ' из ' + qty : '')
+      + '\nВыручка: ' + total.toLocaleString('ru-RU') + ' монет'
+      + (leveledUp ? '\nНовый уровень: ' + LEVELS[profession.levelIdx].name : ''));
   closeCalc();
 });
+
+let toastTimer = 0;
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 3500);
+}
 
 calcClose.addEventListener('click', closeCalc);
 function closeCalc() {
